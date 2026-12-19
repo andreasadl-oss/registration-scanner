@@ -13,7 +13,7 @@ The registration date minus the study start date, in days. It can be negative (r
 _Avoid_: Delay, registration delay
 
 **Retrospective Registration**:
-A Flag raised when Registration Lag exceeds an explicit, per-registry threshold. It always records which kind of start date it used (anticipated or actual).
+A Flag raised when Registration Lag exceeds an explicit, per-registry threshold. It always records which kind of start date it used (anticipated or actual). By default it applies only to interventional studies, because registration of observational studies is mostly optional.
 _Avoid_: Late registration, non-prospective registration
 
 **Pre-mandate Study**:
