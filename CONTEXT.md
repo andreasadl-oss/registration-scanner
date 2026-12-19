@@ -4,8 +4,32 @@ A public dashboard that flags anomalies in clinical trial registry records so th
 
 ## Language
 
+### Records and studies
+
+**Study**:
+A research project, interventional or observational, that may be registered in one or more registries. "Trial" is used only for interventional studies.
+_Avoid_: Trial (as the umbrella term), project
+
+**Registry Record**:
+One registry's entry for a Study, identified by that registry's ID.
+_Avoid_: Registration, entry, trial (for the record itself)
+
+**Link**:
+An explicit reference from one Registry Record to another registry's ID for the same Study, for example a secondary ID.
+_Avoid_: Match, duplicate
+
+**Possible Match**:
+Two Registry Records that look like the same Study by similarity (title, sponsor, dates) but carry no Link. It is a weaker finding than a Link and never raises a Conflict Flag by itself.
+_Avoid_: Fuzzy link, duplicate
+
+**Conflict Flag**:
+A Flag raised when two Linked Registry Records disagree on the same field, for example different start dates.
+_Avoid_: Mismatch, discrepancy flag
+
+### Flags
+
 **Flag**:
-A deterministic, reproducible marker on a registry record showing that one specific rule was met. It is a reason to check the record, never an allegation.
+A deterministic, reproducible marker on a Registry Record showing that one specific rule was met by the record as published. It describes what the record says, not what happened in the Study, and it is a reason to check, never an allegation.
 _Avoid_: Red flag, violation, suspicion, misconduct signal
 
 **Registration Lag**:
