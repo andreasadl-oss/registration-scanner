@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Iterator
 
 from ..dates import Precision
-from ..measures import registration_timing
+from ..measures import is_pre_mandate_study, registration_timing
 from .base import Flag, FlagContext
 
 RULE = "retrospective_registration"
@@ -47,5 +47,7 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
                 "compared_precision": timing.precision.value,
                 "registration_lag": timing.lag,  # in units of compared_precision
                 "registration_lag_days": timing.lag_days,
+                # Reported separately: registering afterwards was then expected.
+                "pre_mandate_study": is_pre_mandate_study(record),
             },
         )
