@@ -8,6 +8,7 @@ both records' public pages. A pair Linked from both sides still gets one Flag.
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from typing import Iterator
 
 from ..dates import Precision, difference, shared_precision
@@ -15,6 +16,15 @@ from ..records import RegistryRecord
 from .base import Flag, FlagContext
 
 RULE = "start_date_conflict"
+
+
+@dataclass
+class _LinkedPair:
+    """Two Linked Registry Records, in registry/ID order, and every reference that Links them."""
+
+    a: RegistryRecord
+    b: RegistryRecord
+    via: set[str] = field(default_factory=set)
 
 
 def _entry(r: RegistryRecord) -> dict:
@@ -30,16 +40,15 @@ def _entry(r: RegistryRecord) -> dict:
 
 
 def rule(ctx: FlagContext) -> Iterator[Flag]:
-    pairs: dict[tuple, list[str]] = {}
-    records: dict[tuple, tuple[RegistryRecord, RegistryRecord]] = {}
+    linked: dict[tuple, _LinkedPair] = {}
     for link in ctx.links:
         a, b = sorted((link.source, link.target), key=lambda r: (r.registry, r.id))
         key = ((a.registry, a.id), (b.registry, b.id))
-        records[key] = (a, b)
-        pairs.setdefault(key, []).append(link.via)
+        linked.setdefault(key, _LinkedPair(a, b)).via.add(link.via)
 
-    for key in sorted(pairs):
-        a, b = records[key]
+    for key in sorted(linked):
+        pair = linked[key]
+        a, b = pair.a, pair.b
         if a.start_date is None or b.start_date is None:
             continue
         precision = shared_precision(a.start_date, b.start_date)
@@ -53,7 +62,7 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
             values={
                 "start_dates": [_entry(a), _entry(b)],
                 "compared_at": precision.value,
-                "linked_via": sorted(set(pairs[key])),
+                "linked_via": sorted(pair.via),
             },
             description=(
                 "Linked Registry Records give different start dates: "
