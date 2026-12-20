@@ -30,6 +30,9 @@ class RegistryRecord:
     registration_date: RegistryDate | None
     start_date: RegistryDate | None  # carries anticipated/actual type
     secondary_ids: tuple[SecondaryId, ...] = field(default_factory=tuple)
+    primary_outcome_count: int | None = None  # registered primary outcomes; None if not reported
+    results_posted: bool | None = None  # None if the registry does not say
+    results_primary_outcome_count: int | None = None  # None when no results are posted
 
     @property
     def ref(self) -> dict:

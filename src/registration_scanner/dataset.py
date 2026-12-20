@@ -7,7 +7,8 @@ Shape (JSON):
       "sources": {<registry>: {...provenance from the snapshot manifest}},
       "records": [{registry, id, study_type, registration_date, start_date,
                    compared_precision, registration_lag, registration_lag_days,
-                   registration_order, pre_mandate_study, secondary_ids}],
+                   registration_order, pre_mandate_study, secondary_ids,
+                   primary_outcome_count, results_posted, results_primary_outcome_count}],
       "flags":   [{rule, records: [{registry, id}], values, description, ...measures}]
     }
 
@@ -43,6 +44,9 @@ def _record(r: RegistryRecord) -> dict:
         "registration_order": timing.order if timing else None,
         "pre_mandate_study": is_pre_mandate_study(r),
         "secondary_ids": [{"id": s.id, "type": s.type} for s in r.secondary_ids],
+        "primary_outcome_count": r.primary_outcome_count,
+        "results_posted": r.results_posted,
+        "results_primary_outcome_count": r.results_primary_outcome_count,
     }
 
 

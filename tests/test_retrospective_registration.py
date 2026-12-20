@@ -44,6 +44,10 @@ def test_registry_record_carries_its_common_fields(run_fixture):
             {"id": "2019-001234-56", "type": "EUDRACT_NUMBER"},
             {"id": "U1111-1234-5678", "type": "REGISTRY"},
         ],
+        # No outcomesModule in this payload; hasResults is false.
+        "primary_outcome_count": None,
+        "results_posted": False,
+        "results_primary_outcome_count": None,
     }
 
 
