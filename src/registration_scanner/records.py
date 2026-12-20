@@ -30,6 +30,9 @@ class RegistryRecord:
     registration_date: RegistryDate | None
     start_date: RegistryDate | None  # carries anticipated/actual type
     secondary_ids: tuple[SecondaryId, ...] = field(default_factory=tuple)
+    # Which published field(s) the start date was taken from, e.g. "start date" or a proxy.
+    start_date_basis: str | None = None
+    url: str | None = None  # public page for the record, cited in Flags
     primary_outcome_count: int | None = None  # registered primary outcomes; None if not reported
     results_posted: bool | None = None  # None if the registry does not say
     results_primary_outcome_count: int | None = None  # None when no results are posted

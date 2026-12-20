@@ -10,10 +10,11 @@ from typing import Callable
 
 from ..records import RegistryRecord
 from ..snapshot import Snapshot
-from . import clinicaltrials_gov
+from . import clinicaltrials_gov, eudract
 
 NORMALISERS: dict[str, Callable[[dict], RegistryRecord]] = {
     clinicaltrials_gov.REGISTRY: clinicaltrials_gov.normalise,
+    eudract.REGISTRY: eudract.normalise,
 }
 
 

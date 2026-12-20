@@ -41,6 +41,8 @@ def normalise(payload: dict) -> RegistryRecord:
             for s in ident.get("secondaryIdInfos", [])
             if s.get("id")
         ),
+        start_date_basis="start date",
+        url=f"https://clinicaltrials.gov/study/{ident['nctId']}",
         # No outcomesModule at all means the count is not reported, not zero.
         primary_outcome_count=len(outcomes.get("primaryOutcomes", [])) if outcomes else None,
         results_posted=results_posted,
