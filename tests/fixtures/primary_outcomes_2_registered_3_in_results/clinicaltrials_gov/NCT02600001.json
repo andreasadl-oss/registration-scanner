@@ -1,0 +1,53 @@
+{
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT02600001",
+      "orgStudyIdInfo": {"id": "EX-2015-07"},
+      "organization": {"fullName": "Example Pharma Ltd", "class": "INDUSTRY"},
+      "briefTitle": "Example Drug in Adults With Type 2 Diabetes"
+    },
+    "statusModule": {
+      "statusVerifiedDate": "2018-05",
+      "overallStatus": "COMPLETED",
+      "startDateStruct": {"date": "2015-11-02", "type": "ACTUAL"},
+      "primaryCompletionDateStruct": {"date": "2017-01-20", "type": "ACTUAL"},
+      "completionDateStruct": {"date": "2017-03-10", "type": "ACTUAL"},
+      "studyFirstSubmitDate": "2015-10-14",
+      "studyFirstSubmitQcDate": "2015-10-16",
+      "studyFirstPostDateStruct": {"date": "2015-10-19", "type": "ESTIMATED"},
+      "resultsFirstSubmitDate": "2018-01-15",
+      "resultsFirstPostDateStruct": {"date": "2018-02-20", "type": "ACTUAL"},
+      "lastUpdateSubmitDate": "2018-05-02",
+      "lastUpdatePostDateStruct": {"date": "2018-05-04", "type": "ACTUAL"}
+    },
+    "designModule": {
+      "studyType": "INTERVENTIONAL",
+      "phases": ["PHASE3"],
+      "enrollmentInfo": {"count": 312, "type": "ACTUAL"}
+    },
+    "outcomesModule": {
+      "primaryOutcomes": [
+        {"measure": "Change from baseline in HbA1c", "timeFrame": "Week 26"},
+        {"measure": "Change from baseline in fasting plasma glucose", "timeFrame": "Week 26"}
+      ],
+      "secondaryOutcomes": [
+        {"measure": "Change from baseline in body weight", "timeFrame": "Week 26"}
+      ]
+    }
+  },
+  "resultsSection": {
+    "outcomeMeasuresModule": {
+      "outcomeMeasures": [
+        {"type": "PRIMARY", "title": "Change from baseline in HbA1c", "timeFrame": "Week 26"},
+        {"type": "PRIMARY", "title": "Change from baseline in fasting plasma glucose", "timeFrame": "Week 26"},
+        {"type": "PRIMARY", "title": "Proportion of participants with HbA1c below 7%", "timeFrame": "Week 26"},
+        {"type": "SECONDARY", "title": "Change from baseline in body weight", "timeFrame": "Week 26"},
+        {"type": "POST_HOC", "title": "Change from baseline in HbA1c by age group", "timeFrame": "Week 26"}
+      ]
+    }
+  },
+  "derivedSection": {
+    "miscInfoModule": {"versionHolder": "2026-12-19"}
+  },
+  "hasResults": true
+}

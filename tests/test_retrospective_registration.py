@@ -35,11 +35,19 @@ def test_registry_record_carries_its_common_fields(run_fixture):
         "study_type": "interventional",
         "registration_date": {"date": "2019-10-07", "precision": "day", "type": "actual"},
         "start_date": {"date": "2019-12-01", "precision": "day", "type": "anticipated"},
+        "compared_precision": "day",
+        "registration_lag": -55,
         "registration_lag_days": -55,
+        "registration_order": "before_start",
+        "pre_mandate_study": False,
         "secondary_ids": [
             {"id": "2019-001234-56", "type": "EUDRACT_NUMBER"},
             {"id": "U1111-1234-5678", "type": "REGISTRY"},
         ],
+        # No outcomesModule in this payload; hasResults is false.
+        "primary_outcome_count": None,
+        "results_posted": False,
+        "results_primary_outcome_count": None,
     }
 
 
@@ -54,3 +62,19 @@ def test_observational_study_with_anticipated_start_is_flagged_with_both_facts_r
     assert flag["values"]["study_type"] == "observational"
     assert flag["description"] == "Registration date 48 days after anticipated start date"
     assert record(dataset, "clinicaltrials_gov", "NCT05000001")["secondary_ids"] == []
+
+
+def test_observational_retrospective_registration_is_present_but_hidden_by_default(run_fixture):
+    # NCT05000001 is observational: the Flag is computed but the dashboard hides it by default.
+    dataset = run_fixture("observational_anticipated_start")
+
+    assert record(dataset, "clinicaltrials_gov", "NCT05000001")["study_type"] == "observational"
+    [flag] = flags_for(dataset, "clinicaltrials_gov", "NCT05000001", "retrospective_registration")
+    assert flag["shown_by_default"] is False
+
+
+def test_interventional_retrospective_registration_is_shown_by_default(run_fixture):
+    dataset = run_fixture("retrospective_74_days")
+
+    [flag] = flags_for(dataset, "clinicaltrials_gov", "NCT03456789", "retrospective_registration")
+    assert flag["shown_by_default"] is True

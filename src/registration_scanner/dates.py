@@ -48,22 +48,48 @@ class RegistryDate:
         return dt.date(self.year, self.month, self.day)
 
 
-_ISO_DAY = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+_ISO = re.compile(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")
 
 
 def parse_iso(text: str | None, type: DateType | None = None) -> RegistryDate | None:
     """Parse an ISO date as published by a registry. Returns None if unparseable.
 
-    Only day precision ("YYYY-MM-DD") is recognised so far.
+    "YYYY-MM-DD", "YYYY-MM" and "YYYY" are recognised, at day, month and year
+    precision. Missing parts are never imputed.
     """
     if not text:
         return None
-    m = _ISO_DAY.match(text.strip())
+    m = _ISO.match(text.strip())
     if not m:
         return None
-    year, month, day = (int(g) for g in m.groups())
+    year, month, day = (int(g) if g else None for g in m.groups())
     try:
-        dt.date(year, month, day)
+        dt.date(year, month or 1, day or 1)
     except ValueError:
         return None
-    return RegistryDate(year, month, day, Precision.DAY, type)
+    if day is not None:
+        return RegistryDate(year, month, day, Precision.DAY, type)
+    if month is not None:
+        return RegistryDate(year, month, None, Precision.MONTH, type)
+    return RegistryDate(year, None, None, Precision.YEAR, type)
+
+
+_COARSENESS = {Precision.DAY: 0, Precision.MONTH: 1, Precision.YEAR: 2}
+
+
+def shared_precision(a: RegistryDate, b: RegistryDate) -> Precision:
+    """The coarser precision of the two dates: the finest at which both are known."""
+    return max(a.precision, b.precision, key=_COARSENESS.__getitem__)
+
+
+def difference(later: RegistryDate, earlier: RegistryDate, precision: Precision) -> int:
+    """`later - earlier` in whole units of `precision` (days, calendar months or years).
+
+    Both dates are truncated to `precision` first, so 0 means they fall in the
+    same day, month or year.
+    """
+    if precision is Precision.DAY:
+        return (later.as_date() - earlier.as_date()).days
+    if precision is Precision.MONTH:
+        return (later.year * 12 + later.month) - (earlier.year * 12 + earlier.month)
+    return later.year - earlier.year

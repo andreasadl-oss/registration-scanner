@@ -1,0 +1,37 @@
+{
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT03100002",
+      "orgStudyIdInfo": {"id": "EX-2017-02"},
+      "organization": {"fullName": "Example University Hospital", "class": "OTHER"},
+      "briefTitle": "Example Exercise Programme in Adults With Hypertension"
+    },
+    "statusModule": {
+      "statusVerifiedDate": "2020-09",
+      "overallStatus": "COMPLETED",
+      "startDateStruct": {"date": "2017-05-08", "type": "ACTUAL"},
+      "primaryCompletionDateStruct": {"date": "2019-04-30", "type": "ACTUAL"},
+      "completionDateStruct": {"date": "2019-06-28", "type": "ACTUAL"},
+      "studyFirstSubmitDate": "2017-03-27",
+      "studyFirstSubmitQcDate": "2017-03-29",
+      "studyFirstPostDateStruct": {"date": "2017-04-03", "type": "ACTUAL"},
+      "lastUpdateSubmitDate": "2020-09-14",
+      "lastUpdatePostDateStruct": {"date": "2020-09-16", "type": "ACTUAL"}
+    },
+    "designModule": {
+      "studyType": "INTERVENTIONAL",
+      "phases": ["NA"],
+      "enrollmentInfo": {"count": 96, "type": "ACTUAL"}
+    },
+    "outcomesModule": {
+      "primaryOutcomes": [
+        {"measure": "Change from baseline in systolic blood pressure", "timeFrame": "Week 12"},
+        {"measure": "Change from baseline in diastolic blood pressure", "timeFrame": "Week 12"}
+      ]
+    }
+  },
+  "derivedSection": {
+    "miscInfoModule": {"versionHolder": "2026-12-19"}
+  },
+  "hasResults": false
+}

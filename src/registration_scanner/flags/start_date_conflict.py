@@ -10,21 +10,11 @@ from __future__ import annotations
 
 from typing import Iterator
 
-from ..dates import Precision, RegistryDate
+from ..dates import Precision, difference, shared_precision
 from ..records import RegistryRecord
 from .base import Flag, FlagContext
 
 RULE = "start_date_conflict"
-
-_ORDER = [Precision.YEAR, Precision.MONTH, Precision.DAY]
-
-
-def _shared_precision(a: RegistryDate, b: RegistryDate) -> Precision:
-    return min(a.precision, b.precision, key=_ORDER.index)
-
-
-def _at(d: RegistryDate, precision: Precision) -> tuple:
-    return (d.year, d.month, d.day)[: _ORDER.index(precision) + 1]
 
 
 def _entry(r: RegistryRecord) -> dict:
@@ -53,14 +43,11 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
         a, b = records[key]
         if a.start_date is None or b.start_date is None:
             continue
-        precision = _shared_precision(a.start_date, b.start_date)
-        if _at(a.start_date, precision) == _at(b.start_date, precision):
+        precision = shared_precision(a.start_date, b.start_date)
+        gap = abs(difference(a.start_date, b.start_date, precision))
+        if gap == 0:
             continue
-        measures = {}
-        if precision is Precision.DAY:
-            measures["start_date_difference_days"] = abs(
-                (a.start_date.as_date() - b.start_date.as_date()).days
-            )
+        measures = {"start_date_difference_days": gap} if precision is Precision.DAY else {}
         yield Flag(
             rule=RULE,
             records=(a, b),
