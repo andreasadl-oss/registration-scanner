@@ -3,12 +3,23 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 
 from .dates import Precision, difference, shared_precision
 from .records import RegistryRecord
 
 # Prospective registration became an ICMJE requirement in 2005.
 MANDATE_YEAR = 2005
+
+
+class RegistrationOrder(Enum):
+    """Which came first, registration or start, at the precision both dates share."""
+
+    BEFORE_START = "before_start"
+    SAME_DAY = "same_day"
+    AFTER_START = "after_start"
+    # Same month or year at the shared precision: unknowable which came first.
+    ORDER_UNDETERMINED = "order_undetermined"
 
 
 @dataclass(frozen=True)
@@ -23,14 +34,16 @@ class RegistrationTiming:
         return self.lag if self.precision is Precision.DAY else None
 
     @property
-    def order(self) -> str:
+    def order(self) -> RegistrationOrder:
         if self.lag > 0:
-            return "after_start"
+            return RegistrationOrder.AFTER_START
         if self.lag < 0:
-            return "before_start"
+            return RegistrationOrder.BEFORE_START
         # A tie at day precision is the same day; at month or year precision it
         # is unknowable which came first.
-        return "same_day" if self.precision is Precision.DAY else "order_undetermined"
+        if self.precision is Precision.DAY:
+            return RegistrationOrder.SAME_DAY
+        return RegistrationOrder.ORDER_UNDETERMINED
 
 
 def registration_timing(record: RegistryRecord) -> RegistrationTiming | None:
@@ -39,12 +52,6 @@ def registration_timing(record: RegistryRecord) -> RegistrationTiming | None:
         return None
     precision = shared_precision(reg, start)
     return RegistrationTiming(precision, difference(reg, start, precision))
-
-
-def registration_lag_days(record: RegistryRecord) -> int | None:
-    """Registration date minus start date, in days; only when both dates have day precision."""
-    timing = registration_timing(record)
-    return timing.lag_days if timing else None
 
 
 def is_pre_mandate_study(record: RegistryRecord) -> bool | None:

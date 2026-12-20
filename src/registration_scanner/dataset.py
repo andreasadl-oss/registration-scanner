@@ -34,7 +34,7 @@ def _record(r: RegistryRecord) -> dict:
         "compared_precision": timing.precision.value if timing else None,
         "registration_lag": timing.lag if timing else None,
         "registration_lag_days": timing.lag_days if timing else None,
-        "registration_order": timing.order if timing else None,
+        "registration_order": timing.order.value if timing else None,
         "pre_mandate_study": is_pre_mandate_study(r),
         "secondary_ids": [{"id": s.id, "type": s.type} for s in r.secondary_ids],
         "primary_outcome_count": r.primary_outcome_count,

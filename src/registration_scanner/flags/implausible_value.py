@@ -6,6 +6,7 @@ snapshot always yields the same Flags.
 
 from __future__ import annotations
 
+from enum import Enum
 from typing import Iterator
 
 from ..dates import (
@@ -26,13 +27,22 @@ RULE = "implausible_value"
 EARLIEST_PLAUSIBLE_START_YEAR = 1990
 
 
-def _flag(record: RegistryRecord, implausibility: str, values: dict, description: str) -> Flag:
+class Implausibility(Enum):
+    """What is implausible about the value; published as the Flag's `implausibility`."""
+
+    FUTURE_START_DATE = "future_start_date"
+    START_DATE_BEFORE_1990 = "start_date_before_1990"
+    AMBIGUOUS_DAY_MONTH = "ambiguous_day_month"
+    IMPOSSIBLE_DATE = "impossible_date"
+
+
+def _flag(record: RegistryRecord, implausibility: Implausibility, values: dict, description: str) -> Flag:
     return Flag(
         rule=RULE,
         records=(record,),
         values=values,
         description=description,
-        measures={"implausibility": implausibility},
+        measures={"implausibility": implausibility.value},
     )
 
 
@@ -52,7 +62,7 @@ def _future_start(record: RegistryRecord, snapshot: RegistryDate) -> Iterator[Fl
         return
     yield _flag(
         record,
-        "future_start_date",
+        Implausibility.FUTURE_START_DATE,
         {
             "field": "start_date",
             "published": start.iso(),
@@ -70,7 +80,7 @@ def _start_before_1990(record: RegistryRecord) -> Iterator[Flag]:
         return
     yield _flag(
         record,
-        "start_date_before_1990",
+        Implausibility.START_DATE_BEFORE_1990,
         {
             "field": "start_date",
             "published": start.iso(),
@@ -83,9 +93,9 @@ def _start_before_1990(record: RegistryRecord) -> Iterator[Flag]:
 def _unreadable_dates(record: RegistryRecord) -> Iterator[Flag]:
     for d in record.unparsed_dates:
         if is_ambiguous_day_month(d.published):
-            implausibility, problem = "ambiguous_day_month", "has an ambiguous day/month order"
+            implausibility, problem = Implausibility.AMBIGUOUS_DAY_MONTH, "has an ambiguous day/month order"
         elif is_impossible_date(d.published):
-            implausibility, problem = "impossible_date", "is not a calendar date"
+            implausibility, problem = Implausibility.IMPOSSIBLE_DATE, "is not a calendar date"
         else:
             continue
         yield _flag(
