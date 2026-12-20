@@ -6,7 +6,8 @@ Shape (JSON):
       "snapshot_date": "YYYY-MM-DD",
       "sources": {<registry>: {...provenance from the snapshot manifest}},
       "records": [{registry, id, study_type, registration_date, start_date,
-                   registration_lag_days, secondary_ids}],
+                   registration_lag_days, secondary_ids,
+                   primary_outcome_count, results_posted, results_primary_outcome_count}],
       "flags":   [{rule, records: [{registry, id}], values, description, ...measures}]
     }
 
@@ -37,6 +38,9 @@ def _record(r: RegistryRecord) -> dict:
         "start_date": _date(r.start_date),
         "registration_lag_days": registration_lag_days(r),
         "secondary_ids": [{"id": s.id, "type": s.type} for s in r.secondary_ids],
+        "primary_outcome_count": r.primary_outcome_count,
+        "results_posted": r.results_posted,
+        "results_primary_outcome_count": r.results_primary_outcome_count,
     }
 
 

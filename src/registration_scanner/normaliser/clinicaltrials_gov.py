@@ -20,6 +20,8 @@ def normalise(payload: dict) -> RegistryRecord:
     ident = protocol.get("identificationModule", {})
     status = protocol.get("statusModule", {})
     design = protocol.get("designModule", {})
+    outcomes = protocol.get("outcomesModule")
+    results_posted = payload.get("hasResults")
 
     start = status.get("startDateStruct") or {}
     raw_type = design.get("studyType")
@@ -36,4 +38,17 @@ def normalise(payload: dict) -> RegistryRecord:
             for s in ident.get("secondaryIdInfos", [])
             if s.get("id")
         ),
+        # No outcomesModule at all means the count is not reported, not zero.
+        primary_outcome_count=len(outcomes.get("primaryOutcomes", [])) if outcomes else None,
+        results_posted=results_posted,
+        results_primary_outcome_count=_results_primary_count(payload) if results_posted else None,
     )
+
+
+def _results_primary_count(payload: dict) -> int:
+    measures = (
+        payload.get("resultsSection", {})
+        .get("outcomeMeasuresModule", {})
+        .get("outcomeMeasures", [])
+    )
+    return sum(1 for m in measures if m.get("type") == "PRIMARY")
