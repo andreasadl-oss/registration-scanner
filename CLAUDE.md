@@ -12,4 +12,4 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 
 ### Domain docs
 
-Single-context: one root `CONTEXT.md` and `docs/adr/`, both created when first needed. See `docs/agents/domain.md`.
+Single-context: one root `GLOSSARY.md` and `docs/adr/`, both created when first needed. See `docs/agents/domain.md`.

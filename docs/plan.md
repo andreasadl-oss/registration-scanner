@@ -1,6 +1,6 @@
 # Plan (from the design grilling, 2026-12-19)
 
-Terms are defined in `CONTEXT.md`. Prior work: `docs/prior-work-scan-2026-12-19.md`.
+Terms are defined in `GLOSSARY.md`. Prior work: `docs/prior-work-scan-2026-12-19.md`.
 
 ## Product
 - Public, read-only dashboard for forensic metascientists and journalists: a triage list of Registry Records worth checking.
