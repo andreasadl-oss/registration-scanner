@@ -83,3 +83,18 @@ def test_ambiguous_day_month_start_date_is_flagged_and_record_kept(run_fixture):
     assert rec["start_date"] is None
     assert rec["registration_date"] == {"date": "2018-05-02", "precision": "day", "type": "actual"}
     assert flags_for(dataset, CTG, "NCT07100005", "retrospective_registration") == []
+
+
+def test_start_date_with_out_of_range_parts_is_flagged_as_impossible(run_fixture):
+    # NCT07100006: start "2018-02-30". February 2018 has 28 days.
+    dataset = run_fixture("implausible_values")
+
+    [flag] = flags_for(dataset, CTG, "NCT07100006", RULE)
+    assert flag["implausibility"] == "impossible_date"
+    assert flag["values"] == {
+        "field": "start_date",
+        "published": "2018-02-30",
+        "start_date_type": "actual",
+    }
+    assert flag["description"] == "Actual start date 2018-02-30 is not a calendar date"
+    assert record(dataset, CTG, "NCT07100006")["start_date"] is None

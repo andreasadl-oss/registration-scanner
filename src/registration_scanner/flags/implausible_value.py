@@ -15,6 +15,7 @@ from ..dates import (
     UnparsedDate,
     difference,
     is_ambiguous_day_month,
+    is_impossible_date,
 )
 from ..records import RegistryRecord
 from .base import Flag, FlagContext
@@ -83,16 +84,21 @@ def _start_before_1990(record: RegistryRecord) -> Iterator[Flag]:
 def _unreadable_dates(record: RegistryRecord) -> Iterator[Flag]:
     for d in record.unparsed_dates:
         if is_ambiguous_day_month(d.published):
-            yield _flag(
-                record,
-                "ambiguous_day_month",
-                {
-                    "field": d.field,
-                    "published": d.published,
-                    f"{d.field}_type": d.type.value if d.type else None,
-                },
-                f"{_label(d.field, d.type)} {d.published} has an ambiguous day/month order",
-            )
+            implausibility, problem = "ambiguous_day_month", "has an ambiguous day/month order"
+        elif is_impossible_date(d.published):
+            implausibility, problem = "impossible_date", "is not a calendar date"
+        else:
+            continue
+        yield _flag(
+            record,
+            implausibility,
+            {
+                "field": d.field,
+                "published": d.published,
+                f"{d.field}_type": d.type.value if d.type else None,
+            },
+            f"{_label(d.field, d.type)} {d.published} {problem}",
+        )
 
 
 def rule(ctx: FlagContext) -> Iterator[Flag]:

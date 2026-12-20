@@ -86,17 +86,47 @@ class UnparsedDate:
 _DAY_MONTH = re.compile(r"^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$")
 
 
+def _day_month_readings(text: str) -> set[dt.date] | None:
+    """The calendar dates `text` can mean, read day-first and month-first.
+
+    None if `text` is not in a numeric day/month/year format at all. A
+    two-digit year is read as 20yy; it only matters here for 29 February.
+    """
+    m = _DAY_MONTH.match(text.strip())
+    if not m:
+        return None
+    a, b, y = (int(g) for g in m.groups())
+    year = y if len(m.group(3)) == 4 else 2000 + y
+    readings = set()
+    for day, month in ((a, b), (b, a)):
+        try:
+            readings.add(dt.date(year, month, day))
+        except ValueError:
+            pass
+    return readings
+
+
 def is_ambiguous_day_month(text: str) -> bool:
-    """Whether `text` reads as a valid date with day and month either way round.
+    """Whether `text` reads as two different dates, day-first or month-first.
 
     "03/04/2018" is 3 April or 4 March. "25/04/2018" and "05/05/2018" are not
     ambiguous: only one order is a date, or both orders give the same date.
     """
-    m = _DAY_MONTH.match(text.strip())
-    if not m:
-        return False
-    a, b = int(m.group(1)), int(m.group(2))
-    return a != b and 1 <= a <= 12 and 1 <= b <= 12
+    readings = _day_month_readings(text)
+    return readings is not None and len(readings) > 1
+
+
+def is_impossible_date(text: str) -> bool:
+    """Whether `text` is shaped like a date but no reading of it is a calendar date.
+
+    "2018-02-30" (ISO with an out-of-range day) and "31/02/2018" (neither
+    order is a date) are impossible.
+    """
+    stripped = text.strip()
+    if _ISO.match(stripped):
+        return parse_iso(stripped) is None
+    readings = _day_month_readings(stripped)
+    return readings is not None and not readings
 
 
 _COARSENESS = {Precision.DAY: 0, Precision.MONTH: 1, Precision.YEAR: 2}
