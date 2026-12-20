@@ -8,7 +8,14 @@ from __future__ import annotations
 
 from typing import Iterator
 
-from ..dates import DateType, Precision, RegistryDate, difference
+from ..dates import (
+    DateType,
+    Precision,
+    RegistryDate,
+    UnparsedDate,
+    difference,
+    is_ambiguous_day_month,
+)
 from ..records import RegistryRecord
 from .base import Flag, FlagContext
 
@@ -28,8 +35,9 @@ def _flag(record: RegistryRecord, implausibility: str, values: dict, description
     )
 
 
-def _start_label(start: RegistryDate) -> str:
-    return f"{start.type.value.capitalize()} start date" if start.type else "Start date"
+def _label(field: str, type: DateType | None) -> str:
+    name = field.replace("_", " ")
+    return f"{type.value.capitalize()} {name}" if type else name.capitalize()
 
 
 def _future_start(record: RegistryRecord, snapshot: RegistryDate) -> Iterator[Flag]:
@@ -51,7 +59,7 @@ def _future_start(record: RegistryRecord, snapshot: RegistryDate) -> Iterator[Fl
             "start_date_type": start_type,
             "snapshot_date": snapshot.iso(),
         },
-        f"{_start_label(start)} {start.iso()} is after the snapshot date {snapshot.iso()}",
+        f"{_label("start_date", start.type)} {start.iso()} is after the snapshot date {snapshot.iso()}",
     )
 
 
@@ -68,8 +76,23 @@ def _start_before_1990(record: RegistryRecord) -> Iterator[Flag]:
             "published": start.iso(),
             "start_date_type": start.type.value if start.type else None,
         },
-        f"{_start_label(start)} {start.iso()} is before {EARLIEST_PLAUSIBLE_START_YEAR}",
+        f"{_label("start_date", start.type)} {start.iso()} is before {EARLIEST_PLAUSIBLE_START_YEAR}",
     )
+
+
+def _unreadable_dates(record: RegistryRecord) -> Iterator[Flag]:
+    for d in record.unparsed_dates:
+        if is_ambiguous_day_month(d.published):
+            yield _flag(
+                record,
+                "ambiguous_day_month",
+                {
+                    "field": d.field,
+                    "published": d.published,
+                    f"{d.field}_type": d.type.value if d.type else None,
+                },
+                f"{_label(d.field, d.type)} {d.published} has an ambiguous day/month order",
+            )
 
 
 def rule(ctx: FlagContext) -> Iterator[Flag]:
@@ -78,3 +101,4 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
     for record in ctx.records:
         yield from _future_start(record, snapshot)
         yield from _start_before_1990(record)
+        yield from _unreadable_dates(record)

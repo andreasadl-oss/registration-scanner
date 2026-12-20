@@ -74,6 +74,31 @@ def parse_iso(text: str | None, type: DateType | None = None) -> RegistryDate | 
     return RegistryDate(year, None, None, Precision.YEAR, type)
 
 
+@dataclass(frozen=True)
+class UnparsedDate:
+    """A date field whose published text could not be read as a date, kept verbatim."""
+
+    field: str  # e.g. "start_date"
+    published: str  # the text exactly as the registry published it
+    type: DateType | None = None
+
+
+_DAY_MONTH = re.compile(r"^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$")
+
+
+def is_ambiguous_day_month(text: str) -> bool:
+    """Whether `text` reads as a valid date with day and month either way round.
+
+    "03/04/2018" is 3 April or 4 March. "25/04/2018" and "05/05/2018" are not
+    ambiguous: only one order is a date, or both orders give the same date.
+    """
+    m = _DAY_MONTH.match(text.strip())
+    if not m:
+        return False
+    a, b = int(m.group(1)), int(m.group(2))
+    return a != b and 1 <= a <= 12 and 1 <= b <= 12
+
+
 _COARSENESS = {Precision.DAY: 0, Precision.MONTH: 1, Precision.YEAR: 2}
 
 

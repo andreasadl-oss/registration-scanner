@@ -58,3 +58,28 @@ def test_start_before_1990_is_flagged_alongside_the_records_other_flags(run_fixt
     }
     [retrospective] = flags_for(dataset, CTG, "NCT07100004", "retrospective_registration")
     assert retrospective["registration_lag"] == 165
+
+
+# ClinicalTrials.gov publishes ISO dates, so NCT07100005 and NCT07100006 are
+# synthetic payloads: the CT.gov shape with a start date as another registry
+# might publish it.
+
+
+def test_ambiguous_day_month_start_date_is_flagged_and_record_kept(run_fixture):
+    # NCT07100005: start "03/04/2018" could be 3 April or 4 March 2018.
+    dataset = run_fixture("implausible_values")
+
+    [flag] = flags_for(dataset, CTG, "NCT07100005", RULE)
+    assert flag["implausibility"] == "ambiguous_day_month"
+    assert flag["values"] == {
+        "field": "start_date",
+        "published": "03/04/2018",
+        "start_date_type": "actual",
+    }
+    assert flag["description"] == "Actual start date 03/04/2018 has an ambiguous day/month order"
+
+    # The record stays in the dataset; its start date is not guessed.
+    rec = record(dataset, CTG, "NCT07100005")
+    assert rec["start_date"] is None
+    assert rec["registration_date"] == {"date": "2018-05-02", "precision": "day", "type": "actual"}
+    assert flags_for(dataset, CTG, "NCT07100005", "retrospective_registration") == []

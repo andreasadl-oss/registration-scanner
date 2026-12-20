@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
-from .dates import RegistryDate
+from .dates import RegistryDate, UnparsedDate
 
 
 class StudyType(Enum):
@@ -33,6 +33,8 @@ class RegistryRecord:
     primary_outcome_count: int | None = None  # registered primary outcomes; None if not reported
     results_posted: bool | None = None  # None if the registry does not say
     results_primary_outcome_count: int | None = None  # None when no results are posted
+    # Date fields published but not readable as a date (the parsed field is None).
+    unparsed_dates: tuple[UnparsedDate, ...] = field(default_factory=tuple)
 
     @property
     def ref(self) -> dict:
