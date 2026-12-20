@@ -6,7 +6,8 @@ Shape (JSON):
       "snapshot_date": "YYYY-MM-DD",
       "sources": {<registry>: {...provenance from the snapshot manifest}},
       "records": [{registry, id, study_type, registration_date, start_date,
-                   registration_lag_days, secondary_ids}],
+                   compared_precision, registration_lag, registration_lag_days,
+                   registration_order, pre_mandate_study, secondary_ids}],
       "flags":   [{rule, records: [{registry, id}], values, description, ...measures}]
     }
 
@@ -17,7 +18,7 @@ from __future__ import annotations
 
 from .dates import RegistryDate
 from .flags import Flag
-from .measures import registration_lag_days
+from .measures import is_pre_mandate_study, registration_timing
 from .records import RegistryRecord
 from .snapshot import Snapshot
 
@@ -29,13 +30,18 @@ def _date(d: RegistryDate | None) -> dict | None:
 
 
 def _record(r: RegistryRecord) -> dict:
+    timing = registration_timing(r)
     return {
         "registry": r.registry,
         "id": r.id,
         "study_type": r.study_type.value if r.study_type else None,
         "registration_date": _date(r.registration_date),
         "start_date": _date(r.start_date),
-        "registration_lag_days": registration_lag_days(r),
+        "compared_precision": timing.precision.value if timing else None,
+        "registration_lag": timing.lag if timing else None,
+        "registration_lag_days": timing.lag_days if timing else None,
+        "registration_order": timing.order if timing else None,
+        "pre_mandate_study": is_pre_mandate_study(r),
         "secondary_ids": [{"id": s.id, "type": s.type} for s in r.secondary_ids],
     }
 

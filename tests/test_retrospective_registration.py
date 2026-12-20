@@ -35,7 +35,11 @@ def test_registry_record_carries_its_common_fields(run_fixture):
         "study_type": "interventional",
         "registration_date": {"date": "2019-10-07", "precision": "day", "type": "actual"},
         "start_date": {"date": "2019-12-01", "precision": "day", "type": "anticipated"},
+        "compared_precision": "day",
+        "registration_lag": -55,
         "registration_lag_days": -55,
+        "registration_order": "before_start",
+        "pre_mandate_study": False,
         "secondary_ids": [
             {"id": "2019-001234-56", "type": "EUDRACT_NUMBER"},
             {"id": "U1111-1234-5678", "type": "REGISTRY"},
