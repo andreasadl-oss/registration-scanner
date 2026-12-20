@@ -98,3 +98,43 @@ def test_start_date_with_out_of_range_parts_is_flagged_as_impossible(run_fixture
     }
     assert flag["description"] == "Actual start date 2018-02-30 is not a calendar date"
     assert record(dataset, CTG, "NCT07100006")["start_date"] is None
+
+
+# EudraCT protocols publish dates as text; one the normaliser cannot read is
+# kept verbatim and judged the same way as on ClinicalTrials.gov.
+
+EUDRACT = "eudract"
+
+
+def test_eudract_impossible_competent_authority_decision_date_is_flagged(run_fixture):
+    # 2018-000555-11 (DE): "N. Date of Competent Authority Decision: 31/02/2018".
+    # Read day-first or month-first, neither 31 February nor the 2nd of month 31 exists.
+    dataset = run_fixture("eudract_implausible_values")
+
+    [flag] = flags_for(dataset, EUDRACT, "2018-000555-11", RULE)
+    assert flag["implausibility"] == "impossible_date"
+    assert flag["values"] == {
+        "field": "competent_authority_decision_date",
+        "published": "31/02/2018",
+        "competent_authority_decision_date_type": None,
+    }
+    assert flag["description"] == (
+        "Competent authority decision date 31/02/2018 is not a calendar date"
+    )
+
+
+def test_eudract_ambiguous_competent_authority_decision_date_is_flagged(run_fixture):
+    # 2018-000666-22 (NL): "N. Date of Competent Authority Decision: 3/4/2018",
+    # which is 3 April or 4 March 2018.
+    dataset = run_fixture("eudract_implausible_values")
+
+    [flag] = flags_for(dataset, EUDRACT, "2018-000666-22", RULE)
+    assert flag["implausibility"] == "ambiguous_day_month"
+    assert flag["values"] == {
+        "field": "competent_authority_decision_date",
+        "published": "3/4/2018",
+        "competent_authority_decision_date_type": None,
+    }
+    assert flag["description"] == (
+        "Competent authority decision date 3/4/2018 has an ambiguous day/month order"
+    )

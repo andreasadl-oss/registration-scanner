@@ -21,13 +21,16 @@ Mapping (one record per EudraCT number, all countries combined):
 - secondary IDs: A.5.2 (US NCT number) and A.5.1 (ISRCTN) from any country.
 - study type: always interventional (EUCTR holds only interventional trials of
   medicinal products).
+- unparsed dates: any of the three date fields above whose text is not a
+  readable date, kept verbatim (once per distinct text) and left out of the
+  dates derived from it.
 """
 
 from __future__ import annotations
 
 import re
 
-from ..dates import parse_iso
+from ..dates import RegistryDate, UnparsedDate, parse_iso
 from ..records import RegistryRecord, SecondaryId, StudyType
 
 REGISTRY = "eudract"
@@ -61,6 +64,13 @@ EC_OPINION = "n_date_of_ethics_committee_opinion"
 NCT_NUMBER = "a52_us_nct_clinicaltrialsgov_registry_number"
 ISRCTN_NUMBER = "a51_isrctn_international_standard_randomised_controlled_trial_number"
 
+# The field name each published date is reported under when it cannot be read.
+_DATE_FIELDS = {
+    ENTERED: "registration_date",
+    CA_DECISION: "competent_authority_decision_date",
+    EC_OPINION: "ethics_committee_opinion_date",
+}
+
 
 def _key(label: str) -> str:
     """ctrdata's key normalisation: lower case, spaces to '_', drop anything else."""
@@ -89,10 +99,18 @@ def parse_protocol(text: str) -> dict[str, str]:
     return parsed
 
 
-def _date(text: str | None):
-    if text and (m := _DMY.match(text.strip())):
-        text = f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
-    return parse_iso(text)
+def _date(fields: dict[str, str], key: str, unparsed: list[UnparsedDate]) -> RegistryDate | None:
+    """Parse a published date; keep the text in `unparsed` if it is not a readable date."""
+    text = fields.get(key)
+    if not text:
+        return None
+    iso = f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if (m := _DMY.match(text.strip())) else text
+    parsed = parse_iso(iso)
+    if parsed is None:
+        entry = UnparsedDate(_DATE_FIELDS[key], text)
+        if entry not in unparsed:
+            unparsed.append(entry)
+    return parsed
 
 
 def _earliest(dates):
@@ -103,10 +121,14 @@ def _earliest(dates):
 def normalise(payload: dict) -> RegistryRecord:
     number = payload["eudract_number"]
     countries = [parse_protocol(text) for _, text in sorted(payload.get("protocols", {}).items())]
+    unparsed: list[UnparsedDate] = []
 
+    entered = [_date(fields, ENTERED, unparsed) for fields in countries]
     country_starts = []
     for fields in countries:
-        decisions = [d for d in (_date(fields.get(CA_DECISION)), _date(fields.get(EC_OPINION))) if d]
+        decisions = [
+            d for d in (_date(fields, CA_DECISION, unparsed), _date(fields, EC_OPINION, unparsed)) if d
+        ]
         if decisions:
             country_starts.append(max(decisions, key=lambda d: d.as_date()))
 
@@ -123,9 +145,10 @@ def normalise(payload: dict) -> RegistryRecord:
         registry=REGISTRY,
         id=number,
         study_type=StudyType.INTERVENTIONAL,
-        registration_date=_earliest(_date(f.get(ENTERED)) for f in countries),
+        registration_date=_earliest(entered),
         start_date=start,
         secondary_ids=tuple(secondary_ids),
         start_date_basis=START_DATE_BASIS if start else None,
         url=SEARCH_URL.format(number),
+        unparsed_dates=tuple(unparsed),
     )
