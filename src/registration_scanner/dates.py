@@ -26,6 +26,11 @@ class DateType(Enum):
     ANTICIPATED = "anticipated"
 
 
+def type_value(type: DateType | None) -> str | None:
+    """The date type as published in the dataset: "actual", "anticipated" or None."""
+    return type.value if type else None
+
+
 @dataclass(frozen=True)
 class RegistryDate:
     year: int
@@ -40,6 +45,10 @@ class RegistryDate:
         if self.precision is Precision.MONTH:
             return f"{self.year:04d}-{self.month:02d}"
         return f"{self.year:04d}"
+
+    def to_json(self) -> dict:
+        """The date as the dataset publishes it: ISO text, precision and type."""
+        return {"date": self.iso(), "precision": self.precision.value, "type": type_value(self.type)}
 
     def as_date(self) -> dt.date:
         """The calendar date; only defined at day precision."""

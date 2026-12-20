@@ -18,13 +18,12 @@ RULE = "start_date_conflict"
 
 
 def _entry(r: RegistryRecord) -> dict:
-    d = r.start_date
+    start = r.start_date.to_json()
     return {
         "registry": r.registry,
         "id": r.id,
-        "start_date": d.iso(),
-        "precision": d.precision.value,
-        "type": d.type.value if d.type else None,
+        "start_date": start.pop("date"),
+        **start,
         "basis": r.start_date_basis,
         "url": r.url,
     }

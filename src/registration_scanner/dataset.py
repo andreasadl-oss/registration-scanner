@@ -17,17 +17,10 @@ Records carry the fields the Flags rest on, not a bulk copy of the registry entr
 
 from __future__ import annotations
 
-from .dates import RegistryDate
 from .flags import Flag
 from .measures import is_pre_mandate_study, registration_timing
 from .records import RegistryRecord
 from .snapshot import Snapshot
-
-
-def _date(d: RegistryDate | None) -> dict | None:
-    if d is None:
-        return None
-    return {"date": d.iso(), "precision": d.precision.value, "type": d.type.value if d.type else None}
 
 
 def _record(r: RegistryRecord) -> dict:
@@ -36,8 +29,8 @@ def _record(r: RegistryRecord) -> dict:
         "registry": r.registry,
         "id": r.id,
         "study_type": r.study_type.value if r.study_type else None,
-        "registration_date": _date(r.registration_date),
-        "start_date": _date(r.start_date),
+        "registration_date": r.registration_date.to_json() if r.registration_date else None,
+        "start_date": r.start_date.to_json() if r.start_date else None,
         "compared_precision": timing.precision.value if timing else None,
         "registration_lag": timing.lag if timing else None,
         "registration_lag_days": timing.lag_days if timing else None,

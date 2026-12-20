@@ -15,6 +15,7 @@ from ..dates import (
     difference,
     is_ambiguous_day_month,
     is_impossible_date,
+    type_value,
 )
 from ..records import RegistryRecord
 from .base import Flag, FlagContext
@@ -49,14 +50,13 @@ def _future_start(record: RegistryRecord, snapshot: RegistryDate) -> Iterator[Fl
     # snapshot may already have happened, so a tie is not future.
     if difference(start, snapshot, start.precision) <= 0:
         return
-    start_type = start.type.value if start.type else None
     yield _flag(
         record,
         "future_start_date",
         {
             "field": "start_date",
             "published": start.iso(),
-            "start_date_type": start_type,
+            "start_date_type": type_value(start.type),
             "snapshot_date": snapshot.iso(),
         },
         f"{_label('start_date', start.type)} {start.iso()} is after the snapshot date {snapshot.iso()}",
@@ -74,7 +74,7 @@ def _start_before_1990(record: RegistryRecord) -> Iterator[Flag]:
         {
             "field": "start_date",
             "published": start.iso(),
-            "start_date_type": start.type.value if start.type else None,
+            "start_date_type": type_value(start.type),
         },
         f"{_label('start_date', start.type)} {start.iso()} is before {EARLIEST_PLAUSIBLE_START_YEAR}",
     )
@@ -94,7 +94,7 @@ def _unreadable_dates(record: RegistryRecord) -> Iterator[Flag]:
             {
                 "field": d.field,
                 "published": d.published,
-                f"{d.field}_type": d.type.value if d.type else None,
+                f"{d.field}_type": type_value(d.type),
             },
             f"{_label(d.field, d.type)} {d.published} {problem}",
         )

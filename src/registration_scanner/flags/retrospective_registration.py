@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Iterator
 
-from ..dates import Precision
+from ..dates import Precision, type_value
 from ..records import StudyType
 from ..measures import is_pre_mandate_study, registration_timing
 from .base import Flag, FlagContext
@@ -27,7 +27,7 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
         timing = registration_timing(record)
         if timing is None or timing.lag <= 0:
             continue
-        start_type = record.start_date.type.value if record.start_date.type else None
+        start_type = type_value(record.start_date.type)
         compared = (
             "" if timing.precision is Precision.DAY else f" (compared by {timing.precision.value})"
         )
