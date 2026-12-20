@@ -12,6 +12,7 @@ def test_registered_after_start_raises_retrospective_registration_with_lag(run_f
         "registration_date": "2018-03-20",
         "start_date": "2018-01-05",
         "start_date_type": "actual",
+        "start_date_basis": "start date",
         "study_type": "interventional",
     }
 
@@ -78,3 +79,28 @@ def test_interventional_retrospective_registration_is_shown_by_default(run_fixtu
 
     [flag] = flags_for(dataset, "clinicaltrials_gov", "NCT03456789", "retrospective_registration")
     assert flag["shown_by_default"] is True
+
+
+def test_eudract_retrospective_registration_states_its_start_date_proxy(run_fixture):
+    # 2017-001234-10 (ES): entered in EudraCT 2017-07-03.
+    # Start proxy: max(CA decision 2017-06-12, EC opinion 2017-05-30) = 2017-06-12.
+    # Hand-computed: Jun 12 -> Jun 30 = 18, -> Jul 3 = 3; 21 days.
+    # EudraCT start dates are neither anticipated nor actual, so the Flag names the proxy.
+    dataset = run_fixture("eudract_retrospective")
+
+    [flag] = flags_for(dataset, "eudract", "2017-001234-10", "retrospective_registration")
+    assert flag["registration_lag_days"] == 21
+    assert flag["values"] == {
+        "registration_date": "2017-07-03",
+        "start_date": "2017-06-12",
+        "start_date_type": None,
+        "start_date_basis": (
+            "competent authority decision or ethics committee opinion (later of the two), "
+            "earliest country"
+        ),
+        "study_type": "interventional",
+    }
+    assert flag["description"] == (
+        "Registration date 21 days after start date, taken from the competent authority "
+        "decision or ethics committee opinion (later of the two), earliest country"
+    )

@@ -1,6 +1,8 @@
 """Retrospective Registration: Registration Lag > 0 at the precision both dates share.
 
 A tie at month or year precision is Order Undetermined and never raises this Flag.
+The Flag always states which kind of start date it used: its anticipated/actual
+type and the published field(s) it was taken from (`start_date_basis`).
 """
 
 from __future__ import annotations
@@ -22,6 +24,15 @@ def _amount(lag: int, precision: Precision) -> str:
     return f"{lag} {unit}{'' if lag == 1 else 's'}"
 
 
+def _start_kind(type: str | None, basis: str | None) -> str:
+    """How the description names the start date: by its type, else by its basis."""
+    if type:
+        return f"{type} start date"
+    if basis:
+        return f"start date, taken from the {basis}"
+    return "start date"
+
+
 def rule(ctx: FlagContext) -> Iterator[Flag]:
     for record in ctx.records:
         timing = registration_timing(record)
@@ -38,11 +49,12 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
                 "registration_date": record.registration_date.iso(),
                 "start_date": record.start_date.iso(),
                 "start_date_type": start_type,
+                "start_date_basis": record.start_date_basis,
                 "study_type": record.study_type.value if record.study_type else None,
             },
             description=(
                 f"Registration date {_amount(timing.lag, timing.precision)} after "
-                f"{start_type + ' ' if start_type else ''}start date{compared}"
+                f"{_start_kind(start_type, record.start_date_basis)}{compared}"
             ),
             measures={
                 "compared_precision": timing.precision.value,
