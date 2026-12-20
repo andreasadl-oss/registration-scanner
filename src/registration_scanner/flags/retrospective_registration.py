@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Iterator
 
 from ..dates import Precision
+from ..records import StudyType
 from ..measures import is_pre_mandate_study, registration_timing
 from .base import Flag, FlagContext
 
@@ -49,5 +50,8 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
                 "registration_lag_days": timing.lag_days,
                 # Reported separately: registering afterwards was then expected.
                 "pre_mandate_study": is_pre_mandate_study(record),
+                # Registering observational studies is mostly optional, so only
+                # interventional Flags are shown unless the dashboard asks for all.
+                "shown_by_default": record.study_type is StudyType.INTERVENTIONAL,
             },
         )
