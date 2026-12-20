@@ -55,6 +55,7 @@ _FIELD_START = re.compile(
 )
 _FIELD = re.compile(r"^(.*?):\s*(.*)$")
 _NOT_PRESENT = "Information not present in EudraCT"
+_HAS_VALUE = re.compile(r"[A-Za-z0-9]")
 _SEPARATORS = re.compile(r"[\u2028\u2029\t\r]")
 _DMY = re.compile(r"^(\d{2})/(\d{2})/(\d{4})$")
 
@@ -94,7 +95,8 @@ def parse_protocol(text: str) -> dict[str, str]:
         if not m:
             continue
         key, value = _key(m.group(1)), m.group(2).strip()
-        if value and value != _NOT_PRESENT:
+        # "---" (seen live in A.5.1) and similar placeholders carry no value.
+        if _HAS_VALUE.search(value) and value != _NOT_PRESENT:
             parsed.setdefault(key, value)
     return parsed
 

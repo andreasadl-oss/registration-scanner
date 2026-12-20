@@ -1,0 +1,66 @@
+{
+  "hasResults": false,
+  "protocolSection": {
+    "designModule": {
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "INTERVENTIONAL"
+    },
+    "identificationModule": {
+      "briefTitle": "Prospective, Randomized, Multicenter, Open Label, Phase II Study to Access Efficacy and Safety of Lucentis\u00ae Monotherapy Compared With Lucentis\u00ae Plus Panretinal Photocoagulation (PRP) and PRP in the Treatment of Patients With High Risk Proliferative Diabetic Retinopathy",
+      "nctId": "NCT01280929",
+      "orgStudyIdInfo": {
+        "id": "CRFB002DPT04T"
+      },
+      "organization": {
+        "class": "OTHER",
+        "fullName": "Association for Innovation and Biomedical Research on Light and Image"
+      },
+      "secondaryIdInfos": [
+        {
+          "id": "2009-014409-15",
+          "type": "EUDRACT_NUMBER"
+        }
+      ]
+    },
+    "outcomesModule": {
+      "primaryOutcomes": [
+        {
+          "description": "To demonstrate superiority of one of the treatment arms: ranibizumab 0.5 mg monotherapy, panretinal photocoagulation monotherapy or combination therapy (ranibizumab 0.5 mg plus panretinal photocoagulation) over a 12-month treatment period in the regression of neovascularization.",
+          "measure": "Regression of neovascularization",
+          "timeFrame": "12-month treatment"
+        }
+      ]
+    },
+    "statusModule": {
+      "completionDateStruct": {
+        "date": "2013-12",
+        "type": "ACTUAL"
+      },
+      "expandedAccessInfo": {
+        "hasExpandedAccess": false
+      },
+      "lastUpdatePostDateStruct": {
+        "date": "2015-10-08",
+        "type": "ESTIMATED"
+      },
+      "lastUpdateSubmitDate": "2015-10-07",
+      "overallStatus": "COMPLETED",
+      "primaryCompletionDateStruct": {
+        "date": "2013-12",
+        "type": "ACTUAL"
+      },
+      "startDateStruct": {
+        "date": "2010-09"
+      },
+      "statusVerifiedDate": "2015-10",
+      "studyFirstPostDateStruct": {
+        "date": "2011-01-21",
+        "type": "ESTIMATED"
+      },
+      "studyFirstSubmitDate": "2011-01-20",
+      "studyFirstSubmitQcDate": "2011-01-20"
+    }
+  }
+}

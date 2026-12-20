@@ -87,3 +87,12 @@ def test_recorded_untyped_start_still_conflicts_with_the_eudract_proxy(run_fixtu
         ("NCT01045447", "2010-01", None),
         ("2008-005767-34", "2009-10-07", None),
     ]
+
+
+def test_recorded_placeholder_identifier_is_not_a_secondary_id(run_fixture):
+    # 2009-014409-15 (PT only) publishes "A.5.1 ISRCTN (...) number: ---": no identifier, so the
+    # record lists no secondary IDs. It is still Linked from NCT01280929's secondary ID.
+    dataset = run_fixture("live_recorded_pairs")
+
+    assert record(dataset, "eudract", "2009-014409-15")["secondary_ids"] == []
+    assert len(flags_for(dataset, "eudract", "2009-014409-15", "start_date_conflict")) == 1
