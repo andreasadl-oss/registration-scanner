@@ -6,11 +6,12 @@ listing it in RULES.
 
 from __future__ import annotations
 
-from . import retrospective_registration
+from . import retrospective_registration, start_date_conflict
 from .base import Flag, FlagContext, Rule
 
 RULES: list[Rule] = [
     retrospective_registration.rule,
+    start_date_conflict.rule,
 ]
 
 

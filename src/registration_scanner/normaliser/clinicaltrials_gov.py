@@ -36,4 +36,6 @@ def normalise(payload: dict) -> RegistryRecord:
             for s in ident.get("secondaryIdInfos", [])
             if s.get("id")
         ),
+        start_date_basis="start date",
+        url=f"https://clinicaltrials.gov/study/{ident['nctId']}",
     )
