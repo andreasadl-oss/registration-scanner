@@ -10,7 +10,7 @@ from typing import Iterator
 
 from .base import Flag, FlagContext
 
-RULE = "primary_outcome_count_mismatch"
+RULE = "primary_outcome_count_differs"
 
 
 def rule(ctx: FlagContext) -> Iterator[Flag]:

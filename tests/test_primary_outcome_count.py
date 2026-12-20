@@ -1,6 +1,6 @@
 from conftest import flags_for, record
 
-RULE = "primary_outcome_count_mismatch"
+RULE = "primary_outcome_count_differs"
 
 
 def test_more_primary_outcomes_in_results_than_registered_raises_flag_with_both_counts(run_fixture):
