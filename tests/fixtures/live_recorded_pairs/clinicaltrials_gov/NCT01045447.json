@@ -1,0 +1,99 @@
+{
+  "hasResults": true,
+  "protocolSection": {
+    "designModule": {
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "INTERVENTIONAL"
+    },
+    "identificationModule": {
+      "briefTitle": "Comparison of NN5401 With Insulin Glargine, Both in Combination With Oral Antidiabetic Drugs, in Subjects With Type 2 Diabetes",
+      "nctId": "NCT01045447",
+      "orgStudyIdInfo": {
+        "id": "NN5401-3593"
+      },
+      "organization": {
+        "class": "INDUSTRY",
+        "fullName": "Novo Nordisk A/S"
+      },
+      "secondaryIdInfos": [
+        {
+          "domain": "WHO",
+          "id": "U1111-1111-7226",
+          "type": "OTHER"
+        },
+        {
+          "id": "2008-005767-34",
+          "type": "EUDRACT_NUMBER"
+        }
+      ]
+    },
+    "outcomesModule": {
+      "primaryOutcomes": [
+        {
+          "description": "Change from baseline in HbA1c after 26 weeks of treatment.",
+          "measure": "Change in Glycosylated Haemoglobin (HbA1c)",
+          "timeFrame": "Week 0, Week 26"
+        }
+      ]
+    },
+    "statusModule": {
+      "completionDateStruct": {
+        "date": "2010-10",
+        "type": "ACTUAL"
+      },
+      "dispFirstPostDateStruct": {
+        "date": "2011-03-09",
+        "type": "ESTIMATED"
+      },
+      "dispFirstSubmitDate": "2011-02-24",
+      "dispFirstSubmitQcDate": "2011-02-24",
+      "expandedAccessInfo": {
+        "hasExpandedAccess": false
+      },
+      "lastUpdatePostDateStruct": {
+        "date": "2017-03-20",
+        "type": "ACTUAL"
+      },
+      "lastUpdateSubmitDate": "2017-02-09",
+      "overallStatus": "COMPLETED",
+      "primaryCompletionDateStruct": {
+        "date": "2010-10",
+        "type": "ACTUAL"
+      },
+      "resultsFirstPostDateStruct": {
+        "date": "2015-11-18",
+        "type": "ESTIMATED"
+      },
+      "resultsFirstSubmitDate": "2015-10-19",
+      "resultsFirstSubmitQcDate": "2015-10-19",
+      "startDateStruct": {
+        "date": "2010-01"
+      },
+      "statusVerifiedDate": "2017-02",
+      "studyFirstPostDateStruct": {
+        "date": "2010-01-11",
+        "type": "ESTIMATED"
+      },
+      "studyFirstSubmitDate": "2010-01-08",
+      "studyFirstSubmitQcDate": "2010-01-08"
+    }
+  },
+  "resultsSection": {
+    "outcomeMeasuresModule": {
+      "outcomeMeasures": [
+        {
+          "timeFrame": "Week 0, Week 26",
+          "title": "Change in Glycosylated Haemoglobin (HbA1c)",
+          "type": "PRIMARY"
+        },
+        {
+          "timeFrame": "Week 26",
+          "title": "Mean of 9-point Self Measured Plasma Glucose Profile (SMPG)",
+          "type": "SECONDARY"
+        }
+      ]
+    }
+  }
+}

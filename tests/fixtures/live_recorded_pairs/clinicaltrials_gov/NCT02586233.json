@@ -1,0 +1,115 @@
+{
+  "hasResults": true,
+  "protocolSection": {
+    "designModule": {
+      "phases": [
+        "PHASE1",
+        "PHASE2"
+      ],
+      "studyType": "INTERVENTIONAL"
+    },
+    "identificationModule": {
+      "briefTitle": "Study to Assess the Safety, Pharmacokinetics, and Pharmacodynamics of DS-1040b in Subjects With Acute Ischemic Stroke",
+      "nctId": "NCT02586233",
+      "orgStudyIdInfo": {
+        "id": "DS1040-A-U103"
+      },
+      "organization": {
+        "class": "INDUSTRY",
+        "fullName": "Daiichi Sankyo"
+      },
+      "secondaryIdInfos": [
+        {
+          "id": "2015-001824-43",
+          "type": "EUDRACT_NUMBER"
+        }
+      ]
+    },
+    "outcomesModule": {
+      "primaryOutcomes": [
+        {
+          "description": "Treatment-emergent adverse event (TEAE) is defined as an adverse event that emerges during the treatment period (from first dose date until 30 days after the last dosing date), having been absent at predose; or reemerges during treatment, having been present at baseline but stopped prior to treatment; or worsens in severity after starting treatment relative to the pre-dose state, when the adverse event is continuous.",
+          "measure": "Summary of Treatment-Emergent Adverse Event Reported by >10% of Participants Following Ascending Doses of DS-1040b and a Placebo in Participants With Acute Ischemic Stroke",
+          "timeFrame": "Baseline up to 90 days post last dose, up to 3 years 11 months"
+        }
+      ]
+    },
+    "statusModule": {
+      "completionDateStruct": {
+        "date": "2019-08-13",
+        "type": "ACTUAL"
+      },
+      "expandedAccessInfo": {
+        "hasExpandedAccess": false
+      },
+      "lastUpdatePostDateStruct": {
+        "date": "2020-09-09",
+        "type": "ACTUAL"
+      },
+      "lastUpdateSubmitDate": "2020-08-21",
+      "overallStatus": "COMPLETED",
+      "primaryCompletionDateStruct": {
+        "date": "2019-08-13",
+        "type": "ACTUAL"
+      },
+      "resultsFirstPostDateStruct": {
+        "date": "2020-09-09",
+        "type": "ACTUAL"
+      },
+      "resultsFirstSubmitDate": "2020-07-10",
+      "resultsFirstSubmitQcDate": "2020-08-21",
+      "startDateStruct": {
+        "date": "2015-09",
+        "type": "ACTUAL"
+      },
+      "statusVerifiedDate": "2020-08",
+      "studyFirstPostDateStruct": {
+        "date": "2015-10-26",
+        "type": "ESTIMATED"
+      },
+      "studyFirstSubmitDate": "2015-10-21",
+      "studyFirstSubmitQcDate": "2015-10-23"
+    }
+  },
+  "resultsSection": {
+    "outcomeMeasuresModule": {
+      "outcomeMeasures": [
+        {
+          "timeFrame": "Baseline up to 90 days post last dose, up to 3 years 11 months",
+          "title": "Summary of Treatment-Emergent Adverse Event Reported by >10% of Participants Following Ascending Doses of DS-1040b and a Placebo in Participants With Acute Ischemic Stroke",
+          "type": "PRIMARY"
+        },
+        {
+          "timeFrame": "Predose, 0.5, 3, 6, 9, 12, 24, 48, 72, and 96 hours postdose",
+          "title": "Summary of Pharmacokinetic (PK) Parameter Maximum (Peak) Observed Plasma Concentration (Cmax) of DS-1040b Following Ascending Doses in Participants With Acute Ischemic Stroke",
+          "type": "SECONDARY"
+        },
+        {
+          "timeFrame": "Predose, 0.5, 3, 6, 9, 12, 24, 48, 72, and 96 hours postdose",
+          "title": "Summary of Pharmacokinetic Parameter Area Under the Concentration Versus Time Curve From Zero to Last Quantifiable Concentration Sampling Point (AUClast) of DS-1040b Following Ascending Doses in Participants With Acute Ischemic Stroke",
+          "type": "SECONDARY"
+        },
+        {
+          "timeFrame": "Pre-dose, 0.5, 3, 6, 9, 12, 24, 48, 72, and 96 hours post-dose",
+          "title": "Summary of Pharmacokinetic Parameter Terminal Half-life (t1/2) of DS-1040b Following Ascending Doses in Participants With Acute Ischemic Stroke",
+          "type": "SECONDARY"
+        },
+        {
+          "timeFrame": "Baseline and 6 hours postdose",
+          "title": "Summary of Activated Form of Thrombin-activatable Fibrinolysis Inhibitor (TAFIa) Following Ascending Doses of DS-1040b and a Placebo in Participants With Acute Ischemic Stroke",
+          "type": "SECONDARY"
+        },
+        {
+          "timeFrame": "30 days post dose",
+          "title": "Summary of Changes From Baseline at Day 30 in National Institute of Health Stroke Scale (NIHSS) Score Following Ascending Doses of DS-1040b and a Placebo in Participants With Acute Ischemic Stroke",
+          "type": "SECONDARY"
+        },
+        {
+          "timeFrame": "Day 5 (baseline) and Day 90 post dose",
+          "title": "Percentage of Participants With a Modified Rankin Scale (mRS) Score of 0 to 2 Following Ascending Doses of DS-1040b and a Placebo in Participants With Acute Ischemic Stroke",
+          "type": "SECONDARY"
+        }
+      ]
+    }
+  }
+}
