@@ -1,0 +1,34 @@
+{
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT03456789",
+      "orgStudyIdInfo": {"id": "RS-2017-001"},
+      "secondaryIdInfos": [
+        {"id": "2017-004512-23", "type": "EUDRACT_NUMBER"}
+      ],
+      "organization": {"fullName": "Example University Hospital", "class": "OTHER"},
+      "briefTitle": "Example Drug Versus Placebo in Adults With Condition X"
+    },
+    "statusModule": {
+      "statusVerifiedDate": "2019-06",
+      "overallStatus": "COMPLETED",
+      "startDateStruct": {"date": "2018-01-05", "type": "ACTUAL"},
+      "primaryCompletionDateStruct": {"date": "2019-03-01", "type": "ACTUAL"},
+      "completionDateStruct": {"date": "2019-04-15", "type": "ACTUAL"},
+      "studyFirstSubmitDate": "2018-03-20",
+      "studyFirstSubmitQcDate": "2018-03-26",
+      "studyFirstPostDateStruct": {"date": "2018-03-28", "type": "ACTUAL"},
+      "lastUpdateSubmitDate": "2019-06-10",
+      "lastUpdatePostDateStruct": {"date": "2019-06-12", "type": "ACTUAL"}
+    },
+    "designModule": {
+      "studyType": "INTERVENTIONAL",
+      "phases": ["PHASE3"],
+      "enrollmentInfo": {"count": 240, "type": "ACTUAL"}
+    }
+  },
+  "derivedSection": {
+    "miscInfoModule": {"versionHolder": "2026-12-19"}
+  },
+  "hasResults": false
+}

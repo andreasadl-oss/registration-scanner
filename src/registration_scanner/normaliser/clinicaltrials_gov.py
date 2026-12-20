@@ -1,0 +1,39 @@
+"""ClinicalTrials.gov API v2 study JSON -> RegistryRecord."""
+
+from __future__ import annotations
+
+from ..dates import DateType, parse_iso
+from ..records import RegistryRecord, SecondaryId, StudyType
+
+REGISTRY = "clinicaltrials_gov"
+
+_DATE_TYPES = {"ACTUAL": DateType.ACTUAL, "ESTIMATED": DateType.ANTICIPATED}
+
+_STUDY_TYPES = {
+    "INTERVENTIONAL": StudyType.INTERVENTIONAL,
+    "OBSERVATIONAL": StudyType.OBSERVATIONAL,
+}
+
+
+def normalise(payload: dict) -> RegistryRecord:
+    protocol = payload.get("protocolSection", {})
+    ident = protocol.get("identificationModule", {})
+    status = protocol.get("statusModule", {})
+    design = protocol.get("designModule", {})
+
+    start = status.get("startDateStruct") or {}
+    raw_type = design.get("studyType")
+
+    return RegistryRecord(
+        registry=REGISTRY,
+        id=ident["nctId"],
+        study_type=_STUDY_TYPES.get(raw_type, StudyType.OTHER) if raw_type else None,
+        # First submission is the registration date (the WHO TRDS "date of registration").
+        registration_date=parse_iso(status.get("studyFirstSubmitDate"), DateType.ACTUAL),
+        start_date=parse_iso(start.get("date"), _DATE_TYPES.get(start.get("type"))),
+        secondary_ids=tuple(
+            SecondaryId(id=s["id"], type=s.get("type"))
+            for s in ident.get("secondaryIdInfos", [])
+            if s.get("id")
+        ),
+    )

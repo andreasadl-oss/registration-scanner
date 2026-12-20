@@ -1,0 +1,36 @@
+"""Registry Records: one registry's entry for a Study, in a common shape."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import Enum
+
+from .dates import RegistryDate
+
+
+class StudyType(Enum):
+    INTERVENTIONAL = "interventional"
+    OBSERVATIONAL = "observational"
+    OTHER = "other"
+
+
+@dataclass(frozen=True)
+class SecondaryId:
+    """An identifier a record lists for the same Study (possibly in another registry)."""
+
+    id: str
+    type: str | None = None  # registry's own label, e.g. "EUDRACT_NUMBER"
+
+
+@dataclass(frozen=True)
+class RegistryRecord:
+    registry: str  # source name, e.g. "clinicaltrials_gov"
+    id: str  # that registry's ID, e.g. "NCT03456789"
+    study_type: StudyType | None
+    registration_date: RegistryDate | None
+    start_date: RegistryDate | None  # carries anticipated/actual type
+    secondary_ids: tuple[SecondaryId, ...] = field(default_factory=tuple)
+
+    @property
+    def ref(self) -> dict:
+        return {"registry": self.registry, "id": self.id}

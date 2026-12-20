@@ -1,0 +1,21 @@
+"""Flag engine: pure rules over normalised records and Links.
+
+Add a rule by writing a module with `RULE` (its name) and `rule(ctx)`, then
+listing it in RULES.
+"""
+
+from __future__ import annotations
+
+from . import retrospective_registration
+from .base import Flag, FlagContext, Rule
+
+RULES: list[Rule] = [
+    retrospective_registration.rule,
+]
+
+
+def evaluate(ctx: FlagContext) -> list[Flag]:
+    return [flag for rule in RULES for flag in rule(ctx)]
+
+
+__all__ = ["Flag", "FlagContext", "RULES", "Rule", "evaluate"]
