@@ -1,4 +1,4 @@
-from conftest import flags_for
+from conftest import flags_for, record
 
 CTGOV_URL = "https://clinicaltrials.gov/study/NCT03812345"
 EUCTR_URL = "https://www.clinicaltrialsregister.eu/ctr-search/search?query=2018-000412-31"
@@ -49,3 +49,40 @@ def test_linked_records_with_different_start_dates_raise_one_conflict_flag(run_f
         "Linked Registry Records give different start dates: "
         "2019-02-11 (clinicaltrials_gov NCT03812345) and 2018-05-14 (eudract 2018-000412-31)"
     )
+
+
+def test_linked_records_with_the_same_start_date_raise_no_conflict_flag(run_fixture):
+    # Only the EudraCT side refers: the IT protocol of 2019-003871-15 lists NCT04567890 (A.5.2);
+    # NCT04567890 lists no secondary IDs.
+    # CT.gov start (actual): 2020-03-09.
+    # EudraCT start: IT max(CA 2020-03-09, EC 2020-02-25) = 2020-03-09. Same day: no conflict.
+    dataset = run_fixture("start_date_agree")
+
+    assert flags_for(dataset, "clinicaltrials_gov", "NCT04567890", "start_date_conflict") == []
+
+
+def test_records_without_an_id_reference_are_never_linked(run_fixture):
+    # 2019-004002-27 shares sponsor protocol code QRS-302 and title with NCT04567890 and starts
+    # on a different date (DE max(2020-06-01, 2020-05-20) = 2020-06-01), but neither record
+    # names the other's ID, so there is no Link and no Conflict Flag.
+    dataset = run_fixture("start_date_agree")
+
+    assert flags_for(dataset, "eudract", "2019-004002-27") == []
+
+
+def test_eudract_record_carries_its_common_fields(run_fixture):
+    # 2019-003871-15 (IT only): entered in EudraCT 2019-11-20; start proxy 2020-03-09.
+    # Lag: Nov 20 -> Dec 20 = 30, -> Jan 20 = 31, -> Feb 20 = 31, -> Mar 9 = 18; -110 days.
+    dataset = run_fixture("start_date_agree")
+
+    assert record(dataset, "eudract", "2019-003871-15") == {
+        "registry": "eudract",
+        "id": "2019-003871-15",
+        "study_type": "interventional",
+        "registration_date": {"date": "2019-11-20", "precision": "day", "type": None},
+        "start_date": {"date": "2020-03-09", "precision": "day", "type": None},
+        "registration_lag_days": -110,
+        "secondary_ids": [
+            {"id": "NCT04567890", "type": "a52_us_nct_clinicaltrialsgov_registry_number"},
+        ],
+    }
