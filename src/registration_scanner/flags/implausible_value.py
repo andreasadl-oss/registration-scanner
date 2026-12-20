@@ -12,7 +12,6 @@ from ..dates import (
     DateType,
     Precision,
     RegistryDate,
-    UnparsedDate,
     difference,
     is_ambiguous_day_month,
     is_impossible_date,
@@ -60,7 +59,7 @@ def _future_start(record: RegistryRecord, snapshot: RegistryDate) -> Iterator[Fl
             "start_date_type": start_type,
             "snapshot_date": snapshot.iso(),
         },
-        f"{_label("start_date", start.type)} {start.iso()} is after the snapshot date {snapshot.iso()}",
+        f"{_label('start_date', start.type)} {start.iso()} is after the snapshot date {snapshot.iso()}",
     )
 
 
@@ -77,7 +76,7 @@ def _start_before_1990(record: RegistryRecord) -> Iterator[Flag]:
             "published": start.iso(),
             "start_date_type": start.type.value if start.type else None,
         },
-        f"{_label("start_date", start.type)} {start.iso()} is before {EARLIEST_PLAUSIBLE_START_YEAR}",
+        f"{_label('start_date', start.type)} {start.iso()} is before {EARLIEST_PLAUSIBLE_START_YEAR}",
     )
 
 
