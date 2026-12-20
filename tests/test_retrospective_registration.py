@@ -14,3 +14,43 @@ def test_registered_after_start_raises_retrospective_registration_with_lag(run_f
         "start_date_type": "actual",
         "study_type": "interventional",
     }
+
+
+def test_registered_before_start_gives_no_flag_and_negative_lag(run_fixture):
+    # NCT04123456: registered 2019-10-07, anticipated start 2019-12-01.
+    # Hand-computed: Oct 7 -> Nov 7 = 31, -> Dec 1 = 24; registered 55 days before start.
+    dataset = run_fixture("prospective_registration")
+
+    assert flags_for(dataset, "clinicaltrials_gov", "NCT04123456") == []
+    assert record(dataset, "clinicaltrials_gov", "NCT04123456")["registration_lag_days"] == -55
+
+
+def test_registry_record_carries_its_common_fields(run_fixture):
+    dataset = run_fixture("prospective_registration")
+
+    assert dataset["snapshot_date"] == "2026-12-20"
+    assert record(dataset, "clinicaltrials_gov", "NCT04123456") == {
+        "registry": "clinicaltrials_gov",
+        "id": "NCT04123456",
+        "study_type": "interventional",
+        "registration_date": {"date": "2019-10-07", "precision": "day", "type": "actual"},
+        "start_date": {"date": "2019-12-01", "precision": "day", "type": "anticipated"},
+        "registration_lag_days": -55,
+        "secondary_ids": [
+            {"id": "2019-001234-56", "type": "EUDRACT_NUMBER"},
+            {"id": "U1111-1234-5678", "type": "REGISTRY"},
+        ],
+    }
+
+
+def test_observational_study_with_anticipated_start_is_flagged_with_both_facts_recorded(run_fixture):
+    # NCT05000001: observational, anticipated start 2021-06-15, registered 2021-08-02.
+    # Hand-computed: Jun 15 -> Jul 15 = 30, -> Aug 2 = 18; 48 days.
+    dataset = run_fixture("observational_anticipated_start")
+
+    [flag] = flags_for(dataset, "clinicaltrials_gov", "NCT05000001", "retrospective_registration")
+    assert flag["registration_lag_days"] == 48
+    assert flag["values"]["start_date_type"] == "anticipated"
+    assert flag["values"]["study_type"] == "observational"
+    assert flag["description"] == "Registration date 48 days after anticipated start date"
+    assert record(dataset, "clinicaltrials_gov", "NCT05000001")["secondary_ids"] == []

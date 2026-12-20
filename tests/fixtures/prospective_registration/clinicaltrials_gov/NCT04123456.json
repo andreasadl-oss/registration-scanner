@@ -1,0 +1,35 @@
+{
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT04123456",
+      "orgStudyIdInfo": {"id": "EX-2019-17"},
+      "secondaryIdInfos": [
+        {"id": "2019-001234-56", "type": "EUDRACT_NUMBER"},
+        {"id": "U1111-1234-5678", "type": "REGISTRY", "domain": "WHO UTN"}
+      ],
+      "organization": {"fullName": "Example Pharma GmbH", "class": "INDUSTRY"},
+      "briefTitle": "Example Compound in Patients With Condition Y"
+    },
+    "statusModule": {
+      "statusVerifiedDate": "2019-10",
+      "overallStatus": "NOT_YET_RECRUITING",
+      "startDateStruct": {"date": "2019-12-01", "type": "ESTIMATED"},
+      "primaryCompletionDateStruct": {"date": "2021-06-30", "type": "ESTIMATED"},
+      "completionDateStruct": {"date": "2021-12-31", "type": "ESTIMATED"},
+      "studyFirstSubmitDate": "2019-10-07",
+      "studyFirstSubmitQcDate": "2019-10-08",
+      "studyFirstPostDateStruct": {"date": "2019-10-10", "type": "ACTUAL"},
+      "lastUpdateSubmitDate": "2019-10-08",
+      "lastUpdatePostDateStruct": {"date": "2019-10-10", "type": "ACTUAL"}
+    },
+    "designModule": {
+      "studyType": "INTERVENTIONAL",
+      "phases": ["PHASE2"],
+      "enrollmentInfo": {"count": 80, "type": "ESTIMATED"}
+    }
+  },
+  "derivedSection": {
+    "miscInfoModule": {"versionHolder": "2026-12-19"}
+  },
+  "hasResults": false
+}

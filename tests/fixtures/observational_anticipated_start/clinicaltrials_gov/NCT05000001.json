@@ -1,0 +1,25 @@
+{
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT05000001",
+      "orgStudyIdInfo": {"id": "COHORT-2021"},
+      "organization": {"fullName": "Example Institute of Public Health", "class": "OTHER"},
+      "briefTitle": "Example Registry Cohort of Condition Z"
+    },
+    "statusModule": {
+      "statusVerifiedDate": "2021-08",
+      "overallStatus": "RECRUITING",
+      "startDateStruct": {"date": "2021-06-15", "type": "ESTIMATED"},
+      "primaryCompletionDateStruct": {"date": "2024-06-15", "type": "ESTIMATED"},
+      "studyFirstSubmitDate": "2021-08-02",
+      "studyFirstSubmitQcDate": "2021-08-02",
+      "studyFirstPostDateStruct": {"date": "2021-08-05", "type": "ACTUAL"}
+    },
+    "designModule": {
+      "studyType": "OBSERVATIONAL",
+      "designInfo": {"observationalModel": "COHORT", "timePerspective": "PROSPECTIVE"},
+      "enrollmentInfo": {"count": 1000, "type": "ESTIMATED"}
+    }
+  },
+  "hasResults": false
+}
