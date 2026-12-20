@@ -1,0 +1,18 @@
+{
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT07100002",
+      "organization": {"fullName": "Example University Hospital", "class": "OTHER"},
+      "briefTitle": "Example Study NCT07100002"
+    },
+    "statusModule": {
+      "overallStatus": "NOT_YET_RECRUITING",
+      "startDateStruct": {"date": "2027-06", "type": "ESTIMATED"},
+      "studyFirstSubmitDate": "2026-11-02"
+    },
+    "designModule": {
+      "studyType": "INTERVENTIONAL"
+    }
+  },
+  "hasResults": false
+}

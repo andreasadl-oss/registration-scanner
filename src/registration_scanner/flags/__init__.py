@@ -6,12 +6,13 @@ listing it in RULES.
 
 from __future__ import annotations
 
-from . import primary_outcome_count_mismatch, retrospective_registration
+from . import implausible_value, primary_outcome_count_mismatch, retrospective_registration
 from .base import Flag, FlagContext, Rule
 
 RULES: list[Rule] = [
     retrospective_registration.rule,
     primary_outcome_count_mismatch.rule,
+    implausible_value.rule,
 ]
 
 
