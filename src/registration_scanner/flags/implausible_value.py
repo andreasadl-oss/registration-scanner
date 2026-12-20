@@ -14,6 +14,9 @@ from .base import Flag, FlagContext
 
 RULE = "implausible_value"
 
+# Start dates before this year are implausible for registry records.
+EARLIEST_PLAUSIBLE_START_YEAR = 1990
+
 
 def _flag(record: RegistryRecord, implausibility: str, values: dict, description: str) -> Flag:
     return Flag(
@@ -52,8 +55,26 @@ def _future_start(record: RegistryRecord, snapshot: RegistryDate) -> Iterator[Fl
     )
 
 
+def _start_before_1990(record: RegistryRecord) -> Iterator[Flag]:
+    start = record.start_date
+    # The year is known at every precision, so "1987-06" and "1987" both count.
+    if start is None or start.year >= EARLIEST_PLAUSIBLE_START_YEAR:
+        return
+    yield _flag(
+        record,
+        "start_date_before_1990",
+        {
+            "field": "start_date",
+            "published": start.iso(),
+            "start_date_type": start.type.value if start.type else None,
+        },
+        f"{_start_label(start)} {start.iso()} is before {EARLIEST_PLAUSIBLE_START_YEAR}",
+    )
+
+
 def rule(ctx: FlagContext) -> Iterator[Flag]:
     d = ctx.snapshot_date
     snapshot = RegistryDate(d.year, d.month, d.day, Precision.DAY)
     for record in ctx.records:
         yield from _future_start(record, snapshot)
+        yield from _start_before_1990(record)
