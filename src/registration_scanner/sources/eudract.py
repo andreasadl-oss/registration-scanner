@@ -17,18 +17,27 @@ Payload per EudraCT number, stored as `eudract/<number>.json`:
 
     {"eudract_number": "...", "protocols": {"DE": "<text as downloaded>", ...}}
 
-Not exercised by the test suite and never run against the live register (it
-was unreachable when this was written): the summary-line layout is taken
-from ctrdata's parser, not from a live response.
+A number the register does not hold (no summary hit, e.g. a CTIS number or a
+non-public adult phase 1 trial) yields no payload, so no empty Registry Record
+is made for it; `not_found` lists such numbers after a fetch.
+
+Not exercised by the test suite. Checked against the live register on
+2026-12-20 (issue #11): downloads are UTF-8 text with CRLF line ends, the
+summary lines are "EudraCT Number:          <n>" and
+"Trial protocol:          DE(Completed) GB(GB - no longer in EU/EEA) ...".
 """
 
 from __future__ import annotations
 
 import http.cookiejar
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Callable, Iterable, Iterator
+
+from .base import REQUEST_DELAY, USER_AGENT
 
 BASE = "https://www.clinicaltrialsregister.eu/ctr-search"
 PAGE_SIZE = 20  # fixed by the register
@@ -46,9 +55,17 @@ def _cookie_http_get() -> HttpGetText:
         urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
     )
 
-    def get(url: str) -> str:
-        with opener.open(urllib.request.Request(url), timeout=120) as resp:
-            return resp.read().decode("utf-8", errors="replace")
+    def get(url: str, attempts: int = 3) -> str:
+        for attempt in range(1, attempts + 1):
+            time.sleep(REQUEST_DELAY * attempt)
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            try:
+                with opener.open(req, timeout=120) as resp:
+                    return resp.read().decode("utf-8", errors="replace")
+            except (urllib.error.URLError, TimeoutError):
+                if attempt == attempts:
+                    raise
+        raise AssertionError("unreachable")
 
     return get
 
@@ -75,6 +92,7 @@ class EudraCTSource:
     def __init__(self, http_get: HttpGetText | None = None, base: str = BASE):
         self._get = http_get or _cookie_http_get()
         self._base = base
+        self.not_found: list[str] = []
 
     def source_info(self) -> dict:
         return {"base": self._base}
@@ -95,6 +113,9 @@ class EudraCTSource:
     def fetch_by_ids(self, ids: Iterable[str]) -> Iterator[tuple[str, dict]]:
         for number in ids:
             countries = [cc for n, ccs in self._summary_page(number, 1) if n == number for cc in ccs]
+            if not countries:
+                self.not_found.append(number)
+                continue
             yield number, self._payload(number, countries)
 
     def fetch_by_query(self, query: str, limit: int | None = None) -> Iterator[tuple[str, dict]]:

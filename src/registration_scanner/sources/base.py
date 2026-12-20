@@ -13,6 +13,11 @@ from typing import Iterable, Iterator, Protocol
 
 from ..snapshot import write_payloads
 
+#: Sent with every registry request: a generic, descriptive client name.
+USER_AGENT = "registration-scanner/0.1 (registry metadata research tool)"
+#: Seconds to wait between requests to the same registry, to stay polite.
+REQUEST_DELAY = 1.0
+
 
 class RegistrySource(Protocol):
     #: Directory name in the snapshot and `registry` value of its Registry Records.

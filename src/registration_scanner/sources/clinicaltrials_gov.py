@@ -7,9 +7,12 @@ the check that it still returns parseable data.
 from __future__ import annotations
 
 import json
+import time
 import urllib.parse
 import urllib.request
 from typing import Callable, Iterable, Iterator
+
+from .base import REQUEST_DELAY, USER_AGENT
 
 API = "https://clinicaltrials.gov/api/v2"
 
@@ -17,7 +20,8 @@ HttpGet = Callable[[str], dict]
 
 
 def _http_get_json(url: str) -> dict:
-    req = urllib.request.Request(url, headers={"Accept": "application/json"})
+    time.sleep(REQUEST_DELAY)
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=60) as resp:
         return json.load(resp)
 
