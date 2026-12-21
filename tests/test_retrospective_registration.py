@@ -83,11 +83,11 @@ def test_interventional_retrospective_registration_is_shown_by_default(run_fixtu
     assert flag["shown_by_default"] is True
 
 
-def test_eudract_retrospective_registration_states_its_start_date_proxy(run_fixture):
+def test_eudract_retrospective_registration_states_its_start_date_stand_in(run_fixture):
     # 2017-001234-10 (ES): entered in EudraCT 2017-07-03.
-    # Start proxy: max(CA decision 2017-06-12, EC opinion 2017-05-30) = 2017-06-12.
+    # Authorisation stand-in: max(CA decision 2017-06-12, EC opinion 2017-05-30) = 2017-06-12.
     # Hand-computed: Jun 12 -> Jun 30 = 18, -> Jul 3 = 3; 21 days.
-    # EudraCT start dates are neither anticipated nor actual, so the Flag names the proxy.
+    # EudraCT start dates are neither anticipated nor actual, so the Flag names the stand-in.
     dataset = run_fixture("eudract_retrospective")
 
     [flag] = flags_for(dataset, "eudract", "2017-001234-10", "retrospective_registration")
@@ -104,5 +104,25 @@ def test_eudract_retrospective_registration_states_its_start_date_proxy(run_fixt
     }
     assert flag["description"] == (
         "Registration date 21 days after start date, taken from the competent authority "
-        "decision or ethics committee opinion (later of the two), earliest country"
+        "decision or ethics committee opinion (later of the two), earliest country. "
+        "Caveat: this start date is inferred from authorisation dates, not published as a "
+        "start date, and is unreliable"
     )
+
+
+def test_retrospective_registration_on_the_authorisation_stand_in_is_marked_inferred(run_fixture):
+    # 2017-001234-10 has no results, so its start date is the authorisation stand-in (2017-06-12),
+    # which the pipeline infers: the Flag says so in a field, not only in its description.
+    dataset = run_fixture("eudract_retrospective")
+
+    [flag] = flags_for(dataset, "eudract", "2017-001234-10", "retrospective_registration")
+    assert flag["start_date_inferred"] is True
+
+
+def test_retrospective_registration_on_a_published_start_is_not_marked_inferred(run_fixture):
+    # NCT03456789: actual start 2018-01-05 as published by ClinicalTrials.gov.
+    dataset = run_fixture("retrospective_74_days")
+
+    [flag] = flags_for(dataset, "clinicaltrials_gov", "NCT03456789", "retrospective_registration")
+    assert flag["start_date_inferred"] is False
+    assert "Caveat" not in flag["description"]

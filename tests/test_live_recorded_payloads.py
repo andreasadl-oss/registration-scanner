@@ -13,10 +13,10 @@ come from the ClinicalTrials.gov side only.
 from conftest import flags_for, record
 
 
-def test_recorded_eudract_protocols_give_registration_and_start_proxy(run_fixture):
+def test_recorded_eudract_protocols_give_registration_and_authorisation_stand_in(run_fixture):
     # 2015-001824-43, entered per country: DE 2015-06-29, FR 2015-12-07, GB 2016-02-05,
     # CZ 2016-12-07, ES 2016-12-27, SK 2017-01-20, IT 2017-03-15 -> earliest 2015-06-29.
-    # Start proxy, later of CA decision and EC opinion per country:
+    # Authorisation stand-in, later of CA decision and EC opinion per country:
     #   DE max(2015-12-02, 2016-02-04) = 2016-02-04   FR max(2015-10-27, 2015-12-11) = 2015-12-11
     #   GB max(2016-03-31, 2016-10-21) = 2016-10-21   CZ max(2017-03-31, 2017-05-02) = 2017-05-02
     #   ES max(2017-03-10, 2017-03-03) = 2017-03-10   SK max(2017-03-16, 2017-02-23) = 2017-03-16

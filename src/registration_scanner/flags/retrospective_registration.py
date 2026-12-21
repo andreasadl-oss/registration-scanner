@@ -2,7 +2,10 @@
 
 A tie at month or year precision is Order Undetermined and never raises this Flag.
 The Flag always states which kind of start date it used: its anticipated/actual
-type and the published field(s) it was taken from (`start_date_basis`).
+type and the published field(s) it was taken from (`start_date_basis`). A Flag
+resting on a start date the pipeline infers (EudraCT's authorisation stand-in)
+is marked `start_date_inferred` and carries a caveat in its description: that
+date is an authorisation date, not the start of recruitment, so it is unreliable.
 """
 
 from __future__ import annotations
@@ -31,6 +34,12 @@ def _start_kind(start: StartDate) -> str:
     return f"start date, taken from the {start.basis.value}"
 
 
+_INFERRED_CAVEAT = (
+    ". Caveat: this start date is inferred from authorisation dates, not published as a "
+    "start date, and is unreliable"
+)
+
+
 def rule(ctx: FlagContext) -> Iterator[Flag]:
     for record in ctx.records:
         timing = registration_timing(record)
@@ -53,11 +62,13 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
             description=(
                 f"Registration date {_amount(timing.lag, timing.precision)} after "
                 f"{_start_kind(start)}{compared}"
+                f"{_INFERRED_CAVEAT if start.is_inferred else ''}"
             ),
             measures={
                 "compared_precision": timing.precision.value,
                 "registration_lag": timing.lag,  # in units of compared_precision
                 "registration_lag_days": timing.lag_days,
+                "start_date_inferred": start.is_inferred,
                 # Reported separately: registering afterwards was then expected.
                 "pre_mandate_study": is_pre_mandate_study(record),
                 # Registering observational studies is mostly optional, so only

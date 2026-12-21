@@ -21,7 +21,7 @@ class StartDateBasis(Enum):
     )
 
     @property
-    def is_stand_in(self) -> bool:
+    def is_inferred(self) -> bool:
         """Whether the date is inferred by the pipeline rather than published as a start date."""
         return self is StartDateBasis.AUTHORISATION_STAND_IN
 
@@ -34,8 +34,8 @@ class StartDate:
     basis: StartDateBasis
 
     @property
-    def is_stand_in(self) -> bool:
-        return self.basis.is_stand_in
+    def is_inferred(self) -> bool:
+        return self.basis.is_inferred
 
     def to_json(self) -> dict:
         """The date as the dataset publishes it, with its basis."""
