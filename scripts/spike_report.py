@@ -1,24 +1,31 @@
-"""Spike (issue #11): the numbers for the spike report, from a snapshot.
+"""Spike (issues #11, #24): the numbers for the spike report, from a snapshot.
 
     PYTHONPATH=src python3 scripts/spike_report.py data/snapshots/spike-2026-12-20 > numbers.md
 
 Runs the pipeline on the snapshot and prints Markdown tables: per-field usability over
-Linked pairs, the rate of every Flag on each side of the Link, and a breakdown of the
-start-date Conflict Flags. Reads only the snapshot (no network).
+Linked pairs, the rate of every Flag on each side of the Link, the start-date Conflict Flags
+(published actual starts only, ADR 0002), and how the EudraCT authorisation stand-in and
+the results recruitment start compare with CT.gov's start. Reads only the snapshot (no
+network). EudraCT payloads need their `results` (scripts/spike_fetch_eudract_results.py).
 """
 
 from __future__ import annotations
 
 import json
-import re
 import sys
 from collections import Counter
 from pathlib import Path
 
 from registration_scanner import linker, pipeline
-from registration_scanner.dates import DateType, Precision, difference, parse_iso, shared_precision
+from registration_scanner.dates import DateType, Precision, difference, shared_precision
 from registration_scanner.normaliser import normalise_snapshot
-from registration_scanner.normaliser.eudract import CA_DECISION, EC_OPINION, parse_protocol, _date
+from registration_scanner.normaliser.eudract import (
+    CA_DECISION,
+    EC_OPINION,
+    RECRUITMENT_START_BASIS,
+    _date,
+    parse_protocol,
+)
 from registration_scanner.snapshot import Snapshot
 
 CTGOV, EUDRACT = "clinicaltrials_gov", "eudract"
@@ -57,22 +64,19 @@ def proxy_source(payload: dict) -> str:
     return best[1] if best else "none"
 
 
-_RECRUITMENT = re.compile(r"<recruitmentStartDate>(\d{4}-\d{2}-\d{2})")
-
-
-def results_section(w, results: dict, pair_keys: list, by_ref: dict) -> None:
-    """Measurement only (#11 addendum): EudraCT results' actual recruitment start vs CT.gov."""
+def results_section(w, eu_payloads: dict, pair_keys: list, by_ref: dict) -> None:
+    """EudraCT results' actual recruitment start vs CT.gov (measured in #11, used since #24)."""
     n = len(pair_keys)
-    with_results = [k for k in pair_keys if results.get(k[1][1], {}).get("trialInformation")]
-    dated = {}
-    for k in with_results:
-        m = _RECRUITMENT.search(results[k[1][1]]["trialInformation"])
-        if m:
-            dated[k] = parse_iso(m.group(1))
-    w("\n## EudraCT results: actual start date of recruitment (measurement only)\n")
+    with_results = [k for k in pair_keys if (eu_payloads[k[1][1]].get("results") or {}).get("trialInformation")]
+    dated = {k: by_ref[k[1]].start_date for k in pair_keys
+             if by_ref[k[1]].start_date_basis == RECRUITMENT_START_BASIS}
+    w("\n## EudraCT results: actual start date of recruitment\n")
     w(f"- Linked pairs whose EudraCT trial has a results XML: {pct(len(with_results), n)}")
     w(f"- ... with `recruitmentStartDate`: {pct(len(dated), n)} of Linked pairs ({pct(len(dated), len(with_results))} of those with results)")
     w(f"- Of those dates, on the 1st of a month: {pct(sum(d.day == 1 for d in dated.values()), len(dated))}")
+    stand_in = [k for k in dated if by_ref[k[1]].inferred_start_date]
+    before = sum(dated[k].as_date() < by_ref[k[1]].inferred_start_date.as_date() for k in stand_in)
+    w(f"- Recruitment start before the earliest EU authorisation stand-in: {pct(before, len(stand_in))}")
 
     def agree(a, b):
         p = shared_precision(a, b)
@@ -83,7 +87,7 @@ def results_section(w, results: dict, pair_keys: list, by_ref: dict) -> None:
         w("| EudraCT date compared with CT.gov start | pairs | agree at shared precision | share |")
         w("|---|---|---|---|")
         for label, get in (("results recruitment start", lambda k: dated[k]),
-                           ("authorisation proxy (current)", lambda k: by_ref[k[1]].start_date)):
+                           ("authorisation stand-in", lambda k: by_ref[k[1]].inferred_start_date)):
             ks = [k for k in keys if get(k) is not None]
             hits = sum(agree(by_ref[k[0]].start_date, get(k)) for k in ks)
             w(f"| {label} | {len(ks)} | {hits} | {100 * hits / len(ks):.0f}% |" if ks else f"| {label} | 0 | - | - |")
@@ -146,14 +150,15 @@ def main() -> int:
         "CT.gov registration date (first submitted)": [by_ref[k[0]].registration_date for k in pair_keys],
         "CT.gov start date": [by_ref[k[0]].start_date for k in pair_keys],
         "EudraCT registration date (first entered, earliest country)": [by_ref[k[1]].registration_date for k in pair_keys],
-        "EudraCT start proxy (later of CA/EC, earliest country)": [by_ref[k[1]].start_date for k in pair_keys],
+        "EudraCT start date (recruitment start if posted, else stand-in)": [by_ref[k[1]].start_date for k in pair_keys],
+        "EudraCT authorisation stand-in (later of CA/EC, earliest country)": [by_ref[k[1]].inferred_start_date for k in pair_keys],
     }
     for name, dates in fields.items():
         c = date_profile(dates)
         w(f"- **{name}**: " + "; ".join(f"{k} {pct(v, n_pairs)}" for k, v in sorted(c.items())))
-    both_day = sum(1 for k in pair_keys if by_ref[k[0]].start_date and by_ref[k[1]].start_date
+    both_day = sum(1 for k in pair_keys if by_ref[k[0]].start_date and by_ref[k[1]].inferred_start_date
                    and by_ref[k[0]].start_date.precision is Precision.DAY)
-    w(f"- Both start dates present, CT.gov at day precision (day-level comparison possible): {pct(both_day, n_pairs)}")
+    w(f"- CT.gov start and stand-in present, CT.gov at day precision: {pct(both_day, n_pairs)}")
     ct = [by_ref[k[0]] for k in pair_keys]
     w(f"- CT.gov primary outcome count reported: {pct(sum(r.primary_outcome_count is not None for r in ct), n_pairs)}")
     w(f"- CT.gov results posted: {pct(sum(bool(r.results_posted) for r in ct), n_pairs)}")
@@ -205,31 +210,57 @@ def main() -> int:
             pct(states[n][state], len(groups[n][1])) for n in groups) + " |")
     w("")
 
-    w("## Start-date Conflict Flags\n")
+    w("## Start-date Conflict Flags (published actual starts only)\n")
     conflicts = {tuple((r["registry"], r["id"]) for r in f["records"]): f
                  for f in data["flags"] if f["rule"] == "start_date_conflict"}
-    comparable = [k for k in pair_keys if by_ref[k[0]].start_date and by_ref[k[1]].start_date]
-    w(f"- Pairs with both start dates: {pct(len(comparable), n_pairs)}")
-    w(f"- Conflict Flag raised: {pct(len(conflicts), len(comparable))} of those ({pct(len(conflicts), n_pairs)} of all Linked pairs)")
+
+    def actual(r):
+        return r.start_date is not None and r.start_date.type is DateType.ACTUAL
+
+    both_actual = [k for k in pair_keys if actual(by_ref[k[0]]) and actual(by_ref[k[1]])]
+    w(f"- CT.gov start typed actual: {pct(sum(actual(by_ref[k[0]]) for k in pair_keys), n_pairs)}; "
+      f"EudraCT recruitment start: {pct(sum(actual(by_ref[k[1]]) for k in pair_keys), n_pairs)}")
+    w(f"- Pairs with both actual (Conflict Flag computable): {pct(len(both_actual), n_pairs)}")
+    w(f"- Conflict Flag raised: {pct(len(conflicts), len(both_actual))} of those ({pct(len(conflicts), n_pairs)} of all Linked pairs)")
+    for p in (Precision.DAY, Precision.MONTH):
+        ks = [k for k in both_actual if shared_precision(by_ref[k[0]].start_date, by_ref[k[1]].start_date) is p]
+        w(f"  - compared at {p.value}: {pct(sum(k in conflicts for k in ks), len(ks))}")
+    days = sorted(f["start_date_difference_days"] for f in conflicts.values() if "start_date_difference_days" in f)
+    if days:
+        w(f"- Day-precision Flags: {len(days)}; differences in days: {', '.join(map(str, days))}")
+    for k in sorted(conflicts):
+        f = conflicts[k]
+        w(f"  - {k[0][1]} / {k[1][1]}: " + " vs ".join(s["start_date"] for s in f["values"]["start_dates"]))
+
+    w("\n## Authorisation stand-in against CT.gov's start (no longer raises Flags)\n")
+    comparable = [k for k in pair_keys if by_ref[k[0]].start_date and by_ref[k[1]].inferred_start_date]
+
+    def stand_in_differs(k):
+        a, b = by_ref[k[0]].start_date, by_ref[k[1]].inferred_start_date
+        return difference(a, b, shared_precision(a, b)) != 0
+
+    differs = {k for k in comparable if stand_in_differs(k)}
+    w(f"- Pairs with a CT.gov start and a stand-in: {pct(len(comparable), n_pairs)}")
+    w(f"- Differ at the shared precision (the Conflict Flag rate before ADR 0002): {pct(len(differs), len(comparable))} of those ({pct(len(differs), n_pairs)} of all Linked pairs)")
 
     def table(title, keyfn):
         w(f"\n{title}\n")
-        w("| | pairs with both | Conflict Flag | share |")
+        w("| | pairs with both | differ | share |")
         w("|---|---|---|---|")
         tot, hit = Counter(), Counter()
         for k in comparable:
             key = keyfn(k)
             tot[key] += 1
-            hit[key] += k in conflicts
+            hit[key] += k in differs
         for key in sorted(tot):
             w(f"| {key} | {tot[key]} | {hit[key]} | {100 * hit[key] / tot[key]:.0f}% |")
 
     table("By CT.gov start-date type:", lambda k: by_ref[k[0]].start_date.type.value if by_ref[k[0]].start_date.type else "none (not published)")
     table("By shared precision of the comparison:", lambda k: by_ref[k[0]].start_date.precision.value if by_ref[k[0]].start_date.precision is not Precision.YEAR else "year")
-    table("By what supplied the EudraCT proxy (earliest country):", lambda k: proxy_source(eu_payloads[k[1][1]]))
+    table("By what supplied the EudraCT stand-in (earliest country):", lambda k: proxy_source(eu_payloads[k[1][1]]))
 
     def gap(k):
-        a, b = by_ref[k[0]].start_date, by_ref[k[1]].start_date
+        a, b = by_ref[k[0]].start_date, by_ref[k[1]].inferred_start_date
         months = (a.year - b.year) * 12 + ((a.month or 1) - (b.month or 1))
         return months
 
@@ -246,7 +277,7 @@ def main() -> int:
              "CT.gov later by 1 months", "CT.gov later by 2-3 months", "CT.gov later by 4-6 months",
              "CT.gov later by 7-12 months", "CT.gov later by >12 months"]
     gaps = Counter(bucket(gap(k)) for k in comparable)
-    w("\nDifference CT.gov start minus EudraCT proxy, in calendar months (all pairs with both, flagged or not):\n")
+    w("\nDifference CT.gov start minus EudraCT stand-in, in calendar months (all pairs with both, flagged or not):\n")
     w("| difference | pairs |")
     w("|---|---|")
     for key in order:
@@ -256,12 +287,10 @@ def main() -> int:
     w(f"\n- Within one calendar month of each other: {pct(within1, len(comparable))}")
     day_pairs = [k for k in comparable if by_ref[k[0]].start_date.precision is Precision.DAY]
     if day_pairs:
-        diffs = sorted(abs(difference(by_ref[k[0]].start_date, by_ref[k[1]].start_date, Precision.DAY)) for k in day_pairs)
+        diffs = sorted(abs(difference(by_ref[k[0]].start_date, by_ref[k[1]].inferred_start_date, Precision.DAY)) for k in day_pairs)
         w(f"- Day-precision pairs: {len(day_pairs)}; median absolute difference {diffs[len(diffs)//2]} days; "
           f"within 30 days {pct(sum(d <= 30 for d in diffs), len(diffs))}")
-    results_path = root / "eudract_results.json"
-    if results_path.exists():
-        results_section(w, json.loads(results_path.read_text()), pair_keys, by_ref)
+    results_section(w, eu_payloads, pair_keys, by_ref)
     print("\n".join(out))
     return 0
 

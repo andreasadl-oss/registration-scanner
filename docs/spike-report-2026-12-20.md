@@ -4,6 +4,10 @@ Issue #11, part of #2 (PRD #1). Terms as in `GLOSSARY.md`. A Flag describes what
 published. It is a reason to check the record, never an allegation about the Study or the people
 behind it. This report gives measurements only. The decision on which Flags reach v1 is #12.
 
+The sections from "Summary" to "Observations" describe the pipeline as it was on 2026-12-20, with
+the EudraCT authorisation stand-in as the start date. "Update 2026-12-21" re-runs the same snapshot
+after ADR 0002 (#24).
+
 ## Summary
 
 - **Sample:** 200 ClinicalTrials.gov studies, drawn systematically from the 18,055 that list a
@@ -24,6 +28,49 @@ behind it. This report gives measurements only. The decision on which Flags reac
 - **EudraCT results recruitment start (measurement only):** 58% of Linked pairs have one. It agrees
   with CT.gov's actual start at the shared precision in 81% of the pairs where both exist. The
   current proxy agrees in 5% of the same pairs.
+
+## Update 2026-12-21: Conflict Flags on published actual starts only (#24, ADR 0002)
+
+The pipeline now takes the EudraCT start date from the results' "Actual start date of
+recruitment" where it is posted, typed actual. The authorisation stand-in stays on every record as
+`inferred_start_date` with its basis, and is the start date (untyped) where no recruitment start is
+posted. A start-date Conflict Flag needs both Linked start dates typed actual, so the stand-in,
+anticipated starts and untyped CT.gov starts never raise one. Same snapshot, same 148 Linked pairs;
+the pipeline gives 348 Registry Records and 88 Flags (was 184).
+
+- **Start-date Conflict Flag: 9% of Linked pairs (13/148), was 88% (130/148).**
+  - Computable on 46% of pairs (68/148): CT.gov start typed actual (66%) and a EudraCT
+    recruitment start (58%). It fires on 19% of those (13/68). By precision: day 11/61 (18%),
+    month 2/7 (29%).
+  - Day differences of the 11 day-precision Flags: 4, 28, 40, 52, 75, 80, 82, 157, 169, 292 and
+    365 days. The 365 is NCT00877877 (2009-05-07) against 2008-000369-44 (2008-05-07): the same
+    day and month a year apart, which looks like a year typo on one side.
+  - Coverage is partial and biased towards trials with posted EU results (ADR 0002).
+- **Does the recruitment start mean the first EU site or the first site anywhere? The first site
+  anywhere, as far as the published data show.** The results guidance itself could not be read
+  here: EudraCT's documentation site (eudract.ema.europa.eu) is not reachable from this
+  environment, and the EU CTR's public help, FAQ and glossary (clinicaltrialsregister.eu, read
+  2026-12-21) do not define the field. The glossary defines only the protocol's "Proposed date of
+  start of recruitment". The evidence from the register's own data:
+  - The results section reports the whole trial, not the EU part: "Actual start date of
+    recruitment" sits beside "Global end of trial date", and the subject counts are given as
+    "Worldwide total" with "EEA total" separately.
+  - In 37 of the 81 Linked trials with both dates (46%), the recruitment start is earlier than the
+    earliest EU authorisation stand-in. No EU site may recruit before its country's authorisation,
+    so those recruitment starts come from sites outside the EU.
+  - Example: 2017-003194-33's only EU protocol (GB) was authorised 2017-10-03, but its results give
+    a recruitment start of 2017-08-02, a worldwide total of 63 subjects and an EEA total of 0
+    (results page, read 2026-12-21).
+  - This matches CT.gov's start, which is also worldwide, and so suits the Conflict Flag. The
+    guidance text is still unverified; check the EudraCT results user guide once it is reachable.
+- **EudraCT-side Retrospective Registration: 21% (31/148), was 7% (10/148).** 25 of the 31 now
+  compare "first entered in EudraCT" with the recruitment start, and 6 still use the stand-in.
+  None of the 25 Linked CT.gov records has a Retrospective Registration Flag, and 22 of the 25 were
+  registered on ClinicalTrials.gov on or before the EudraCT recruitment start. Because the recruitment start
+  is worldwide, a EudraCT record entered after a trial started elsewhere is flagged even when the
+  trial was registered on time in another registry. Each Flag states its `start_date_basis`, so
+  these can be told apart. Whether such Flags should be shown is not decided here.
+- **Retrospective Registration on the CT.gov side** is unchanged: 18% (27/148) shown by default.
 
 ## Selection and snapshot
 
@@ -55,13 +102,17 @@ behind it. This report gives measurements only. The decision on which Flags reac
 
 ```sh
 tar -xzf data/snapshots/spike-2026-12-20.tar.gz -C data/snapshots
+# The snapshot keeps the EudraCT results apart, in eudract_results.json; put them into the
+# payloads where the EudraCT source now stores them (no network):
+PYTHONPATH=src python3 scripts/spike_fetch_eudract_results.py data/snapshots/spike-2026-12-20 \
+  --from data/snapshots/spike-2026-12-20/eudract_results.json
 PYTHONPATH=src python3 -m registration_scanner run data/snapshots/spike-2026-12-20 flags.json
 PYTHONPATH=src python3 scripts/spike_report.py data/snapshots/spike-2026-12-20   # every number below
 ```
 
 To draw a new sample from the live registries, run `scripts/spike_fetch.py <snapshot>`, then
-`scripts/spike_fetch_eudract_results.py <snapshot>` for the results section. A new draw will
-differ as the registries change.
+`scripts/spike_fetch_eudract_results.py <snapshot>` for the results section (the
+`EudraCTSource` now fetches results itself). A new draw will differ as the registries change.
 
 ## Field usability over Linked pairs (n = 148)
 
