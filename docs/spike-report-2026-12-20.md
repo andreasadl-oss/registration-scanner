@@ -4,9 +4,10 @@ Issue #11, part of #2 (PRD #1). Terms as in `GLOSSARY.md`. A Flag describes what
 published. It is a reason to check the record, never an allegation about the Study or the people
 behind it. This report gives measurements only. The decision on which Flags reach v1 is #12.
 
-The sections from "Summary" to "Observations" describe the pipeline as it was on 2026-12-20, with
-the EudraCT authorisation stand-in as the start date. "Update 2026-12-21" re-runs the same snapshot
-after ADR 0002 (#24).
+The sections from "Summary" to "Observations" (except "Update 2026-12-21") describe the pipeline
+as it was on 2026-12-20, with the EudraCT authorisation stand-in as the start date. Their numbers
+reproduce at commit 7a55611, not at the current HEAD. "Update 2026-12-21" re-runs the same snapshot
+after ADR 0002 (#24), and its numbers reproduce at HEAD. See "How to reproduce".
 
 ## Summary
 
@@ -15,7 +16,7 @@ after ADR 0002 (#24).
   (EUCTR). Of the 52 that do not, 37 are adult phase 1 trials, which EUCTR does not publish.
 - **Dates:** both registries publish readable registration dates on all 148 Linked pairs. The
   ClinicalTrials.gov start date is at day precision in 60% of pairs, month precision in 39%, and has
-  no anticipated/actual type in 32% (older records). The EudraCT start proxy parses in 97%. The
+  no anticipated/actual type in 32% (older records). The EudraCT authorisation stand-in parses in 97%. The
   other 3% are third-country-only records, which have no authorisation dates.
 - **Flags on the Linked records:** Retrospective Registration 19% on the CT.gov side (28/148,
   including 1 Pre-mandate Study) and 7% on the EudraCT side (10/148). Implausible Value 0% on both
@@ -23,11 +24,11 @@ after ADR 0002 (#24).
   same count in protocol and results).
 - **Start-date Conflict Flag:** fires on 88% of Linked pairs (130/148), which is 92% of the pairs
   where both start dates exist. #8 predicted this. The flagged differences are mostly the
-  authorisation proxy against first enrolment: CT.gov's start is a median of 74 days away from the
-  proxy on day-precision pairs.
+  authorisation stand-in against first enrolment: CT.gov's start is a median of 74 days away from the
+  stand-in on day-precision pairs.
 - **EudraCT results recruitment start (measurement only):** 58% of Linked pairs have one. It agrees
   with CT.gov's actual start at the shared precision in 81% of the pairs where both exist. The
-  current proxy agrees in 5% of the same pairs.
+  authorisation stand-in agrees in 5% of the same pairs.
 
 ## Update 2026-12-21: Conflict Flags on published actual starts only (#24, ADR 0002)
 
@@ -65,6 +66,8 @@ the pipeline gives 348 Registry Records and 88 Flags (was 184).
     guidance text is still unverified; check the EudraCT results user guide once it is reachable.
 - **EudraCT-side Retrospective Registration: 21% (31/148), was 7% (10/148).** 25 of the 31 now
   compare "first entered in EudraCT" with the recruitment start, and 6 still use the stand-in.
+  Those 6 are marked `start_date_inferred: true`, and their descriptions carry the caveat that the
+  start date is inferred and unreliable.
   None of the 25 Linked CT.gov records has a Retrospective Registration Flag, and 22 of the 25 were
   registered on ClinicalTrials.gov on or before the EudraCT recruitment start. Because the recruitment start
   is worldwide, a EudraCT record entered after a trial started elsewhere is flagged even when the
@@ -100,14 +103,24 @@ the pipeline gives 348 Registry Records and 88 Flags (was 184).
 
 ## How to reproduce
 
+Two code versions reproduce different parts of this report from the same snapshot:
+
+- **At HEAD:** "Update 2026-12-21", and every table and figure the current
+  `scripts/spike_report.py` prints. The rows that depend on the start date now show the results
+  recruitment start where it is posted, not the stand-in.
+- **At commit 7a55611:** the 2026-12-20 sections ("Summary" to "Observations"), with the
+  authorisation stand-in as the EudraCT start date: 184 Flags, Conflict Flag 130/148. Check out
+  that commit (`git worktree add <dir> 7a55611`) and run the first, third and fourth commands
+  below there. The second command does not exist at that commit and is not needed.
+
 ```sh
-tar -xzf data/snapshots/spike-2026-12-20.tar.gz -C data/snapshots
-# The snapshot keeps the EudraCT results apart, in eudract_results.json; put them into the
-# payloads where the EudraCT source now stores them (no network):
-PYTHONPATH=src python3 scripts/spike_fetch_eudract_results.py data/snapshots/spike-2026-12-20 \
-  --from data/snapshots/spike-2026-12-20/eudract_results.json
-PYTHONPATH=src python3 -m registration_scanner run data/snapshots/spike-2026-12-20 flags.json
-PYTHONPATH=src python3 scripts/spike_report.py data/snapshots/spike-2026-12-20   # every number below
+tar -xzf data/snapshots/spike-2026-12-20.tar.gz -C <scratch dir>
+# At HEAD only: the snapshot keeps the EudraCT results apart, in eudract_results.json; put them
+# into the payloads where the EudraCT source now stores them (no network):
+PYTHONPATH=src python3 scripts/spike_fetch_eudract_results.py <scratch dir>/spike-2026-12-20 \
+  --from <scratch dir>/spike-2026-12-20/eudract_results.json
+PYTHONPATH=src python3 -m registration_scanner run <scratch dir>/spike-2026-12-20 flags.json
+PYTHONPATH=src python3 scripts/spike_report.py <scratch dir>/spike-2026-12-20
 ```
 
 To draw a new sample from the live registries, run `scripts/spike_fetch.py <snapshot>`, then
@@ -123,7 +136,7 @@ A Linked pair is a CT.gov record and the EudraCT record it names in its secondar
 | CT.gov registration date (`studyFirstSubmitDate`) | 100% (148) | day 100% | actual (by definition) |
 | CT.gov start date (`startDateStruct`) | 99% (147) | day 60% (89), month 39% (58) | actual 66% (98), anticipated 1% (1), **no type published 32% (48)** |
 | EudraCT registration date (first entered, earliest country) | 100% (148) | day 100% | n/a |
-| EudraCT start proxy (later of CA decision / EC opinion, earliest country) | 97% (143) | day 100% of those | none (a proxy, not a start) |
+| EudraCT authorisation stand-in (later of CA decision / EC opinion, earliest country) | 97% (143) | day 100% of those | none (a stand-in, not a start) |
 | Both start dates present (Conflict Flag computable) | 96% (142) | day-level comparison possible in 57% (85) | |
 | CT.gov registered primary outcome count | 100% (148) | | |
 | CT.gov results posted | 57% (85) | | |
@@ -134,7 +147,7 @@ A Linked pair is a CT.gov record and the EudraCT record it names in its secondar
 
 - None of the published dates was unreadable on either side: 0 Implausible Value Flags for
   ambiguous or impossible dates.
-- The 5 EudraCT records without a start proxy are third-country-only records (`3RD`). They carry
+- The 5 EudraCT records without a start stand-in are third-country-only records (`3RD`). They carry
   no section N, so they have no authorisation or ethics dates.
 - Links: 79% of pairs are Linked from the CT.gov side only, and 21% from both sides (the EudraCT
   A.5.2 names the same NCT ID). One EudraCT record names the placeholder `NCT00000000`.
@@ -170,7 +183,7 @@ Notes on the rates:
   - 16 compare by day against an actual start date.
   - Lags range from 1 (day or month) to 3,676 days.
 - **EudraCT Retrospective Registration (10).** These measure "first entered in EudraCT" against
-  the authorisation proxy, not against enrolment. Lags are 1, 10, 24, 27, 253, 280, 420, 702,
+  the authorisation stand-in, not against enrolment. Lags are 1, 10, 24, 27, 253, 280, 420, 702,
   1,273 and 1,617 days. A country's entry date can postdate its own authorisation: in
   2019-001979-36 GB was entered 2020-04-06 with a CA decision of 2019-12-20. The earliest country
   usually decides, though.
@@ -184,7 +197,7 @@ Notes on the rates:
 ## Start-date Conflict Flags
 
 The Flag fires when the two start dates differ at the precision both share. The EudraCT start is
-always the authorisation proxy: per country, the later of the competent authority (CA) decision
+always the authorisation stand-in: per country, the later of the competent authority (CA) decision
 and the ethics committee (EC) opinion, then the earliest country.
 
 - Pairs with both start dates: 142/148 (96%).
@@ -198,22 +211,22 @@ By CT.gov start-date type:
 | anticipated | 1 | 1 | 100% |
 | none published | 47 | 39 | 83% |
 
-By the precision of the comparison (the CT.gov side decides it, since the proxy is always day):
+By the precision of the comparison (the CT.gov side decides it, since the stand-in is always day):
 
 | Compared at | Pairs with both | Conflict Flag | Share |
 |---|---|---|---|
 | day | 85 | 84 | 99% |
 | month | 57 | 46 | 81% |
 
-By which published date supplied the EudraCT proxy (earliest country):
+By which published date supplied the EudraCT stand-in (earliest country):
 
-| Proxy came from | Pairs with both | Conflict Flag | Share |
+| Stand-in came from | Pairs with both | Conflict Flag | Share |
 |---|---|---|---|
 | CA decision | 76 | 70 | 92% |
 | EC opinion | 63 | 57 | 90% |
 | CA decision = EC opinion | 3 | 3 | 100% |
 
-CT.gov start minus EudraCT proxy, in calendar months, over all 142 pairs (flagged or not):
+CT.gov start minus EudraCT stand-in, in calendar months, over all 142 pairs (flagged or not):
 
 | Difference | Pairs |
 |---|---|
@@ -232,7 +245,7 @@ CT.gov start minus EudraCT proxy, in calendar months, over all 142 pairs (flagge
 - Within one calendar month: 54/142 (38%).
 - Day-precision pairs (85): the median absolute difference is 74 days, and 26% are within 30 days.
 - The most common case is CT.gov's start falling 1 to 6 months after the EU authorisation. That is
-  the gap between authorisation and first enrolment, which the proxy cannot capture.
+  the gap between authorisation and first enrolment, which the stand-in cannot capture.
 - A CT.gov start *before* the earliest EU authorisation (36 pairs) usually means sites outside the
   EU started first. NCT02586233 is an example: CT.gov start 2015-09, earliest EU authorisation
   2015-12-11.
@@ -256,11 +269,11 @@ How often each EudraCT date agrees with CT.gov's start at the shared precision:
 | Pairs | EudraCT date | Pairs compared | Agree | Share |
 |---|---|---|---|---|
 | CT.gov start typed **actual** | results recruitment start | 68 | 55 | **81%** |
-| CT.gov start typed **actual** | authorisation proxy (current) | 64 | 3 | **5%** |
+| CT.gov start typed **actual** | authorisation stand-in (pre-ADR 0002 start) | 64 | 3 | **5%** |
 | any CT.gov start | results recruitment start | 85 | 66 | 78% |
-| any CT.gov start | authorisation proxy (current) | 80 | 4 | 5% |
+| any CT.gov start | authorisation stand-in (pre-ADR 0002 start) | 80 | 4 | 5% |
 
-- The proxy row covers the same trials minus those with no proxy (third-country-only records).
+- The stand-in row covers the same trials minus those with no stand-in (third-country-only records).
 - CT.gov start minus results recruitment start, in calendar months: 67 pairs in the same month. The
   others: −3 (1), −2 (2), −1 (2), +1 (5), +2 (3), +3 (1), +5 (1), +6 (1), +9 (1), +12 (1).
 
@@ -307,12 +320,12 @@ empty record.
 
 ## Observations relevant to #12 (not a decision)
 
-- **Start-date Conflict Flag.** With the authorisation proxy it fires on almost every pair (92% of
+- **Start-date Conflict Flag.** With the authorisation stand-in it fires on almost every pair (92% of
   comparable pairs, 99% at day precision). It mostly measures the known gap between authorisation
   and enrolment. The results `recruitmentStartDate` is available for 58% of pairs and agrees with
   CT.gov's actual start in 81% of them. A Conflict Flag based on it would separate the remaining
   disagreements. This option was measured here, not implemented.
-- **EudraCT-side Retrospective Registration.** It compares entry date with the proxy, so it says
+- **EudraCT-side Retrospective Registration.** It compares entry date with the stand-in, so it says
   little about enrolment (7% here).
 - **CT.gov Retrospective Registration.** 32% of Linked CT.gov start dates have no type, and more
   than half of the Flags on the full sample rest on untyped month-precision starts. Every Flag
