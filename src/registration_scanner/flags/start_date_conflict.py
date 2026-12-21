@@ -68,7 +68,7 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
                 "linked_via": sorted(pair.via),
             },
             description=(
-                "Linked Registry Records give different start dates: "
+                "Linked Registry Records give different actual start dates: "
                 f"{start_a.iso()} ({a.registry} {a.id}) and "
                 f"{start_b.iso()} ({b.registry} {b.id})"
             ),

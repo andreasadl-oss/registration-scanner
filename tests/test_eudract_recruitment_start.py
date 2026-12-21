@@ -50,6 +50,10 @@ def test_ctgov_actual_start_and_eudract_recruitment_start_that_differ_raise_a_co
         "linked_via": ["2018-002740-82"],
     }
     assert flag["start_date_difference_days"] == 52
+    assert flag["description"] == (
+        "Linked Registry Records give different actual start dates: "
+        "2019-04-15 (clinicaltrials_gov NCT03859973) and 2019-06-06 (eudract 2018-002740-82)"
+    )
 
 
 def test_eudract_authorisation_stand_in_raises_no_conflict_flag_and_stays_in_the_dataset(run_fixture):
