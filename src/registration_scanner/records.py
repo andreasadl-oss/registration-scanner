@@ -8,6 +8,40 @@ from enum import Enum
 from .dates import RegistryDate, UnparsedDate
 
 
+class StartDateBasis(Enum):
+    """The published field(s) a start date was taken from, as the dataset states it."""
+
+    # ClinicalTrials.gov `startDateStruct`.
+    START_DATE = "start date"
+    # EudraCT results: "Actual start date of recruitment" (ADR 0002).
+    RECRUITMENT_START = "actual start date of recruitment (results)"
+    # EudraCT authorisation stand-in: inferred, not published as a start (ADR 0002).
+    AUTHORISATION_STAND_IN = (
+        "competent authority decision or ethics committee opinion (later of the two), earliest country"
+    )
+
+    @property
+    def is_stand_in(self) -> bool:
+        """Whether the date is inferred by the pipeline rather than published as a start date."""
+        return self is StartDateBasis.AUTHORISATION_STAND_IN
+
+
+@dataclass(frozen=True)
+class StartDate:
+    """A start date together with the published field(s) it was taken from."""
+
+    date: RegistryDate  # carries precision and anticipated/actual type
+    basis: StartDateBasis
+
+    @property
+    def is_stand_in(self) -> bool:
+        return self.basis.is_stand_in
+
+    def to_json(self) -> dict:
+        """The date as the dataset publishes it, with its basis."""
+        return {**self.date.to_json(), "basis": self.basis.value}
+
+
 class StudyType(Enum):
     INTERVENTIONAL = "interventional"
     OBSERVATIONAL = "observational"
@@ -28,15 +62,12 @@ class RegistryRecord:
     id: str  # that registry's ID, e.g. "NCT03456789"
     study_type: StudyType | None
     registration_date: RegistryDate | None
-    start_date: RegistryDate | None  # carries anticipated/actual type
+    start_date: StartDate | None  # the start date Flags use, with its basis
     secondary_ids: tuple[SecondaryId, ...] = field(default_factory=tuple)
-    # Which published field(s) the start date was taken from, e.g. "start date" or a proxy.
-    start_date_basis: str | None = None
     # A start date the pipeline infers rather than one the registry publishes (e.g. EudraCT's
-    # authorisation stand-in), kept with its basis even when a published start is used instead.
+    # authorisation stand-in), kept even when a published start is used instead.
     # It is never typed actual, so it never raises a Conflict Flag.
-    inferred_start_date: RegistryDate | None = None
-    inferred_start_date_basis: str | None = None
+    inferred_start_date: StartDate | None = None
     url: str | None = None  # public page for the record, cited in Flags
     primary_outcome_count: int | None = None  # registered primary outcomes; None if not reported
     results_posted: bool | None = None  # None if the registry does not say

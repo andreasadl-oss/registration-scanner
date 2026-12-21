@@ -34,18 +34,11 @@ class _LinkedPair:
 
 def _entry(r: RegistryRecord) -> dict:
     start = r.start_date.to_json()
-    return {
-        "registry": r.registry,
-        "id": r.id,
-        "start_date": start.pop("date"),
-        **start,
-        "basis": r.start_date_basis,
-        "url": r.url,
-    }
+    return {"registry": r.registry, "id": r.id, "start_date": start.pop("date"), **start, "url": r.url}
 
 
 def _is_actual(r: RegistryRecord) -> bool:
-    return r.start_date is not None and r.start_date.type is DateType.ACTUAL
+    return r.start_date is not None and r.start_date.date.type is DateType.ACTUAL
 
 
 def rule(ctx: FlagContext) -> Iterator[Flag]:
@@ -60,8 +53,9 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
         a, b = pair.a, pair.b
         if not (_is_actual(a) and _is_actual(b)):
             continue
-        precision = shared_precision(a.start_date, b.start_date)
-        gap = abs(difference(a.start_date, b.start_date, precision))
+        start_a, start_b = a.start_date.date, b.start_date.date
+        precision = shared_precision(start_a, start_b)
+        gap = abs(difference(start_a, start_b, precision))
         if gap == 0:
             continue
         measures = {"start_date_difference_days": gap} if precision is Precision.DAY else {}
@@ -75,8 +69,8 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
             },
             description=(
                 "Linked Registry Records give different start dates: "
-                f"{a.start_date.iso()} ({a.registry} {a.id}) and "
-                f"{b.start_date.iso()} ({b.registry} {b.id})"
+                f"{start_a.iso()} ({a.registry} {a.id}) and "
+                f"{start_b.iso()} ({b.registry} {b.id})"
             ),
             measures=measures,
         )

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from ..dates import DateType, RegistryDate, UnparsedDate, parse_iso
-from ..records import RegistryRecord, SecondaryId, StudyType
+from ..records import RegistryRecord, SecondaryId, StartDate, StartDateBasis, StudyType
 
 REGISTRY = "clinicaltrials_gov"
 
@@ -26,6 +26,7 @@ def normalise(payload: dict) -> RegistryRecord:
     start = status.get("startDateStruct") or {}
     raw_type = design.get("studyType")
     unparsed: list[UnparsedDate] = []
+    start_date = _date("start_date", start.get("date"), _DATE_TYPES.get(start.get("type")), unparsed)
 
     return RegistryRecord(
         registry=REGISTRY,
@@ -35,13 +36,12 @@ def normalise(payload: dict) -> RegistryRecord:
         registration_date=_date(
             "registration_date", status.get("studyFirstSubmitDate"), DateType.ACTUAL, unparsed
         ),
-        start_date=_date("start_date", start.get("date"), _DATE_TYPES.get(start.get("type")), unparsed),
+        start_date=StartDate(start_date, StartDateBasis.START_DATE) if start_date else None,
         secondary_ids=tuple(
             SecondaryId(id=s["id"], type=s.get("type"))
             for s in ident.get("secondaryIdInfos", [])
             if s.get("id")
         ),
-        start_date_basis="start date",
         url=f"https://clinicaltrials.gov/study/{ident['nctId']}",
         # No outcomesModule at all means the count is not reported, not zero.
         primary_outcome_count=len(outcomes.get("primaryOutcomes", [])) if outcomes else None,

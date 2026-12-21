@@ -52,7 +52,7 @@ def _label(field: str, type: DateType | None) -> str:
 
 
 def _future_start(record: RegistryRecord, snapshot: RegistryDate) -> Iterator[Flag]:
-    start = record.start_date
+    start = record.start_date.date if record.start_date else None
     # An anticipated start in the future is a plan, not an error.
     if start is None or start.type is DateType.ANTICIPATED:
         return
@@ -74,7 +74,7 @@ def _future_start(record: RegistryRecord, snapshot: RegistryDate) -> Iterator[Fl
 
 
 def _start_before_1990(record: RegistryRecord) -> Iterator[Flag]:
-    start = record.start_date
+    start = record.start_date.date if record.start_date else None
     # The year is known at every precision, so "1987-06" and "1987" both count.
     if start is None or start.year >= EARLIEST_PLAUSIBLE_START_YEAR:
         return

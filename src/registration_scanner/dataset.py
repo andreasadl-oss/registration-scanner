@@ -12,8 +12,10 @@ Shape (JSON):
       "flags":   [{rule, records: [{registry, id}], values, description, ...measures}]
     }
 
-`inferred_start_date` is a start date the pipeline infers, not one the registry
-publishes ({date, precision, type, basis}), e.g. EudraCT's authorisation stand-in.
+`start_date` is {date, precision, type}, with its basis beside it in
+`start_date_basis` (null when there is no start date). `inferred_start_date` is a
+start date the pipeline infers, not one the registry publishes ({date, precision,
+type, basis}), e.g. EudraCT's authorisation stand-in. Bases are `StartDateBasis` values.
 
 Records carry the fields the Flags rest on, not a bulk copy of the registry entry.
 """
@@ -33,13 +35,9 @@ def _record(r: RegistryRecord) -> dict:
         "id": r.id,
         "study_type": r.study_type.value if r.study_type else None,
         "registration_date": r.registration_date.to_json() if r.registration_date else None,
-        "start_date": r.start_date.to_json() if r.start_date else None,
-        "start_date_basis": r.start_date_basis,
-        "inferred_start_date": (
-            {**r.inferred_start_date.to_json(), "basis": r.inferred_start_date_basis}
-            if r.inferred_start_date
-            else None
-        ),
+        "start_date": r.start_date.date.to_json() if r.start_date else None,
+        "start_date_basis": r.start_date.basis.value if r.start_date else None,
+        "inferred_start_date": r.inferred_start_date.to_json() if r.inferred_start_date else None,
         "compared_precision": timing.precision.value if timing else None,
         "registration_lag": timing.lag if timing else None,
         "registration_lag_days": timing.lag_days if timing else None,

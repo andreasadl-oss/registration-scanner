@@ -40,17 +40,17 @@ Mapping (one record per EudraCT number, all countries combined):
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
+from enum import Enum
 
 from ..dates import DateType, RegistryDate, UnparsedDate, parse_iso
-from ..records import RegistryRecord, SecondaryId, StudyType
+from ..records import RegistryRecord, SecondaryId, StartDate, StartDateBasis, StudyType
 
 REGISTRY = "eudract"
 SEARCH_URL = "https://www.clinicaltrialsregister.eu/ctr-search/search?query={}"
 
-START_DATE_BASIS = (
-    "competent authority decision or ethics committee opinion (later of the two), earliest country"
-)
-RECRUITMENT_START_BASIS = "actual start date of recruitment (results)"
+STAND_IN_BASIS = StartDateBasis.AUTHORISATION_STAND_IN
+RECRUITMENT_START_BASIS = StartDateBasis.RECRUITMENT_START
 
 _HEADER_LABELS = (
     "EudraCT Number",
@@ -116,6 +116,11 @@ def parse_protocol(text: str) -> dict[str, str]:
     return parsed
 
 
+def protocol_fields(payload: dict) -> list[dict[str, str]]:
+    """Each country's parsed protocol fields, in country-code order."""
+    return [parse_protocol(text) for _, text in sorted(payload.get("protocols", {}).items())]
+
+
 def _date(fields: dict[str, str], key: str, unparsed: list[UnparsedDate]) -> RegistryDate | None:
     """Parse a published date; keep the text in `unparsed` if it is not a readable date."""
     text = fields.get(key)
@@ -128,6 +133,50 @@ def _date(fields: dict[str, str], key: str, unparsed: list[UnparsedDate]) -> Reg
         if entry not in unparsed:
             unparsed.append(entry)
     return parsed
+
+
+class StandInSource(Enum):
+    """Which published date supplied the authorisation stand-in in its earliest country."""
+
+    CA_DECISION = "CA decision"
+    EC_OPINION = "EC opinion"
+    SAME_DAY = "CA decision = EC opinion"
+
+
+@dataclass(frozen=True)
+class StandIn:
+    """The authorisation stand-in for a start date, and the published date that supplied it."""
+
+    date: RegistryDate
+    source: StandInSource
+
+
+def authorisation_stand_in(
+    countries: list[dict[str, str]], unparsed: list[UnparsedDate] | None = None
+) -> StandIn | None:
+    """Per country the later of CA decision and EC opinion; then the earliest country.
+
+    Unreadable dates are added to `unparsed` when given. None when no country
+    publishes either date (e.g. third-country-only records, which have no section N).
+    """
+    unparsed = [] if unparsed is None else unparsed
+    best: StandIn | None = None
+    for fields in countries:
+        ca, ec = _date(fields, CA_DECISION, unparsed), _date(fields, EC_OPINION, unparsed)
+        if ca and ec:
+            if ca.as_date() == ec.as_date():
+                country = StandIn(ca, StandInSource.SAME_DAY)
+            elif ca.as_date() > ec.as_date():
+                country = StandIn(ca, StandInSource.CA_DECISION)
+            else:
+                country = StandIn(ec, StandInSource.EC_OPINION)
+        elif ca or ec:
+            country = StandIn(ca, StandInSource.CA_DECISION) if ca else StandIn(ec, StandInSource.EC_OPINION)
+        else:
+            continue
+        if best is None or country.date.as_date() < best.date.as_date():
+            best = country
+    return best
 
 
 def _recruitment_start(payload: dict, unparsed: list[UnparsedDate]) -> RegistryDate | None:
@@ -151,17 +200,12 @@ def _earliest(dates):
 
 def normalise(payload: dict) -> RegistryRecord:
     number = payload["eudract_number"]
-    countries = [parse_protocol(text) for _, text in sorted(payload.get("protocols", {}).items())]
+    countries = protocol_fields(payload)
     unparsed: list[UnparsedDate] = []
 
     entered = [_date(fields, ENTERED, unparsed) for fields in countries]
-    country_starts = []
-    for fields in countries:
-        decisions = [
-            d for d in (_date(fields, CA_DECISION, unparsed), _date(fields, EC_OPINION, unparsed)) if d
-        ]
-        if decisions:
-            country_starts.append(max(decisions, key=lambda d: d.as_date()))
+    found = authorisation_stand_in(countries, unparsed)
+    stand_in = StartDate(found.date, STAND_IN_BASIS) if found else None
 
     secondary_ids: list[SecondaryId] = []
     for fields in countries:
@@ -171,9 +215,8 @@ def normalise(payload: dict) -> RegistryRecord:
                 if sid not in secondary_ids:
                     secondary_ids.append(sid)
 
-    stand_in = _earliest(country_starts)
     recruitment = _recruitment_start(payload, unparsed)
-    start, basis = (recruitment, RECRUITMENT_START_BASIS) if recruitment else (stand_in, START_DATE_BASIS)
+    start = StartDate(recruitment, RECRUITMENT_START_BASIS) if recruitment else stand_in
     return RegistryRecord(
         registry=REGISTRY,
         id=number,
@@ -181,9 +224,7 @@ def normalise(payload: dict) -> RegistryRecord:
         registration_date=_earliest(entered),
         start_date=start,
         secondary_ids=tuple(secondary_ids),
-        start_date_basis=basis if start else None,
         inferred_start_date=stand_in,
-        inferred_start_date_basis=START_DATE_BASIS if stand_in else None,
         url=SEARCH_URL.format(number),
         unparsed_dates=tuple(unparsed),
     )

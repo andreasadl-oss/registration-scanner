@@ -47,9 +47,9 @@ class RegistrationTiming:
 
 
 def registration_timing(record: RegistryRecord) -> RegistrationTiming | None:
-    reg, start = record.registration_date, record.start_date
-    if reg is None or start is None:
+    if record.registration_date is None or record.start_date is None:
         return None
+    reg, start = record.registration_date, record.start_date.date
     precision = shared_precision(reg, start)
     return RegistrationTiming(precision, difference(reg, start, precision))
 
@@ -58,4 +58,4 @@ def is_pre_mandate_study(record: RegistryRecord) -> bool | None:
     """Whether the start date falls before the ICMJE registration mandate (any precision)."""
     if record.start_date is None:
         return None
-    return record.start_date.year < MANDATE_YEAR
+    return record.start_date.date.year < MANDATE_YEAR

@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Iterator
 
 from ..dates import Precision, type_value
-from ..records import StudyType
+from ..records import StartDate, StudyType
 from ..measures import is_pre_mandate_study, registration_timing
 from .base import Flag, FlagContext
 
@@ -24,13 +24,11 @@ def _amount(lag: int, precision: Precision) -> str:
     return f"{lag} {unit}{'' if lag == 1 else 's'}"
 
 
-def _start_kind(type: str | None, basis: str | None) -> str:
+def _start_kind(start: StartDate) -> str:
     """How the description names the start date: by its type, else by its basis."""
-    if type:
-        return f"{type} start date"
-    if basis:
-        return f"start date, taken from the {basis}"
-    return "start date"
+    if start.date.type:
+        return f"{start.date.type.value} start date"
+    return f"start date, taken from the {start.basis.value}"
 
 
 def rule(ctx: FlagContext) -> Iterator[Flag]:
@@ -38,7 +36,7 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
         timing = registration_timing(record)
         if timing is None or timing.lag <= 0:
             continue
-        start_type = type_value(record.start_date.type)
+        start = record.start_date
         compared = (
             "" if timing.precision is Precision.DAY else f" (compared by {timing.precision.value})"
         )
@@ -47,14 +45,14 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
             records=(record,),
             values={
                 "registration_date": record.registration_date.iso(),
-                "start_date": record.start_date.iso(),
-                "start_date_type": start_type,
-                "start_date_basis": record.start_date_basis,
+                "start_date": start.date.iso(),
+                "start_date_type": type_value(start.date.type),
+                "start_date_basis": start.basis.value,
                 "study_type": record.study_type.value if record.study_type else None,
             },
             description=(
                 f"Registration date {_amount(timing.lag, timing.precision)} after "
-                f"{_start_kind(start_type, record.start_date_basis)}{compared}"
+                f"{_start_kind(start)}{compared}"
             ),
             measures={
                 "compared_precision": timing.precision.value,
