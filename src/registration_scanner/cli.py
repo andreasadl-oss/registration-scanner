@@ -37,8 +37,18 @@ def main(argv: list[str] | None = None) -> int:
         payloads = (
             source.fetch_by_ids(args.ids) if args.ids else source.fetch_by_query(args.query, args.limit)
         )
-        n = store(source, payloads, args.snapshot, args.snapshot_date)
+        absent: list[str] = []
+
+        def note_absent():
+            for record_id, payload in payloads:
+                if payload is None:
+                    absent.append(record_id)
+                yield record_id, payload
+
+        n = store(source, note_absent(), args.snapshot, args.snapshot_date)
         print(f"stored {n} {args.registry} payloads in {args.snapshot}")
+        if absent:
+            print(f"not in the registry: {' '.join(absent)}")
     else:
         data = pipeline.run(args.snapshot, args.output)
         print(f"{len(data['records'])} records, {len(data['flags'])} flags -> {args.output}")

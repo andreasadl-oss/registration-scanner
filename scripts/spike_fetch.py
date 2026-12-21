@@ -27,7 +27,9 @@ from pathlib import Path
 
 from registration_scanner.linker import referenced_ids
 from registration_scanner.sources import store
-from registration_scanner.sources.clinicaltrials_gov import API, ClinicalTrialsGovSource, _http_get_json
+from registration_scanner.sources.base import http_get_json
+from registration_scanner.sources.clinicaltrials_gov import API, ClinicalTrialsGovSource
+from registration_scanner.sources.eudract import EudraCTSource
 
 FRAME_FILTER = "AREA[SecondaryIdType]EUDRACT_NUMBER"
 
@@ -47,7 +49,7 @@ def frame() -> list[dict]:
         }
         if token:
             params["pageToken"] = token
-        page = _http_get_json(f"{API}/studies?{urllib.parse.urlencode(params)}")
+        page = http_get_json(f"{API}/studies?{urllib.parse.urlencode(params)}") or {}
         for study in page.get("studies", []):
             ident = study["protocolSection"]["identificationModule"]
             typed = [s["id"] for s in ident.get("secondaryIdInfos", []) if s.get("type") == "EUDRACT_NUMBER"]
@@ -77,7 +79,7 @@ def main() -> int:
     sample = [pool[i * step]["nct_id"] for i in range(args.n)]
 
     ctgov = ClinicalTrialsGovSource()
-    studies = dict(ctgov.fetch_by_ids(sample))
+    studies = {nct: payload for nct, payload in ctgov.fetch_by_ids(sample) if payload is not None}
     store(ctgov, studies.items(), root, args.snapshot_date)
 
     numbers: list[str] = []
@@ -86,17 +88,15 @@ def main() -> int:
         for s in ident.get("secondaryIdInfos", []):
             numbers += [n for n in eudract_numbers(s["id"]) if n not in numbers]
 
-    from registration_scanner.sources.eudract import EudraCTSource
-
     eudract = EudraCTSource()
-    fetched = 0
+    not_in_register: list[str] = []
 
     def progress():
-        nonlocal fetched
-        for item in eudract.fetch_by_ids(numbers):
-            fetched += 1
-            print(f"eudract {fetched}/{len(numbers)} {item[0]}", file=sys.stderr)
-            yield item
+        for i, (number, payload) in enumerate(eudract.fetch_by_ids(numbers), 1):
+            print(f"eudract {i}/{len(numbers)} {number}", file=sys.stderr)
+            if payload is None:
+                not_in_register.append(number)
+            yield number, payload
 
     store(eudract, progress(), root, args.snapshot_date)
 
@@ -107,10 +107,10 @@ def main() -> int:
         "step": step,
         "sample": sample,
         "eudract_numbers_requested": numbers,
-        "eudract_numbers_not_in_register": eudract.not_found,
+        "eudract_numbers_not_in_register": not_in_register,
         "frame": rows,
     }, indent=1))
-    print(f"sample {len(sample)}; eudract requested {len(numbers)}, not found {len(eudract.not_found)}")
+    print(f"sample {len(sample)}; eudract requested {len(numbers)}, not found {len(not_in_register)}")
     return 0
 
 

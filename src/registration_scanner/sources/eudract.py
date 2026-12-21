@@ -27,8 +27,8 @@ recruitment" (`recruitmentStartDate`), and the project stores what its Flags
 rest on rather than bulk copies of records (docs/plan.md).
 
 A number the register does not hold (no summary hit, e.g. a CTIS number or a
-non-public adult phase 1 trial) yields no payload, so no empty Registry Record
-is made for it; `not_found` lists such numbers after a fetch.
+non-public adult phase 1 trial) is yielded with payload None; `store` skips it,
+so no empty Registry Record is made for it.
 
 Not exercised by the test suite. Checked against the live register on
 2026-12-20 (issue #11; results by scripts/spike_fetch_eudract_results.py): downloads are UTF-8 text with CRLF line ends, the
@@ -38,22 +38,20 @@ summary lines are "EudraCT Number:          <n>" and
 
 from __future__ import annotations
 
+import functools
 import http.cookiejar
 import io
 import re
-import time
-import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
 from typing import Callable, Iterable, Iterator
 
-from .base import REQUEST_DELAY, USER_AGENT
+from .base import Fetched, http_get
 
 BASE = "https://www.clinicaltrialsregister.eu/ctr-search"
 PAGE_SIZE = 20  # fixed by the register
 
-HttpGetText = Callable[[str], str]
 HttpGetBytes = Callable[[str], "bytes | None"]  # None on HTTP 404
 
 _SUMMARY_LINE = re.compile(r"^(EudraCT Number: .+|Trial protocol: .+)$", re.MULTILINE)
@@ -63,40 +61,11 @@ _TRIAL_INFO = re.compile(r"<trialInformation>.*?</trialInformation>", re.DOTALL)
 _RESULTS_VERSION = re.compile(r" v(\d+) - Results\.xml$")
 
 
-def _cookie_http_get_bytes() -> HttpGetBytes:
-    # The register sets a session cookie on the first request; ctrdata keeps a cookie file.
-    opener = urllib.request.build_opener(
-        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
-    )
-
-    def get(url: str, attempts: int = 3) -> bytes | None:
-        for attempt in range(1, attempts + 1):
-            time.sleep(REQUEST_DELAY * attempt)
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            try:
-                with opener.open(req, timeout=120) as resp:
-                    return resp.read()
-            except urllib.error.HTTPError as e:
-                if e.code == 404:
-                    return None
-                if attempt == attempts:
-                    raise
-            except (urllib.error.URLError, TimeoutError):
-                if attempt == attempts:
-                    raise
-        raise AssertionError("unreachable")
-
-    return get
-
-
-def _text_get(get_bytes: HttpGetBytes) -> HttpGetText:
-    def get(url: str) -> str:
-        body = get_bytes(url)
-        if body is None:
-            raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
-        return body.decode("utf-8", errors="replace")
-
-    return get
+def cookie_http_get() -> HttpGetBytes:
+    """`http_get` with a cookie jar: the register sets a session cookie on the first
+    request, and ctrdata keeps a cookie file."""
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    return functools.partial(http_get, opener=opener)
 
 
 def results_from_zip(body: bytes | None) -> dict | None:
@@ -139,10 +108,8 @@ class EudraCTSource:
     name = "eudract"
 
     def __init__(self, http_get_bytes: HttpGetBytes | None = None, base: str = BASE):
-        self._get_bytes = http_get_bytes or _cookie_http_get_bytes()
-        self._get = _text_get(self._get_bytes)
+        self._get_bytes = http_get_bytes or cookie_http_get()
         self._base = base
-        self.not_found: list[str] = []
 
     def source_info(self) -> dict:
         return {"base": self._base}
@@ -151,23 +118,28 @@ class EudraCTSource:
         # A bare term becomes query=<term>; a full query string ("query=x&country=de") passes as is.
         terms = query if "=" in query else urllib.parse.urlencode({"query": query})
         url = f"{self._base}/rest/download/summary?{terms}&page={page}&mode=current_page"
-        return parse_summary(self._get(url))
+        body = self._get_bytes(url)
+        return parse_summary(body.decode("utf-8", errors="replace")) if body is not None else []
+
+    def _protocol(self, number: str, cc: str) -> str:
+        url = f"{self._base}/rest/download/trial/{number}/{cc}"
+        body = self._get_bytes(url)
+        if body is None:
+            raise LookupError(f"the summary lists {cc} for {number}, but {url} answered HTTP 404")
+        return body.decode("utf-8", errors="replace")
+
+    def fetch_results(self, number: str) -> dict | None:
+        """The stored results for one trial (see `results_from_zip`); None when none are posted."""
+        return results_from_zip(self._get_bytes(f"{self._base}/rest/download/result/zip/xml/{number}"))
 
     def _payload(self, number: str, countries: list[str]) -> dict:
-        protocols = {}
-        for cc in dict.fromkeys(countries):
-            text = self._get(f"{self._base}/rest/download/trial/{number}/{cc}")
-            protocols[cc.upper()] = text
-        results = results_from_zip(self._get_bytes(f"{self._base}/rest/download/result/zip/xml/{number}"))
-        return {"eudract_number": number, "protocols": protocols, "results": results}
+        protocols = {cc.upper(): self._protocol(number, cc) for cc in dict.fromkeys(countries)}
+        return {"eudract_number": number, "protocols": protocols, "results": self.fetch_results(number)}
 
-    def fetch_by_ids(self, ids: Iterable[str]) -> Iterator[tuple[str, dict]]:
+    def fetch_by_ids(self, ids: Iterable[str]) -> Iterator[Fetched]:
         for number in ids:
             countries = [cc for n, ccs in self._summary_page(number, 1) if n == number for cc in ccs]
-            if not countries:
-                self.not_found.append(number)
-                continue
-            yield number, self._payload(number, countries)
+            yield number, self._payload(number, countries) if countries else None
 
     def fetch_by_query(self, query: str, limit: int | None = None) -> Iterator[tuple[str, dict]]:
         """`query` is the register's search text, e.g. 'cancer' or 'query=cancer&country=de'."""
