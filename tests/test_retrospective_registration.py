@@ -36,6 +36,8 @@ def test_registry_record_carries_its_common_fields(run_fixture):
         "study_type": "interventional",
         "registration_date": {"date": "2019-10-07", "precision": "day", "type": "actual"},
         "start_date": {"date": "2019-12-01", "precision": "day", "type": "anticipated"},
+        "start_date_basis": "start date",
+        "inferred_start_date": None,
         "compared_precision": "day",
         "registration_lag": -55,
         "registration_lag_days": -55,

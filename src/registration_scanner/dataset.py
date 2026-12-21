@@ -6,11 +6,14 @@ Shape (JSON):
       "snapshot_date": "YYYY-MM-DD",
       "sources": {<registry>: {...provenance from the snapshot manifest}},
       "records": [{registry, id, study_type, registration_date, start_date,
-                   compared_precision, registration_lag, registration_lag_days,
+                   start_date_basis, inferred_start_date, compared_precision, registration_lag, registration_lag_days,
                    registration_order, pre_mandate_study, secondary_ids,
                    primary_outcome_count, results_posted, results_primary_outcome_count}],
       "flags":   [{rule, records: [{registry, id}], values, description, ...measures}]
     }
+
+`inferred_start_date` is a start date the pipeline infers, not one the registry
+publishes ({date, precision, type, basis}), e.g. EudraCT's authorisation stand-in.
 
 Records carry the fields the Flags rest on, not a bulk copy of the registry entry.
 """
@@ -31,6 +34,12 @@ def _record(r: RegistryRecord) -> dict:
         "study_type": r.study_type.value if r.study_type else None,
         "registration_date": r.registration_date.to_json() if r.registration_date else None,
         "start_date": r.start_date.to_json() if r.start_date else None,
+        "start_date_basis": r.start_date_basis,
+        "inferred_start_date": (
+            {**r.inferred_start_date.to_json(), "basis": r.inferred_start_date_basis}
+            if r.inferred_start_date
+            else None
+        ),
         "compared_precision": timing.precision.value if timing else None,
         "registration_lag": timing.lag if timing else None,
         "registration_lag_days": timing.lag_days if timing else None,

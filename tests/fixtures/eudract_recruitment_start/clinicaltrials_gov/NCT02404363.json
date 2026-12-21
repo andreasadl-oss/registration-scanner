@@ -1,0 +1,109 @@
+{
+  "hasResults": false,
+  "protocolSection": {
+    "designModule": {
+      "designInfo": {
+        "allocation": "RANDOMIZED",
+        "interventionModel": "PARALLEL",
+        "maskingInfo": {
+          "masking": "TRIPLE",
+          "whoMasked": [
+            "PARTICIPANT",
+            "INVESTIGATOR",
+            "OUTCOMES_ASSESSOR"
+          ]
+        },
+        "primaryPurpose": "TREATMENT"
+      },
+      "enrollmentInfo": {
+        "count": 39,
+        "type": "ACTUAL"
+      },
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "INTERVENTIONAL"
+    },
+    "identificationModule": {
+      "acronym": "PANCREADOGREL",
+      "briefTitle": "Safety and Efficacy of Clopidogrel in Locally Advanced and Metastatic Pancreatic Adenocarcinoma Treated With Chemotherapy",
+      "nctId": "NCT02404363",
+      "officialTitle": "A Phase III Multi-centre Double-blind Placebo Controlled Study Analysing the Efficacy and Safety of Daily Administration of a P2Y12 Inhibitor (Clopidogrel) for the Treatment of Locally Advanced or Metastatic Pancreatic Cancer",
+      "orgStudyIdInfo": {
+        "id": "P130936"
+      },
+      "organization": {
+        "class": "OTHER",
+        "fullName": "Assistance Publique - H\u00f4pitaux de Paris"
+      },
+      "secondaryIdInfos": [
+        {
+          "id": "2014-001463-12",
+          "type": "EUDRACT_NUMBER"
+        }
+      ]
+    },
+    "outcomesModule": {
+      "primaryOutcomes": [
+        {
+          "description": "Progression free survival",
+          "measure": "Response to treatment based on RECIST 1.1 criterion",
+          "timeFrame": "up to 6 months"
+        }
+      ],
+      "secondaryOutcomes": [
+        {
+          "description": "Diagnosis of pulmonary embolism (PE), deep venous thrombosis (DVT) and visceral vein event.",
+          "measure": "Venous thromboembolic events",
+          "timeFrame": "up to 12 months"
+        },
+        {
+          "description": "Overall response rate",
+          "measure": "Response to treatment based on RECIST 1.1 criterion",
+          "timeFrame": "up to 12 months"
+        },
+        {
+          "description": "Overall survival is defined as time from randomization to death from any cause",
+          "measure": "Overall survival",
+          "timeFrame": "up to 12 months"
+        },
+        {
+          "description": "All suspected bleedings will be classified as major, minor, clinically relevant non-major or no bleeding",
+          "measure": "Bleedings",
+          "timeFrame": "up to 12 months"
+        }
+      ]
+    },
+    "statusModule": {
+      "completionDateStruct": {
+        "date": "2018-03-27",
+        "type": "ACTUAL"
+      },
+      "expandedAccessInfo": {
+        "hasExpandedAccess": false
+      },
+      "lastUpdatePostDateStruct": {
+        "date": "2019-07-25",
+        "type": "ACTUAL"
+      },
+      "lastUpdateSubmitDate": "2019-07-23",
+      "overallStatus": "TERMINATED",
+      "primaryCompletionDateStruct": {
+        "date": "2017-12-04",
+        "type": "ACTUAL"
+      },
+      "startDateStruct": {
+        "date": "2016-01-11",
+        "type": "ACTUAL"
+      },
+      "statusVerifiedDate": "2019-07",
+      "studyFirstPostDateStruct": {
+        "date": "2015-03-31",
+        "type": "ESTIMATED"
+      },
+      "studyFirstSubmitDate": "2015-03-17",
+      "studyFirstSubmitQcDate": "2015-03-30",
+      "whyStopped": "recruitment problem"
+    }
+  }
+}

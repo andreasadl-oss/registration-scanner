@@ -1,0 +1,117 @@
+{
+  "hasResults": true,
+  "protocolSection": {
+    "designModule": {
+      "designInfo": {
+        "allocation": "RANDOMIZED",
+        "interventionModel": "PARALLEL",
+        "maskingInfo": {
+          "masking": "DOUBLE",
+          "whoMasked": [
+            "PARTICIPANT",
+            "INVESTIGATOR"
+          ]
+        },
+        "primaryPurpose": "TREATMENT"
+      },
+      "enrollmentInfo": {
+        "count": 200,
+        "type": "ACTUAL"
+      },
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "INTERVENTIONAL"
+    },
+    "identificationModule": {
+      "briefTitle": "This Study Tests Whether BI 425809 Together With Brain Training Using a Computer Improves Mental Functioning in Patients With Schizophrenia",
+      "nctId": "NCT03859973",
+      "officialTitle": "A Phase II Randomized, Double-blinded, Placebo-controlled Parallel Group Trial to Examine the Efficacy and Safety of BI 425809 Once Daily With Adjunctive Computerized Cognitive Training Over 12 Week Treatment Period in Patients With Schizophrenia",
+      "orgStudyIdInfo": {
+        "id": "1346-0038"
+      },
+      "organization": {
+        "class": "INDUSTRY",
+        "fullName": "Boehringer Ingelheim"
+      },
+      "secondaryIdInfos": [
+        {
+          "id": "2018-002740-82",
+          "type": "EUDRACT_NUMBER"
+        }
+      ]
+    },
+    "outcomesModule": {
+      "primaryOutcomes": [
+        {
+          "description": "MCCB neurocognitive composite T-score assesses 6 cognitive domains, including speed of processing, attention vigilance, working memory, verbal learning, visual learning, reasoning and problem solving. MCCB neurocognitive T-scores in the general population have a mean of 50 and standard deviation of 10. A higher T-score indicates better cognition. Change from baseline in MCCB neurocognitive composite T-score at Week 12 was modelled based on a restricted maximum likelihood (REML) based approach using a mixed model with repeated measurements (MMRM) which included the following fixed effects: categorical factor of planned treatment, visit (screening, baseline, week 6 and Week 12), planned treatment by visit interaction, continuous covariate of baseline value, baseline by visit interaction, categorical factor of age group, and continuous covariate of change from screening to baseline value. The Least Squares Mean (95 % Confidence Interval) at Week 12 is reported.",
+          "measure": "Change From Baseline in Neurocognitive Function as Measured by the Neurocognitive Composite Score of the Measurement and Treatment Research to Improve Cognition in Schizophrenia (MATRICS) Consensus Cognitive Battery (MCCB) After 12 Weeks of Treatment",
+          "timeFrame": "At screening (28 days prior to first drug drug administration), at baseline and at Weeks 6 and 12 after first drug administration."
+        }
+      ],
+      "secondaryOutcomes": [
+        {
+          "description": "MCCB cognitive score comprises 10 tests, which assess 7 cognitive domains, including speed of processing, attention vigilance, working memory, verbal learning, visual learning, reasoning and problem solving, and social cognition. MCCB cognitive T-scores in the general population have a mean of 50 and standard deviation of 10. A higher T-score indicates better cognition. Change from baseline in MCCB overall composite T-score was modelled using a restricted maximum likelihood (REML) based approach using a mixed model with repeated measurements (MMRM) which included the following fixed effects: categorical factor of planned treatment, visit (screening, baseline, week 6 and Week 12), planned treatment by visit interaction, continuous covariate of baseline value, baseline by visit interaction, categorical factor of age group, and continuous covariate of change from screening to baseline value. The Least Squares Mean (95 % Confidence Interval) at Week 12 is reported.",
+          "measure": "Change From Baseline in Cognitive Function as Measured by the Overall MCCB Composite T Score (Including Social Cognition) After 12 Weeks of Treatment",
+          "timeFrame": "At screening (28 days prior to first drug drug administration), at baseline and at Weeks 6 and 12 after first drug administration."
+        },
+        {
+          "description": "Schizophrenia Cognition Rating Scale (SCoRS) is a 20-item interview-based assessment of cognitive deficits and the degree to which they affect day-to-day functioning. Each item is rated on a 4-point scale. SCoRS total score is between 20 and 80 where higher score values represent greater degree of impairment in day-to-day functions due to cognitive deficits. The composite score was the average of non-missing responses. If five or more of the 20 items were missing, the composite score was missing for that participant at the visit.\n\nChange from baseline in SCoRS total score after 12 weeks of treatment was modelled using an Analysis of Covariance (ANCOVA) which included the following fixed effects: categorical factor of planned treatment, continuous covariate of baseline value, categorical factor of age group.",
+          "measure": "Change From Baseline in the Effect of Cognitive Deficit on Day-to-day Functioning as Measured by SCoRS Total Score After 12 Weeks of Treatment",
+          "timeFrame": "At baseline and at 12 weeks after first drug administration."
+        },
+        {
+          "description": "PANSS was used to evaluate broad psychopathology associated with schizophrenia disease state. The PANSS has 30 items. Each is rated from 1 to 7 points. The total factor score is the summation of the actual points for each item, leading the total score ranging from 30 to 210; a higher score indicates a worse disease condition.\n\nChange from baseline in PANNS total score after 12 weeks of treatment was modelled based on a restricted maximum likelihood (REML) based approach using a mixed model with repeated measurements (MMRM) which included the following fixed effects: categorical factor of planned treatment, visit (baseline, Week 6 and Week 12), planned treatment by visit interaction, continuous covariate of baseline value, baseline by visit interaction, categorical factor of age group. The Least Squares Mean (95 % Confidence Interval) at Week 12 is reported.",
+          "measure": "Change From Baseline in Positive and Negative Syndrome Scale (PANSS) Total Score After 12 Weeks of Treatment",
+          "timeFrame": "At baseline and at Weeks 6 and 12 after first drug administration."
+        },
+        {
+          "description": "Percentage of patients with any Adverse Event (AE) and with serious adverse events (SAEs) is reported.\n\nPercentages were rounded to one decimal place.",
+          "measure": "Percentage of Patients With Any Adverse Event (AE) and With Serious Adverse Events (SAEs)",
+          "timeFrame": "From first dose of study drug administration until four weeks after the last dose of study drug administration, up to 16 weeks."
+        }
+      ]
+    },
+    "statusModule": {
+      "completionDateStruct": {
+        "date": "2022-11-04",
+        "type": "ACTUAL"
+      },
+      "dispFirstPostDateStruct": {
+        "date": "2023-04-25",
+        "type": "ACTUAL"
+      },
+      "dispFirstSubmitDate": "2023-04-24",
+      "expandedAccessInfo": {
+        "hasExpandedAccess": false
+      },
+      "lastUpdatePostDateStruct": {
+        "date": "2023-11-18",
+        "type": "ACTUAL"
+      },
+      "lastUpdateSubmitDate": "2023-10-30",
+      "overallStatus": "COMPLETED",
+      "primaryCompletionDateStruct": {
+        "date": "2022-09-30",
+        "type": "ACTUAL"
+      },
+      "resultsFirstPostDateStruct": {
+        "date": "2023-11-18",
+        "type": "ACTUAL"
+      },
+      "resultsFirstSubmitDate": "2023-10-30",
+      "resultsFirstSubmitQcDate": "2023-10-30",
+      "startDateStruct": {
+        "date": "2019-04-15",
+        "type": "ACTUAL"
+      },
+      "statusVerifiedDate": "2023-10",
+      "studyFirstPostDateStruct": {
+        "date": "2019-03-01",
+        "type": "ACTUAL"
+      },
+      "studyFirstSubmitDate": "2019-02-25",
+      "studyFirstSubmitQcDate": "2019-02-28"
+    }
+  }
+}

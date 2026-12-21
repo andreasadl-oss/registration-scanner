@@ -1,0 +1,246 @@
+{
+  "hasResults": false,
+  "protocolSection": {
+    "designModule": {
+      "designInfo": {
+        "allocation": "RANDOMIZED",
+        "interventionModel": "CROSSOVER",
+        "interventionModelDescription": "Randomized, double-blind, cross-over (placebo or elafibranor \\[GFT505\\]) placebo-controlled study",
+        "maskingInfo": {
+          "masking": "QUADRUPLE",
+          "maskingDescription": "The Investigator, subject, and study personnel will be blinded to the treatment.\n\nIdentification numbers will be assigned to a subject at the Screening Visit. Upon completion of the Screening Visits, eligible subjects will be randomly assigned to Sequence Group A or Group B, defining the order of treatments.",
+          "whoMasked": [
+            "PARTICIPANT",
+            "CARE_PROVIDER",
+            "INVESTIGATOR",
+            "OUTCOMES_ASSESSOR"
+          ]
+        },
+        "primaryPurpose": "TREATMENT"
+      },
+      "enrollmentInfo": {
+        "count": 17,
+        "type": "ACTUAL"
+      },
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "INTERVENTIONAL"
+    },
+    "identificationModule": {
+      "briefTitle": "Study to Evaluate the Effect of Elafibranor on Hepatic Lipid Composition in Subjects With Nonalcoholic Fatty Liver (NAFL)",
+      "nctId": "NCT03953456",
+      "officialTitle": "A Double-Blind, Placebo-Controlled, Cross-over Phase II Study to Evaluate the Effect of a 6-week Elafibranor (120mg) Treatment Administered Once Daily on Hepatic Lipid Composition in Subjects With Nonalcoholic Fatty Liver (NAFL)",
+      "orgStudyIdInfo": {
+        "id": "GFT505-219-8"
+      },
+      "organization": {
+        "class": "INDUSTRY",
+        "fullName": "Genfit"
+      },
+      "secondaryIdInfos": [
+        {
+          "id": "2019-000645-12",
+          "type": "EUDRACT_NUMBER"
+        }
+      ]
+    },
+    "outcomesModule": {
+      "primaryOutcomes": [
+        {
+          "description": "Relative amount of saturated fatty acids (SFA) in the liver measured by Magnetic Resonance Spectroscopy (1H-MRS) at the end of 6 weeks treatment period",
+          "measure": "Change in relative amount of saturated fatty acids in the liver",
+          "timeFrame": "After 6 weeks"
+        }
+      ],
+      "secondaryOutcomes": [
+        {
+          "description": "Hepatic insulin sensitivity measured by Hepatic Glucose Production (HGP) at the end of 6 weeks treatment period",
+          "measure": "Change in hepatic insulin sensitivity",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Fasting glycemia",
+          "measure": "Glucose homeostasis markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "HbA1c",
+          "measure": "Glucose homeostasis markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Fasting insulinemia",
+          "measure": "Glucose homeostasis markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "C-peptide",
+          "measure": "Glucose homeostasis markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Homeostatic Model Assessment of Insulin Resistance (HOMA-IR) index",
+          "measure": "Glucose homeostasis markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Fructosamine",
+          "measure": "Glucose homeostasis markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Triglycerides (TG)",
+          "measure": "Lipid metabolism markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Total cholesterol (TC)",
+          "measure": "Lipid metabolism markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "High density lipoprotein-cholesterol (HDL-C)",
+          "measure": "Lipid metabolism markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Low density lipoprotein-cholesterol (LDL-C)",
+          "measure": "Lipid metabolism markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Non-HDL-C",
+          "measure": "Lipid metabolism markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Free fatty acid (FFA)",
+          "measure": "Lipid metabolism markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "High sensitivity C-reactive protein (hs-CRP)",
+          "measure": "Inflammatory markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Fibrinogen",
+          "measure": "Inflammatory markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Haptoglobin",
+          "measure": "Inflammatory markers",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Alanine aminotransferase (ALT)",
+          "measure": "Liver function",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Aspartate aminotransferase (AST)",
+          "measure": "Liver function",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Gamma glutamyl transferase (GGT)",
+          "measure": "Liver function",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Alkaline phosphatase (ALP)",
+          "measure": "Liver function",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Total and conjugated bilirubin",
+          "measure": "Liver function",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Creatinine",
+          "measure": "Renal function",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Estimated glomerular filtration rate (using Modification of Diet in Renal Disease (MDRD) formula)",
+          "measure": "Renal function",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Blood urea nitrogen",
+          "measure": "Renal function",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Albumin",
+          "measure": "Renal function",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Uric acid",
+          "measure": "Renal function",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "description": "Total proteins",
+          "measure": "Renal function",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "measure": "Body weight",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "measure": "Body Mass Index",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "measure": "Waist circumference",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "measure": "Incidence and severity of treatment emergent adverse events (TEAEs) and their relationship to study drug",
+          "timeFrame": "After 6 weeks"
+        },
+        {
+          "measure": "Incidence of clinically meaningful changes from baseline in safety laboratory parameters, and vital signs",
+          "timeFrame": "After 6 weeks"
+        }
+      ]
+    },
+    "statusModule": {
+      "completionDateStruct": {
+        "date": "2020-07-14",
+        "type": "ACTUAL"
+      },
+      "expandedAccessInfo": {
+        "hasExpandedAccess": false
+      },
+      "lastUpdatePostDateStruct": {
+        "date": "2020-08-31",
+        "type": "ACTUAL"
+      },
+      "lastUpdateSubmitDate": "2020-08-27",
+      "overallStatus": "TERMINATED",
+      "primaryCompletionDateStruct": {
+        "date": "2020-03-11",
+        "type": "ACTUAL"
+      },
+      "startDateStruct": {
+        "date": "2019-08-16",
+        "type": "ESTIMATED"
+      },
+      "statusVerifiedDate": "2020-08",
+      "studyFirstPostDateStruct": {
+        "date": "2019-05-16",
+        "type": "ACTUAL"
+      },
+      "studyFirstSubmitDate": "2019-05-15",
+      "studyFirstSubmitQcDate": "2019-05-15",
+      "whyStopped": "Continuation of the trial cannot serve a scientific purpose"
+    }
+  }
+}

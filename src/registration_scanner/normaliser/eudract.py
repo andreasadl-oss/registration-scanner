@@ -3,7 +3,12 @@
 A EudraCT payload (see sources/eudract.py) holds the register's full-text
 protocol download for each country of one EudraCT number:
 
-    {"eudract_number": "2018-000412-31", "protocols": {"DE": "<text>", "FR": "<text>"}}
+    {"eudract_number": "2018-000412-31", "protocols": {"DE": "<text>", "FR": "<text>"},
+     "results": {"file": "EU-CTR 2018-000412-31 v2 - Results.xml",
+                 "trialInformation": "<trialInformation>...</trialInformation>"}}
+
+`results` is null when the register holds no results (HTTP 404), and absent in
+payloads recorded before results were fetched; both mean "no results section".
 
 The text is parsed the way ctrdata's euctr2ndjson.js does it: a field starts on
 a line like "A.5.2 <label>: <value>" or "N. <label>: <value>" (or one of the
@@ -13,15 +18,21 @@ Mapping (one record per EudraCT number, all countries combined):
 - registration date: earliest "Date on which this record was first entered in
   the EudraCT database". This is the national authority's entry date, the
   closest analogue to a registration date the register publishes.
-- start date: EUCTR protocols publish no start date. Following ctrdata's
-  f.startDate, each country's start is the later of its competent authority
-  decision and ethics committee opinion; the Study's start is the earliest
-  country. It is a proxy (authorisation, not first enrolment), so it has no
-  anticipated/actual type and `start_date_basis` says what it is.
+- start date (ADR 0002): the results section's "Actual start date of
+  recruitment" (`recruitmentStartDate`, published as local midnight such as
+  "2019-06-06T00:00:00+02:00"; the date part is kept), typed actual. Results
+  cover the whole trial, not only EU sites (see the spike report).
+- inferred start date: EUCTR protocols publish no start date. Following
+  ctrdata's f.startDate, each country's stand-in is the later of its competent
+  authority decision and ethics committee opinion; the Study's is the earliest
+  country. It is an authorisation date, not first enrolment, so it has no
+  anticipated/actual type and never raises a Conflict Flag. It is always kept
+  as the inferred start date, and is the start date (with its basis) when the
+  results give no recruitment start.
 - secondary IDs: A.5.2 (US NCT number) and A.5.1 (ISRCTN) from any country.
 - study type: always interventional (EUCTR holds only interventional trials of
   medicinal products).
-- unparsed dates: any of the three date fields above whose text is not a
+- unparsed dates: any of the four date fields above whose text is not a
   readable date, kept verbatim (once per distinct text) and left out of the
   dates derived from it.
 """
@@ -30,7 +41,7 @@ from __future__ import annotations
 
 import re
 
-from ..dates import RegistryDate, UnparsedDate, parse_iso
+from ..dates import DateType, RegistryDate, UnparsedDate, parse_iso
 from ..records import RegistryRecord, SecondaryId, StudyType
 
 REGISTRY = "eudract"
@@ -39,6 +50,7 @@ SEARCH_URL = "https://www.clinicaltrialsregister.eu/ctr-search/search?query={}"
 START_DATE_BASIS = (
     "competent authority decision or ethics committee opinion (later of the two), earliest country"
 )
+RECRUITMENT_START_BASIS = "actual start date of recruitment (results)"
 
 _HEADER_LABELS = (
     "EudraCT Number",
@@ -58,6 +70,8 @@ _NOT_PRESENT = "Information not present in EudraCT"
 _HAS_VALUE = re.compile(r"[A-Za-z0-9]")
 _SEPARATORS = re.compile(r"[\u2028\u2029\t\r]")
 _DMY = re.compile(r"^(\d{2})/(\d{2})/(\d{4})$")
+_RECRUITMENT_START = re.compile(r"<recruitmentStartDate>([^<]*)</recruitmentStartDate>")
+_LOCAL_MIDNIGHT = re.compile(r"^(\d{4}-\d{2}-\d{2})T00:00:00(?:[+-]\d{2}:\d{2}|Z)?$")
 
 ENTERED = "date_on_which_this_record_was_first_entered_in_the_eudract_database"
 CA_DECISION = "n_date_of_competent_authority_decision"
@@ -71,6 +85,7 @@ _DATE_FIELDS = {
     CA_DECISION: "competent_authority_decision_date",
     EC_OPINION: "ethics_committee_opinion_date",
 }
+RECRUITMENT_START_FIELD = "recruitment_start_date"
 
 
 def _key(label: str) -> str:
@@ -115,6 +130,20 @@ def _date(fields: dict[str, str], key: str, unparsed: list[UnparsedDate]) -> Reg
     return parsed
 
 
+def _recruitment_start(payload: dict, unparsed: list[UnparsedDate]) -> RegistryDate | None:
+    """The results section's actual start date of recruitment, if published."""
+    results = payload.get("results") or {}
+    m = _RECRUITMENT_START.search(results.get("trialInformation") or "")
+    if not m:
+        return None
+    text = m.group(1)
+    day = _LOCAL_MIDNIGHT.match(text.strip())
+    parsed = parse_iso(day.group(1), DateType.ACTUAL) if day else None
+    if parsed is None:
+        unparsed.append(UnparsedDate(RECRUITMENT_START_FIELD, text, DateType.ACTUAL))
+    return parsed
+
+
 def _earliest(dates):
     dates = [d for d in dates if d is not None]
     return min(dates, key=lambda d: d.as_date()) if dates else None
@@ -142,7 +171,9 @@ def normalise(payload: dict) -> RegistryRecord:
                 if sid not in secondary_ids:
                     secondary_ids.append(sid)
 
-    start = _earliest(country_starts)
+    stand_in = _earliest(country_starts)
+    recruitment = _recruitment_start(payload, unparsed)
+    start, basis = (recruitment, RECRUITMENT_START_BASIS) if recruitment else (stand_in, START_DATE_BASIS)
     return RegistryRecord(
         registry=REGISTRY,
         id=number,
@@ -150,7 +181,9 @@ def normalise(payload: dict) -> RegistryRecord:
         registration_date=_earliest(entered),
         start_date=start,
         secondary_ids=tuple(secondary_ids),
-        start_date_basis=START_DATE_BASIS if start else None,
+        start_date_basis=basis if start else None,
+        inferred_start_date=stand_in,
+        inferred_start_date_basis=START_DATE_BASIS if stand_in else None,
         url=SEARCH_URL.format(number),
         unparsed_dates=tuple(unparsed),
     )

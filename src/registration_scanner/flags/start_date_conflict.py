@@ -1,4 +1,9 @@
-"""Conflict Flag: two Linked Registry Records give different start dates.
+"""Conflict Flag: two Linked Registry Records give different actual start dates.
+
+Only published actual start dates are compared (ADR 0002): both records' start
+dates must be typed actual. An anticipated start, a start published with no
+type, or a start the pipeline infers (EudraCT's authorisation stand-in) never
+raises this Flag.
 
 Dates are compared at the precision both share: "2019-02" and "2019-02-11"
 agree; "2019-02-11" and "2019-02-12" do not. One Flag is raised per Linked
@@ -11,7 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Iterator
 
-from ..dates import Precision, difference, shared_precision
+from ..dates import DateType, Precision, difference, shared_precision
 from ..records import RegistryRecord
 from .base import Flag, FlagContext
 
@@ -39,6 +44,10 @@ def _entry(r: RegistryRecord) -> dict:
     }
 
 
+def _is_actual(r: RegistryRecord) -> bool:
+    return r.start_date is not None and r.start_date.type is DateType.ACTUAL
+
+
 def rule(ctx: FlagContext) -> Iterator[Flag]:
     linked: dict[tuple, _LinkedPair] = {}
     for link in ctx.links:
@@ -49,7 +58,7 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
     for key in sorted(linked):
         pair = linked[key]
         a, b = pair.a, pair.b
-        if a.start_date is None or b.start_date is None:
+        if not (_is_actual(a) and _is_actual(b)):
             continue
         precision = shared_precision(a.start_date, b.start_date)
         gap = abs(difference(a.start_date, b.start_date, precision))

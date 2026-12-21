@@ -32,6 +32,11 @@ class RegistryRecord:
     secondary_ids: tuple[SecondaryId, ...] = field(default_factory=tuple)
     # Which published field(s) the start date was taken from, e.g. "start date" or a proxy.
     start_date_basis: str | None = None
+    # A start date the pipeline infers rather than one the registry publishes (e.g. EudraCT's
+    # authorisation stand-in), kept with its basis even when a published start is used instead.
+    # It is never typed actual, so it never raises a Conflict Flag.
+    inferred_start_date: RegistryDate | None = None
+    inferred_start_date_basis: str | None = None
     url: str | None = None  # public page for the record, cited in Flags
     primary_outcome_count: int | None = None  # registered primary outcomes; None if not reported
     results_posted: bool | None = None  # None if the registry does not say
