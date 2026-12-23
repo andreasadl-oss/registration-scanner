@@ -43,6 +43,11 @@ class StartDateBasis(Enum):
         return self is StartDateBasis.AUTHORISATION_STAND_IN
 
     @property
+    def may_be_planned(self) -> bool:
+        """Whether the registry publishes the date as planned or actual without saying which."""
+        return self is StartDateBasis.ISRCTN_RECRUITMENT_START
+
+    @property
     def may_miss_earlier_start(self) -> bool:
         """Whether the Study may have started earlier, at sites this date does not cover or before
         its transition from EudraCT (ADR 0002)."""

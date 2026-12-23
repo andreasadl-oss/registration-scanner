@@ -100,3 +100,14 @@ def test_an_untyped_isrctn_start_raises_no_conflict_flag(run_fixture):
     assert {"ISRCTN09000001", "ISRCTN09000004", "ISRCTN09000005"} <= linked
     assert record(dataset, "clinicaltrials_gov", "NCT09100001")["start_date"]["date"] == "2019-03-11"
     assert [f for f in dataset["flags"] if f["rule"] == "start_date_conflict"] == []
+
+
+def test_a_future_start_of_unstated_kind_is_a_plan_not_an_implausible_value(run_fixture):
+    # ISRCTN09000006: assigned 2026-12-10, recruitment start 2027-03-01, snapshot 2026-12-20.
+    # ISRCTN defines the date as anticipated or actual; one that has not come yet can only be a plan.
+    dataset = run_fixture("isrctn_records")
+
+    assert record(dataset, "isrctn", "ISRCTN09000006")["start_date"] == {
+        "date": "2027-03-01", "precision": "day", "type": None,
+    }
+    assert flags_for(dataset, "isrctn", "ISRCTN09000006") == []
