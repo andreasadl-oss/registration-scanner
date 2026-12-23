@@ -47,11 +47,13 @@ typed actual is therefore **not** enough to compare it: check the basis too.
 1. `sources/<name>.py`, listed in `sources/__init__.py`. Fetch only, no parsing.
 2. `normaliser/<name>.py`, listed in `normaliser/__init__.py`, and `StartDateBasis` values that name
    the published field.
-3. Its ID pattern in `linker.py`.
+3. Its ID pattern in `linker.py`, and the same in `site/static/common.js` for the lookup.
 4. Removal rules in `personal_data.STRIPPERS`. A registry without them cannot be stored. Keep a short
    list of fields rather than removing known contacts.
 5. A hand-written fixture in the registry's exact format, tested through the pipeline.
 6. Its fields in `data/README.md`, and a row in the table above.
+7. On the site: its name in `registries.py`, its note in `site/coverage.py`, its attribution in
+   `site/wording.py`, and its dates and ID fields in `site/templates/methods.html`.
 
 Ask of every date: is it actual or planned, does it cover the whole Study, and did the registry's own
 migration change it? Check on live records before you trust a field name.

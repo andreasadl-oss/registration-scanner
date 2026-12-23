@@ -28,6 +28,9 @@ class RegistrationTiming:
 
     precision: Precision  # the coarser precision of the two dates
     lag: int  # registration minus start, in units of `precision`; 0 is a tie
+    # The smallest lag in days the published dates allow, each date over its own range.
+    # Equal to `lag` at day precision, and above 0 exactly when `lag` is.
+    lag_min_days: int
 
     @property
     def lag_days(self) -> int | None:
@@ -51,7 +54,11 @@ def registration_timing(record: RegistryRecord) -> RegistrationTiming | None:
         return None
     reg, start = record.registration_date, record.start_date.date
     precision = shared_precision(reg, start)
-    return RegistrationTiming(precision, difference(reg, start, precision))
+    return RegistrationTiming(
+        precision=precision,
+        lag=difference(reg, start, precision),
+        lag_min_days=(reg.earliest() - start.latest()).days,
+    )
 
 
 def is_pre_mandate_study(record: RegistryRecord) -> bool | None:

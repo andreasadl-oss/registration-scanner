@@ -1,0 +1,53 @@
+# Opened from record pages of the dashboard, which fill in `record-id` by its id through the
+# query string (src/registration_scanner/site/report.py). Keep the file name and the id.
+name: Report an error or add context
+description: Something this site shows about a Registry Record is wrong or needs context.
+title: "Record report: "
+labels: ["needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** Anyone can read it, and it can be copied even if it is deleted later. Do not include personal or patient data: no names, contact details or health information about anyone.
+
+        A Flag describes what a Registry Record says. Please write about the record too, not about the people behind it. Errors in the record itself can only be fixed by the registry or the record's owner, but you can add the context here.
+  - type: input
+    id: record-id
+    attributes:
+      label: Record ID
+      description: The registry's ID for the record. Filled in when you come from a record page.
+      placeholder: NCT01234567 or 2016-000001-11
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you reporting?
+      options:
+        - This site shows something the source record does not say
+        - The source record is wrong or out of date
+        - Context that explains the Flag
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong, or what should readers know?
+      description: Say which date, count or Flag it is about. No personal or patient data.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Public source
+      description: Links to public pages that show it, such as the source record or its history.
+    validations:
+      required: false
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you submit
+      options:
+        - label: I understand this issue is public, and it contains no personal or patient data.
+          required: true

@@ -1,4 +1,5 @@
 import json
+import shutil
 import socket
 from pathlib import Path
 
@@ -27,6 +28,24 @@ def run_fixture(tmp_path):
     def _run(name: str) -> dict:
         out = tmp_path / "flags.json"
         run(FIXTURES / name, out)
+        return json.loads(out.read_text())
+
+    return _run
+
+
+@pytest.fixture
+def run_edited_fixture(tmp_path):
+    """Run the pipeline on a copy of a snapshot fixture with one payload edited by `edit(payload)`."""
+
+    def _run(name: str, payload_path: str, edit) -> dict:
+        snapshot = tmp_path / "snapshot"
+        shutil.copytree(FIXTURES / name, snapshot)
+        path = snapshot / payload_path
+        payload = json.loads(path.read_text())
+        edit(payload)
+        path.write_text(json.dumps(payload))
+        out = tmp_path / "flags.json"
+        run(snapshot, out)
         return json.loads(out.read_text())
 
     return _run

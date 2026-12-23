@@ -2,6 +2,11 @@
 
 "Future" is judged against the snapshot date, never the wall clock, so a
 snapshot always yields the same Flags.
+
+A start date the pipeline infers (EudraCT's authorisation stand-in) is judged like
+any other, so nothing implausible is dropped silently. Its Flag gives the date as
+`inferred` instead of `published`, is marked `start_date_inferred` and carries the
+same caveat as in Retrospective Registration.
 """
 
 from __future__ import annotations
@@ -18,8 +23,8 @@ from ..dates import (
     is_impossible_date,
     type_value,
 )
-from ..records import RegistryRecord
-from .base import Flag, FlagContext
+from ..records import RegistryRecord, StartDate
+from .base import INFERRED_START_CAVEAT, Flag, FlagContext
 
 RULE = "implausible_value"
 
@@ -36,19 +41,35 @@ class Implausibility(Enum):
     IMPOSSIBLE_DATE = "impossible_date"
 
 
-def _flag(record: RegistryRecord, implausibility: Implausibility, values: dict, description: str) -> Flag:
-    return Flag(
-        rule=RULE,
-        records=(record,),
-        values=values,
-        description=description,
-        measures={"implausibility": implausibility.value},
-    )
-
-
 def _label(field: str, type: DateType | None) -> str:
     name = field.replace("_", " ")
     return f"{type.value.capitalize()} {name}" if type else name.capitalize()
+
+
+def _start_flag(
+    record: RegistryRecord, start: StartDate, implausibility: Implausibility, problem: str, **values
+) -> Flag:
+    """A Flag on a start date that was read; `values` are what it was compared with."""
+    date = start.date
+    return Flag(
+        rule=RULE,
+        records=(record,),
+        values={
+            "field": "start_date",
+            "inferred" if start.is_inferred else "published": date.iso(),
+            "start_date_type": type_value(date.type),
+            "start_date_basis": start.basis.value,
+            **values,
+        },
+        description=(
+            f"{_label('start_date', date.type)} {date.iso()} {problem}"
+            f"{INFERRED_START_CAVEAT if start.is_inferred else ''}"
+        ),
+        measures={
+            "implausibility": implausibility.value,
+            "start_date_inferred": start.is_inferred,
+        },
+    )
 
 
 def _future_start(record: RegistryRecord, snapshot: RegistryDate) -> Iterator[Flag]:
@@ -61,16 +82,12 @@ def _future_start(record: RegistryRecord, snapshot: RegistryDate) -> Iterator[Fl
     # snapshot may already have happened, so a tie is not future.
     if difference(start, snapshot, start.precision) <= 0:
         return
-    yield _flag(
+    yield _start_flag(
         record,
+        record.start_date,
         Implausibility.FUTURE_START_DATE,
-        {
-            "field": "start_date",
-            "published": start.iso(),
-            "start_date_type": type_value(start.type),
-            "snapshot_date": snapshot.iso(),
-        },
-        f"{_label('start_date', start.type)} {start.iso()} is after the snapshot date {snapshot.iso()}",
+        f"is after the snapshot date {snapshot.iso()}",
+        snapshot_date=snapshot.iso(),
     )
 
 
@@ -79,15 +96,11 @@ def _start_before_1990(record: RegistryRecord) -> Iterator[Flag]:
     # The year is known at every precision, so "1987-06" and "1987" both count.
     if start is None or start.year >= EARLIEST_PLAUSIBLE_START_YEAR:
         return
-    yield _flag(
+    yield _start_flag(
         record,
+        record.start_date,
         Implausibility.START_DATE_BEFORE_1990,
-        {
-            "field": "start_date",
-            "published": start.iso(),
-            "start_date_type": type_value(start.type),
-        },
-        f"{_label('start_date', start.type)} {start.iso()} is before {EARLIEST_PLAUSIBLE_START_YEAR}",
+        f"is before {EARLIEST_PLAUSIBLE_START_YEAR}",
     )
 
 
@@ -99,15 +112,16 @@ def _unreadable_dates(record: RegistryRecord) -> Iterator[Flag]:
             implausibility, problem = Implausibility.IMPOSSIBLE_DATE, "is not a calendar date"
         else:
             continue
-        yield _flag(
-            record,
-            implausibility,
-            {
+        yield Flag(
+            rule=RULE,
+            records=(record,),
+            values={
                 "field": d.field,
                 "published": d.published,
                 f"{d.field}_type": type_value(d.type),
             },
-            f"{_label(d.field, d.type)} {d.published} {problem}",
+            description=f"{_label(d.field, d.type)} {d.published} {problem}",
+            measures={"implausibility": implausibility.value},
         )
 
 

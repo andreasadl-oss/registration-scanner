@@ -79,3 +79,7 @@ _Avoid_: Mismatch, outcome switching
 **Implausible Value Flag**:
 A Record Flag raised when a field in a Registry Record is impossible or ambiguous as published, for example a start date in the future, before 1990, or in an ambiguous day/month format. It is shown alongside the other Flags rather than being filtered out.
 _Avoid_: Data error, invalid record
+
+**Hand-check**:
+A person's comparison of a reproducible random sample of 50 flagged Registry Records per Flag with their source, published on the methods page before that Flag goes public. Each record gets one of three outcomes: real anomaly (the source shows what the Flag describes, and it is not explained by an error in the data), data error (the Flag rests on a value that is wrong in the registry or was read wrongly), or can't tell (the source does not settle it). An outcome describes the record, never the people behind it.
+_Avoid_: Validation, verification, audit, confirmed case

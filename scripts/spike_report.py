@@ -217,7 +217,7 @@ def main() -> int:
     for p in (Precision.DAY, Precision.MONTH):
         ks = [k for k in both_actual if shared_precision(start[k[0]], start[k[1]]) is p]
         w(f"  - compared at {p.value}: {pct(sum(k in conflicts for k in ks), len(ks))}")
-    days = sorted(f["start_date_difference_days"] for f in conflicts.values() if "start_date_difference_days" in f)
+    days = sorted(f["start_date_difference_days"] for f in conflicts.values() if f["start_date_difference_days"] is not None)
     if days:
         w(f"- Day-precision Flags: {len(days)}; differences in days: {', '.join(map(str, days))}")
     for k in sorted(conflicts):

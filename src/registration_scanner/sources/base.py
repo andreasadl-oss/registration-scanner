@@ -8,6 +8,7 @@ Registry Records is the normaliser's job, and Flags are the Flag engine's.
 from __future__ import annotations
 
 import datetime as dt
+import http.client
 import json
 import time
 import urllib.error
@@ -44,7 +45,7 @@ def http_get(
 
     Sends the generic User-Agent, waits REQUEST_DELAY before the request and
     twice as long before each retry, and retries up to ATTEMPTS times on
-    network errors, timeouts and RETRY_STATUSES. Returns None on HTTP 404 (the
+    network errors (also while reading the body), timeouts and RETRY_STATUSES. Returns None on HTTP 404 (the
     registry holds no such thing); any other HTTP error is raised at once.
     `opener` keeps state such as cookies between requests (EudraCT needs it).
     `data` makes it a form POST (the DRKS search needs it).
@@ -54,7 +55,7 @@ def http_get(
     for retry in range(ATTEMPTS - 1):
         try:
             return _get_once(open_, req, timeout, REQUEST_DELAY * 2**retry)
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (OSError, http.client.HTTPException) as e:  # URLError and timeouts are OSErrors
             if isinstance(e, urllib.error.HTTPError) and e.code not in RETRY_STATUSES:
                 raise
     return _get_once(open_, req, timeout, REQUEST_DELAY * 2 ** (ATTEMPTS - 1))

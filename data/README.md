@@ -12,6 +12,12 @@ No proprietary rights are asserted in any of them.
   148 EU Clinical Trials Register records (537 country protocol texts) with excerpts from their
   results, the sampling frame (`selection.json`) and `manifest.json`. A copy of this notice is
   inside the archive as `NOTICE.md`. It is kept only so the spike can be reproduced.
+- `data/hand-checks/<snapshot date>/`: random samples of Flags for the hand-check (issue #17),
+  drawn by `scripts/hand_check.py`: registry IDs, links, and each Flag's statement with the dates or
+  counts it rests on. `sample.json` says how many Flags each sample was drawn from. The
+  2026-12-23 samples come from all 617,293 ClinicalTrials.gov studies and a random sample of 564
+  EU Clinical Trials Register records whose numbers those studies list, both fetched that day. The
+  snapshot itself is too large to keep here.
 - Real-payload test fixtures, trimmed copies of records from the same snapshot and the same day:
   `tests/fixtures/live_recorded_pairs/`, `tests/fixtures/eudract_recruitment_start/` and
   `tests/fixtures/eudract_recruitment_start_anticipated/`. The other fixtures are hand-written

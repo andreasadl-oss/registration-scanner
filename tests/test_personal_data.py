@@ -9,6 +9,8 @@ from registration_scanner.personal_data import STRIPPERS, strip
 from registration_scanner.sources import SOURCES, store
 
 FIXTURES = Path(__file__).parent / "fixtures"
+# The pipeline's output, not a registry payload: `strip` has no rules for it.
+DERIVED = FIXTURES / "site_dataset" / "flags.json"
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 
@@ -26,7 +28,7 @@ def test_no_fixture_holds_personal_or_contact_data():
     for path in paths:
         text = path.read_text()
         assert not EMAIL.search(text), path
-        if path.name != "manifest.json":
+        if path.name != "manifest.json" and path != DERIVED:
             payload = json.loads(text)
             assert strip(path.parent.name, payload) == payload, path
 

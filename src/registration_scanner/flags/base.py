@@ -35,4 +35,11 @@ class FlagContext:
     snapshot_date: dt.date
 
 
+# Ends the description of a Flag that rests on a start date the pipeline infers.
+INFERRED_START_CAVEAT = (
+    ". Caveat: this start date is inferred from authorisation dates, not published as a "
+    "start date, and is unreliable"
+)
+
+
 Rule = Callable[[FlagContext], Iterable[Flag]]

@@ -1,0 +1,55 @@
+<section id="list">
+<noscript><p>The list needs JavaScript. The same records are in the <a href="data/flags.json.gz">downloadable Flag dataset</a>.</p></noscript>
+<p id="list-message" role="status"></p>
+<form id="list-filters" autocomplete="off" aria-label="Filter and sort the records" hidden>
+<div class="controls">
+<p><label for="filter-rule">Flag</label><select id="filter-rule" name="rule"><option value="">Any</option></select></p>
+<p><label for="filter-registry">Registry</label><select id="filter-registry" name="registry"><option value="">Any</option></select></p>
+<p><label for="filter-type">Study type</label><select id="filter-type" name="type"><option value="">Any</option></select></p>
+<p><label for="filter-lag">Registration Lag</label><select id="filter-lag" name="lag" aria-describedby="lag-rule">
+<option value="">Any</option>
+<option value="0">More than 0 days</option>
+<option value="30">More than 30 days</option>
+<option value="365">More than 365 days (1 year)</option>
+</select></p>
+<fieldset><legend>Start year</legend>
+<label for="filter-start-from">from</label> <input type="number" id="filter-start-from" name="start_from" min="1" max="9999">
+<label for="filter-start-to">to</label> <input type="number" id="filter-start-to" name="start_to" min="1" max="9999">
+</fieldset>
+<fieldset><legend>Registration year</legend>
+<label for="filter-registered-from">from</label> <input type="number" id="filter-registered-from" name="registered_from" min="1" max="9999">
+<label for="filter-registered-to">to</label> <input type="number" id="filter-registered-to" name="registered_to" min="1" max="9999">
+</fieldset>
+<p><label for="list-sort">Sort by</label><select id="list-sort" name="sort">
+<option value="">Registry and ID</option>
+<option value="lag_longest">Registration Lag, longest first</option>
+<option value="lag_shortest">Registration Lag, shortest first</option>
+<option value="flags">Number of Flags, most first</option>
+</select></p>
+</div>
+<p><input type="checkbox" id="filter-all-types" name="all_types" value="1"> <label for="filter-all-types">Include observational studies, and records with another study type or none stated</label></p>
+<p id="lag-rule" class="hint">Lag filters and sorting use the smallest lag the published dates allow: the earliest day the registration date can mean, minus the latest day the start date can mean. This matters only for dates published as a month or a year. Every Retrospective Registration is more than 0 days. The table gives the lag in the unit it was compared in.</p>
+<p><button type="button" id="list-clear">Clear filters and sorting</button></p>
+</form>
+<p id="list-summary" role="status"></p>
+<ul id="list-jump" hidden></ul>
+{% for id, heading, text in [
+  ("flagged", "Records with a Flag", "Every record with at least one Flag, except Pre-mandate Studies. The lag column says Order Undetermined where the record does not show which date came first."),
+  ("pre_mandate", "Pre-mandate Studies", "Records with a Flag of any kind whose start date is before prospective registration became an ICMJE requirement (" ~ mandate_year ~ "). Registering afterwards was then expected."),
+  ("order_undetermined", "Order Undetermined", "The registration date and the start date fall in the same month or year at the precision both share, so the record does not show which came first. This is not a Flag. These records have no Flag; an Order Undetermined record with a Flag is in one of the sections above."),
+] %}
+<section id="list-{{ id }}" aria-labelledby="heading-{{ id }}" hidden>
+<h2 id="heading-{{ id }}" tabindex="-1" aria-describedby="status-{{ id }}">{{ heading }}</h2>
+<p>{{ text }}</p>
+<p id="status-{{ id }}" class="status"></p>
+<div class="scroll">
+<table aria-labelledby="heading-{{ id }}">
+<thead><tr><th scope="col">Registry Record</th><th scope="col">Registry</th><th scope="col">Study type</th><th scope="col">Flags</th><th scope="col">Registration date</th><th scope="col">Start date</th><th scope="col">Registration Lag</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<p class="pager"><button type="button" class="previous" aria-label="Previous page of {{ heading }}">Previous</button> <button type="button" class="next" aria-label="Next page of {{ heading }}">Next</button></p>
+</section>
+{% endfor %}
+</section>
+<p><a href="data/flags.json.gz" download>Download the Flag dataset (JSON, gzipped)</a>: every Flag, the fields it rests on and links to the source records.</p>

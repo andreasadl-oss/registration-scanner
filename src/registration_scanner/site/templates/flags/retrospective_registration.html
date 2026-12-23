@@ -1,0 +1,7 @@
+{% include "flags/_default.html" %}
+{% if flag.pre_mandate_study %}
+<p>Pre-mandate Study: it started before prospective registration became an ICMJE requirement ({{ mandate_year }}). Registering afterwards was then expected.</p>
+{% endif %}
+{% if flag["values"].study_type == "observational" %}
+<p>Registration of observational studies is mostly optional.</p>
+{% endif %}

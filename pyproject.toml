@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Deterministic Flags on clinical trial Registry Records"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+dependencies = ["jinja2>=3.1"]
 
 [project.optional-dependencies]
 test = ["pytest"]
@@ -17,6 +18,9 @@ registration-scanner = "registration_scanner.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"registration_scanner.site" = ["templates/*.html", "templates/flags/*.html", "static/*", "content/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

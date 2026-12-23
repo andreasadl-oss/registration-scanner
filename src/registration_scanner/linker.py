@@ -58,6 +58,11 @@ def referenced_ids(text: str, label: str | None = None) -> set[str]:
     )
 
 
+def without_ctis_version(registry_id: str) -> str:
+    """A registry ID as `referenced_ids` gives it: a CTIS number loses its version suffix."""
+    return _CTIS.sub(r"\1", registry_id)
+
+
 def is_eudract_number(registry_id: str) -> bool:
     """Whether a canonical registry ID is a EudraCT number (a CTIS number has the same form)."""
     return _EUDRACT.fullmatch(registry_id) is not None
@@ -66,7 +71,7 @@ def is_eudract_number(registry_id: str) -> bool:
 def link(records: list[RegistryRecord]) -> list[Link]:
     by_id: dict[str, list[RegistryRecord]] = {}
     for r in records:
-        by_id.setdefault(_CTIS.sub(r"\1", r.id), []).append(r)
+        by_id.setdefault(without_ctis_version(r.id), []).append(r)
     links = []
     for source in records:
         # A record can give the same reference in two fields; that is one Link.

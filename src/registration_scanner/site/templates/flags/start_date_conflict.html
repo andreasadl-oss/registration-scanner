@@ -1,0 +1,36 @@
+{% with values = flag["values"] %}
+<div class="sides">
+{% for side in values.start_dates %}
+<div class="side">
+<h4>{{ registry_name(side.registry) }} <span class="id">{{ side.id }}</span></h4>
+<p class="date">{{ side.start_date }}</p>
+<p>{{ side.type | humanise }}, {{ side.precision }} precision</p>
+<p>From: {{ side.basis }}</p>
+<p>
+{% if side.url | http_url %}
+<a href="{{ side.url }}">Source record</a>
+{% else %}
+No public source page
+{% endif %}
+</p>
+<p>
+{% if side.registry == record.registry and side.id == record.id %}
+This page
+{% else %}
+<a href="{{ root }}{{ record_path(side) }}">Its page on this site</a>
+{% endif %}
+</p>
+</div>
+{% endfor %}
+</div>
+<p>Difference: <strong>{{ amount(flag.start_date_difference, values.compared_at) }}</strong>, compared by {{ values.compared_at }}, the precision both dates share.</p>
+<p>The Link between the two records rests on:</p>
+<ul class="references">
+{% for link in values.linked_via %}
+<li>{{ registry_name(link.listed_in.registry) }} {{ link.listed_in.id }} lists “{{ link.reference }}”</li>
+{% endfor %}
+</ul>
+{% if values.linked_via | map(attribute="listed_in.registry") | unique | list | length == 1 %}
+<p>No reference back was found in the fields this project reads.</p>
+{% endif %}
+{% endwith %}

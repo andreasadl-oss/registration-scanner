@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Flagged Registry Records{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="static/list.css">
+<script src="static/common.js" defer></script>
+<script src="static/lookup.js" defer></script>
+<script src="static/list.js" defer></script>
+{% endblock %}
+{% block main %}
+<h1>Flagged Registry Records</h1>
+{% include "_lookup.html" %}
+{% include "_list.html" %}
+{% endblock %}

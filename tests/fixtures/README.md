@@ -15,3 +15,6 @@ are not covered by the repository's code licence.
 
 All other fixtures are hand-written test data, not registry records. Some use real-looking
 identifiers.
+
+`site_dataset/flags.json` is not a snapshot but a small hand-written Flag dataset (the pipeline's
+output shape), used to build the site. NCT09000006 carries hostile text on purpose.

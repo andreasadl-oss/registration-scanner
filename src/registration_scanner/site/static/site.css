@@ -1,0 +1,13 @@
+:root { color-scheme: light dark; --line: light-dark(#ccc, #555); --soft: light-dark(#f3f5f7, #24282c); }
+body { max-width: 68rem; margin: 0 auto; padding: 0 1rem 2rem; font: 1rem/1.5 system-ui, sans-serif; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; margin: 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+dt { font-weight: 600; }
+dd { margin: 0; overflow-wrap: anywhere; }
+button, input { font: inherit; padding: .3rem .6rem; }
+.notice { padding: .5rem .75rem; background: var(--soft); border-left: 4px solid var(--line); }
+footer { margin-top: 2.5rem; padding-top: .5rem; border-top: 1px solid var(--line); font-size: .875rem; }
+@media (max-width: 36rem) { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: .5rem; } }

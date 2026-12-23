@@ -1,0 +1,322 @@
+{
+  "snapshot_date": "2026-12-20",
+  "sources": {
+    "clinicaltrials_gov": {
+      "api": "https://clinicaltrials.gov/api/v2",
+      "fetched_at": "2026-12-19T23:50:00+00:00"
+    },
+    "eudract": {
+      "base": "https://www.clinicaltrialsregister.eu/ctr-search",
+      "fetched_at": "2026-12-20T12:31:29+00:00"
+    }
+  },
+  "records": [
+    {
+      "registry": "clinicaltrials_gov",
+      "id": "NCT09000001",
+      "url": "https://clinicaltrials.gov/study/NCT09000001",
+      "study_type": "interventional",
+      "registration_date": {
+        "date": "2018-04-26",
+        "precision": "day",
+        "type": "actual"
+      },
+      "start_date": {
+        "date": "2018-03-20",
+        "precision": "day",
+        "type": "actual"
+      },
+      "start_date_basis": "start date",
+      "inferred_start_date": null,
+      "compared_precision": "day",
+      "registration_lag": 37,
+      "registration_lag_days": 37,
+      "registration_lag_min_days": 37,
+      "registration_order": "after_start",
+      "unparsed_dates": [],
+      "pre_mandate_study": false,
+      "secondary_ids": [
+        {
+          "id": "EudraCT 2016-000001-11",
+          "type": "EUDRACT_NUMBER"
+        }
+      ],
+      "primary_outcome_count": 2,
+      "results_posted": true,
+      "results_primary_outcome_count": 3
+    },
+    {
+      "registry": "clinicaltrials_gov",
+      "id": "NCT09000003",
+      "url": "https://clinicaltrials.gov/study/NCT09000003",
+      "study_type": "interventional",
+      "registration_date": {
+        "date": "2019-01-10",
+        "precision": "day",
+        "type": "actual"
+      },
+      "start_date": {
+        "date": "2019-02-01",
+        "precision": "day",
+        "type": "actual"
+      },
+      "start_date_basis": "start date",
+      "inferred_start_date": null,
+      "compared_precision": "day",
+      "registration_lag": -22,
+      "registration_lag_days": -22,
+      "registration_lag_min_days": -22,
+      "registration_order": "before_start",
+      "unparsed_dates": [],
+      "pre_mandate_study": false,
+      "secondary_ids": [],
+      "primary_outcome_count": null,
+      "results_posted": false,
+      "results_primary_outcome_count": null
+    },
+    {
+      "registry": "clinicaltrials_gov",
+      "id": "NCT09000004",
+      "url": "https://clinicaltrials.gov/study/NCT09000004",
+      "study_type": "interventional",
+      "registration_date": {
+        "date": "2020-05-14",
+        "precision": "day",
+        "type": "actual"
+      },
+      "start_date": {
+        "date": "2020-05",
+        "precision": "month",
+        "type": "actual"
+      },
+      "start_date_basis": "start date",
+      "inferred_start_date": null,
+      "compared_precision": "month",
+      "registration_lag": 0,
+      "registration_lag_days": null,
+      "registration_lag_min_days": -17,
+      "registration_order": "order_undetermined",
+      "unparsed_dates": [],
+      "pre_mandate_study": false,
+      "secondary_ids": [],
+      "primary_outcome_count": null,
+      "results_posted": false,
+      "results_primary_outcome_count": null
+    },
+    {
+      "registry": "clinicaltrials_gov",
+      "id": "NCT09000005",
+      "url": "https://clinicaltrials.gov/study/NCT09000005",
+      "study_type": "interventional",
+      "registration_date": {
+        "date": "2004-09-13",
+        "precision": "day",
+        "type": "actual"
+      },
+      "start_date": {
+        "date": "2004-06",
+        "precision": "month",
+        "type": "actual"
+      },
+      "start_date_basis": "start date",
+      "inferred_start_date": null,
+      "compared_precision": "month",
+      "registration_lag": 3,
+      "registration_lag_days": null,
+      "registration_lag_min_days": 75,
+      "registration_order": "after_start",
+      "unparsed_dates": [],
+      "pre_mandate_study": true,
+      "secondary_ids": [],
+      "primary_outcome_count": null,
+      "results_posted": false,
+      "results_primary_outcome_count": null
+    },
+    {
+      "registry": "clinicaltrials_gov",
+      "id": "NCT09000006",
+      "url": "javascript:alert(1)",
+      "study_type": "interventional",
+      "registration_date": {
+        "date": "2018-01-10",
+        "precision": "day",
+        "type": "actual"
+      },
+      "start_date": null,
+      "start_date_basis": null,
+      "inferred_start_date": null,
+      "compared_precision": null,
+      "registration_lag": null,
+      "registration_lag_days": null,
+      "registration_lag_min_days": null,
+      "registration_order": null,
+      "unparsed_dates": [
+        {
+          "field": "start_date",
+          "published": "<script>alert(1)</script>",
+          "type": "actual"
+        }
+      ],
+      "pre_mandate_study": null,
+      "secondary_ids": [],
+      "primary_outcome_count": null,
+      "results_posted": false,
+      "results_primary_outcome_count": null
+    },
+    {
+      "registry": "eudract",
+      "id": "2016-000001-11",
+      "url": "https://www.clinicaltrialsregister.eu/ctr-search/search?query=2016-000001-11",
+      "study_type": "interventional",
+      "registration_date": {
+        "date": "2016-01-05",
+        "precision": "day",
+        "type": null
+      },
+      "start_date": {
+        "date": "2018-03-01",
+        "precision": "day",
+        "type": "actual"
+      },
+      "start_date_basis": "actual start date of recruitment (results)",
+      "inferred_start_date": null,
+      "compared_precision": "day",
+      "registration_lag": -786,
+      "registration_lag_days": -786,
+      "registration_lag_min_days": -786,
+      "registration_order": "before_start",
+      "unparsed_dates": [],
+      "pre_mandate_study": false,
+      "secondary_ids": [],
+      "primary_outcome_count": null,
+      "results_posted": false,
+      "results_primary_outcome_count": null
+    }
+  ],
+  "flags": [
+    {
+      "rule": "retrospective_registration",
+      "records": [
+        {
+          "registry": "clinicaltrials_gov",
+          "id": "NCT09000001"
+        }
+      ],
+      "values": {
+        "registration_date": "2018-04-26",
+        "start_date": "2018-03-20",
+        "start_date_type": "actual",
+        "start_date_basis": "start date",
+        "study_type": "interventional"
+      },
+      "description": "Registration date 37 days after actual start date",
+      "compared_precision": "day",
+      "registration_lag": 37,
+      "registration_lag_days": 37,
+      "start_date_inferred": false,
+      "pre_mandate_study": false,
+      "shown_by_default": true
+    },
+    {
+      "rule": "retrospective_registration",
+      "records": [
+        {
+          "registry": "clinicaltrials_gov",
+          "id": "NCT09000005"
+        }
+      ],
+      "values": {
+        "registration_date": "2004-09-13",
+        "start_date": "2004-06",
+        "start_date_type": "actual",
+        "start_date_basis": "start date",
+        "study_type": "interventional"
+      },
+      "description": "Registration date 3 months after actual start date (compared by month)",
+      "compared_precision": "month",
+      "registration_lag": 3,
+      "registration_lag_days": null,
+      "start_date_inferred": false,
+      "pre_mandate_study": true,
+      "shown_by_default": true
+    },
+    {
+      "rule": "start_date_conflict",
+      "records": [
+        {
+          "registry": "clinicaltrials_gov",
+          "id": "NCT09000001"
+        },
+        {
+          "registry": "eudract",
+          "id": "2016-000001-11"
+        }
+      ],
+      "values": {
+        "start_dates": [
+          {
+            "registry": "clinicaltrials_gov",
+            "id": "NCT09000001",
+            "start_date": "2018-03-20",
+            "precision": "day",
+            "type": "actual",
+            "basis": "start date",
+            "url": "https://clinicaltrials.gov/study/NCT09000001"
+          },
+          {
+            "registry": "eudract",
+            "id": "2016-000001-11",
+            "start_date": "2018-03-01",
+            "precision": "day",
+            "type": "actual",
+            "basis": "actual start date of recruitment (results)",
+            "url": "https://www.clinicaltrialsregister.eu/ctr-search/search?query=2016-000001-11"
+          }
+        ],
+        "compared_at": "day",
+        "linked_via": [
+          {
+            "listed_in": {
+              "registry": "clinicaltrials_gov",
+              "id": "NCT09000001"
+            },
+            "reference": "EudraCT 2016-000001-11"
+          }
+        ]
+      },
+      "description": "Linked Registry Records give different actual start dates: 2018-03-20 (ClinicalTrials.gov NCT09000001) and 2018-03-01 (EU Clinical Trials Register 2016-000001-11)",
+      "start_date_difference": 19,
+      "start_date_difference_days": 19
+    },
+    {
+      "rule": "primary_outcome_count_differs",
+      "records": [
+        {
+          "registry": "clinicaltrials_gov",
+          "id": "NCT09000001"
+        }
+      ],
+      "values": {
+        "primary_outcome_count": 2,
+        "results_primary_outcome_count": 3
+      },
+      "description": "2 primary outcomes registered, 3 primary outcomes in posted results"
+    },
+    {
+      "rule": "implausible_value",
+      "records": [
+        {
+          "registry": "clinicaltrials_gov",
+          "id": "NCT09000006"
+        }
+      ],
+      "values": {
+        "field": "start_date",
+        "published": "<script>alert(1)</script>",
+        "start_date_type": "actual"
+      },
+      "description": "Actual start date <script>alert(1)</script> is not a calendar date",
+      "implausibility": "impossible_date"
+    }
+  ]
+}

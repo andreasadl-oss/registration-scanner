@@ -15,8 +15,10 @@ def test_actual_start_date_after_snapshot_date_is_flagged(run_fixture):
         "field": "start_date",
         "published": "2027-03-15",
         "start_date_type": "actual",
+        "start_date_basis": "start date",
         "snapshot_date": "2026-12-20",
     }
+    assert flag["start_date_inferred"] is False
     assert flag["description"] == "Actual start date 2027-03-15 is after the snapshot date 2026-12-20"
 
 
@@ -48,6 +50,7 @@ def test_start_before_1990_is_flagged_alongside_the_records_other_flags(run_fixt
         "field": "start_date",
         "published": "1987-06",
         "start_date_type": "actual",
+        "start_date_basis": "start date",
     }
     assert flag["description"] == "Actual start date 1987-06 is before 1990"
 
@@ -138,3 +141,63 @@ def test_eudract_ambiguous_competent_authority_decision_date_is_flagged(run_fixt
     assert flag["description"] == (
         "Competent authority decision date 3/4/2018 has an ambiguous day/month order"
     )
+
+
+def test_future_authorisation_stand_in_is_flagged_as_an_inferred_start_date(run_edited_fixture):
+    # 2018-000666-22 (NL) has no results, so the later of its two authorisation dates stands in
+    # for a start date: competent authority decision 2029-04-02, after the 2026-12-20 snapshot.
+    def edit(payload):
+        payload["protocols"]["NL"] = payload["protocols"]["NL"].replace("3/4/2018", "2029-04-02")
+
+    dataset = run_edited_fixture("eudract_implausible_values", "eudract/2018-000666-22.json", edit)
+
+    [flag] = flags_for(dataset, EUDRACT, "2018-000666-22", RULE)
+    assert flag["implausibility"] == "future_start_date"
+    assert flag["start_date_inferred"] is True
+    assert flag["values"] == {
+        "field": "start_date",
+        "inferred": "2029-04-02",  # not "published": the register publishes no start date
+        "start_date_type": None,
+        "start_date_basis": (
+            "competent authority decision or ethics committee opinion (later of the two), "
+            "earliest country"
+        ),
+        "snapshot_date": "2026-12-20",
+    }
+    assert flag["description"] == (
+        "Start date 2029-04-02 is after the snapshot date 2026-12-20. Caveat: this start date is "
+        "inferred from authorisation dates, not published as a start date, and is unreliable"
+    )
+
+
+def test_authorisation_stand_in_before_1990_carries_the_same_caveat(run_edited_fixture):
+    def edit(payload):
+        text = payload["protocols"]["NL"].replace("3/4/2018", "1918-04-02")
+        payload["protocols"]["NL"] = text.replace("2018-03-20", "1918-03-20")
+
+    dataset = run_edited_fixture("eudract_implausible_values", "eudract/2018-000666-22.json", edit)
+
+    [flag] = flags_for(dataset, EUDRACT, "2018-000666-22", RULE)
+    assert flag["implausibility"] == "start_date_before_1990"
+    assert flag["start_date_inferred"] is True
+    assert "published" not in flag["values"]
+    assert flag["description"].startswith("Start date 1918-04-02 is before 1990. Caveat: ")
+
+
+def test_unreadable_dates_are_kept_on_the_record_with_or_without_a_flag(run_edited_fixture):
+    # "Spring 2018" is not shaped like a date, so it raises no Flag; it was published all the same.
+    def edit(payload):
+        payload["protocolSection"]["statusModule"]["startDateStruct"]["date"] = "Spring 2018"
+
+    dataset = run_edited_fixture("implausible_values", f"{CTG}/NCT07100006.json", edit)
+
+    assert flags_for(dataset, CTG, "NCT07100006", RULE) == []
+    unread = record(dataset, CTG, "NCT07100006")
+    assert unread["start_date"] is None
+    assert unread["unparsed_dates"] == [
+        {"field": "start_date", "published": "Spring 2018", "type": "actual"}
+    ]
+    assert record(dataset, CTG, "NCT07100005")["unparsed_dates"] == [
+        {"field": "start_date", "published": "03/04/2018", "type": "actual"}
+    ]
+    assert record(dataset, CTG, "NCT07100001")["unparsed_dates"] == []

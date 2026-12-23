@@ -15,7 +15,7 @@ from typing import Iterator
 from ..dates import Precision, type_value
 from ..records import StartDate, StudyType
 from ..measures import is_pre_mandate_study, registration_timing
-from .base import Flag, FlagContext
+from .base import INFERRED_START_CAVEAT, Flag, FlagContext
 
 RULE = "retrospective_registration"
 
@@ -32,12 +32,6 @@ def _start_kind(start: StartDate) -> str:
     if start.date.type:
         return f"{start.date.type.value} start date"
     return f"start date, taken from the {start.basis.value}"
-
-
-_INFERRED_CAVEAT = (
-    ". Caveat: this start date is inferred from authorisation dates, not published as a "
-    "start date, and is unreliable"
-)
 
 
 def rule(ctx: FlagContext) -> Iterator[Flag]:
@@ -62,7 +56,7 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
             description=(
                 f"Registration date {_amount(timing.lag, timing.precision)} after "
                 f"{_start_kind(start)}{compared}"
-                f"{_INFERRED_CAVEAT if start.is_inferred else ''}"
+                f"{INFERRED_START_CAVEAT if start.is_inferred else ''}"
             ),
             measures={
                 "compared_precision": timing.precision.value,

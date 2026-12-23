@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>{% block title %}{% endblock %} | Registration Scanner</title>
+<link rel="stylesheet" href="{{ root }}static/site.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header>
+<nav>
+{% for path, label in nav %}
+<a href="{{ root }}{{ path }}">{{ label }}</a>
+{% endfor %}
+</nav>
+<p class="notice">{{ notice }}</p>
+</header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer>
+<p>Snapshot of {{ snapshot_date }}. Registries change daily; the source record is the current version.</p>
+<ul>
+{% for source in sources %}
+<li>{{ source.text.attribution }}{% if source.fetched %}, fetched {{ source.fetched }}{% endif %}.{% if source.text.terms_url %} <a href="{{ source.text.terms_url }}">Terms</a>{% endif %}</li>
+{% endfor %}
+</ul>
+<p>{{ modifications }}</p>
+</footer>
+</body>
+</html>

@@ -56,7 +56,9 @@ def test_a_drks_id_listed_by_the_other_registry_links_the_records(run_fixture):
     dataset = run_fixture("drks_records")
 
     [flag] = flags_for(dataset, "clinicaltrials_gov", "NCT09000005", CONFLICT)
-    assert flag["values"]["linked_via"] == ["DRKS09000005"]
+    assert flag["values"]["linked_via"] == [
+        {"listed_in": {"registry": "clinicaltrials_gov", "id": "NCT09000005"}, "reference": "DRKS09000005"}
+    ]
     assert flag["start_date_difference_days"] == 2
 
 

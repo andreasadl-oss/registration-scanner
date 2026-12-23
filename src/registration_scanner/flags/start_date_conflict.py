@@ -10,7 +10,8 @@ reset in the trial's transition from EudraCT.
 Dates are compared at the precision both share: "2019-02" and "2019-02-11"
 agree; "2019-02-11" and "2019-02-12" do not. One Flag is raised per Linked
 pair (not one per record), listing both records, both values as published and
-both records' public pages. A pair Linked from both sides still gets one Flag.
+both records' public pages. A pair Linked from both sides still gets one Flag;
+`linked_via` says which record lists each reference.
 """
 
 from __future__ import annotations
@@ -20,9 +21,22 @@ from typing import Iterator
 
 from ..dates import DateType, Precision, difference, shared_precision
 from ..records import RegistryRecord
+from ..registries import registry_name
 from .base import Flag, FlagContext
 
 RULE = "start_date_conflict"
+
+
+@dataclass(frozen=True, order=True)
+class _LinkReference:
+    """One published reference that a Link rests on, and the record that lists it."""
+
+    registry: str
+    id: str
+    text: str  # as published
+
+    def to_json(self) -> dict:
+        return {"listed_in": {"registry": self.registry, "id": self.id}, "reference": self.text}
 
 
 @dataclass
@@ -31,7 +45,7 @@ class _LinkedPair:
 
     a: RegistryRecord
     b: RegistryRecord
-    via: set[str] = field(default_factory=set)
+    via: set[_LinkReference] = field(default_factory=set)
 
 
 def _entry(r: RegistryRecord) -> dict:
@@ -49,7 +63,9 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
     for link in ctx.links:
         a, b = sorted((link.source, link.target), key=lambda r: (r.registry, r.id))
         key = ((a.registry, a.id), (b.registry, b.id))
-        linked.setdefault(key, _LinkedPair(a, b)).via.add(link.via)
+        linked.setdefault(key, _LinkedPair(a, b)).via.add(
+            _LinkReference(link.source.registry, link.source.id, link.via)
+        )
 
     for key in sorted(linked):
         pair = linked[key]
@@ -61,19 +77,21 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
         gap = abs(difference(start_a, start_b, precision))
         if gap == 0:
             continue
-        measures = {"start_date_difference_days": gap} if precision is Precision.DAY else {}
         yield Flag(
             rule=RULE,
             records=(a, b),
             values={
                 "start_dates": [_entry(a), _entry(b)],
                 "compared_at": precision.value,
-                "linked_via": sorted(pair.via),
+                "linked_via": [reference.to_json() for reference in sorted(pair.via)],
             },
             description=(
                 "Linked Registry Records give different actual start dates: "
-                f"{start_a.iso()} ({a.registry} {a.id}) and "
-                f"{start_b.iso()} ({b.registry} {b.id})"
+                f"{start_a.iso()} ({registry_name(a.registry)} {a.id}) and "
+                f"{start_b.iso()} ({registry_name(b.registry)} {b.id})"
             ),
-            measures=measures,
+            measures={
+                "start_date_difference": gap,  # in units of compared_at
+                "start_date_difference_days": gap if precision is Precision.DAY else None,
+            },
         )
