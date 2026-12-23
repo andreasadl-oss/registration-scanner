@@ -1,0 +1,91 @@
+"""Stored payloads carry no personal or contact data (data/README.md, "Modifications")."""
+
+import json
+import re
+from pathlib import Path
+
+from registration_scanner.personal_data import strip
+from registration_scanner.sources import store
+
+FIXTURES = Path(__file__).parent / "fixtures"
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+class _Source:
+    def __init__(self, name):
+        self.name = name
+
+    def source_info(self):
+        return {}
+
+
+def test_no_fixture_holds_personal_or_contact_data():
+    paths = sorted(FIXTURES.rglob("*.json"))
+    assert paths
+    for path in paths:
+        text = path.read_text()
+        assert not EMAIL.search(text), path
+        if path.parent.name in ("clinicaltrials_gov", "eudract"):
+            payload = json.loads(text)
+            assert strip(path.parent.name, payload) == payload, path
+
+
+def test_store_removes_contacts_and_keeps_everything_else(tmp_path):
+    ctgov = {
+        "protocolSection": {
+            "identificationModule": {"nctId": "NCT09900001"},
+            "contactsLocationsModule": {
+                "centralContacts": [{"name": "A Person", "email": "a.person@example.org", "phone": "+1 555 0100"}],
+                "overallOfficials": [{"name": "B Person", "role": "PRINCIPAL_INVESTIGATOR"}],
+                "locations": [{"facility": "Site", "contacts": [{"name": "C Person"}]}],
+            },
+            "sponsorCollaboratorsModule": {
+                "responsibleParty": {"type": "PRINCIPAL_INVESTIGATOR", "investigatorFullName": "B Person"},
+            },
+            "referencesModule": {"references": [{"pmid": "1", "type": "RESULT", "citation": "Person B. Title."}]},
+        },
+        "resultsSection": {"moreInfoModule": {"pointOfContact": {"title": "Dr B Person", "email": "b@example.org"}}},
+    }
+    protocol = (
+        "B.1.1 Name of Sponsor: Sponsor Ltd\r\n"
+        "B.5 Contact point designated by the sponsor for further information on the trial\r\n"
+        "B.5.1 Name of organisation: Sponsor Ltd\r\n"
+        "B.5.2 Functional name of contact point: Trial desk\r\n"
+        "B.5.3 Address:\r\n"
+        "B.5.3.1 Street Address: 1 Road\r\n"
+        "second address line\r\n"
+        "B.5.4 Telephone number: +44 20 0000 0000\r\n"
+        "B.5.6 E-mail: desk@example.org\r\n"
+        "Sponsor 2\r\n"
+        "\r\n"
+        "N. Date of Competent Authority Decision: 2019-01-02\r\n"
+    )
+    results = (
+        "<trialInformation>\n  <sponsors>\n    <sponsor>\n      <organisationName>Sponsor Ltd</organisationName>\n"
+        "      <publicContact>\n        <emailAddress>desk@example.org</emailAddress>\n      </publicContact>\n"
+        "      <scientificContact/>\n    </sponsor>\n  </sponsors>\n</trialInformation>"
+    )
+    eudract = {"eudract_number": "2019-000001-01", "protocols": {"GB": protocol}, "results": {"trialInformation": results}}
+
+    store(_Source("clinicaltrials_gov"), [("NCT09900001", ctgov)], tmp_path)
+    store(_Source("eudract"), [("2019-000001-01", eudract)], tmp_path)
+
+    stored = json.loads((tmp_path / "clinicaltrials_gov" / "NCT09900001.json").read_text())
+    assert stored["protocolSection"]["contactsLocationsModule"] == {}
+    assert stored["protocolSection"]["sponsorCollaboratorsModule"]["responsibleParty"] == {"type": "PRINCIPAL_INVESTIGATOR"}
+    assert stored["protocolSection"]["referencesModule"]["references"] == [{"pmid": "1", "type": "RESULT"}]
+    assert stored["resultsSection"]["moreInfoModule"] == {}
+    assert stored["protocolSection"]["identificationModule"] == {"nctId": "NCT09900001"}
+
+    stored = json.loads((tmp_path / "eudract" / "2019-000001-01.json").read_text())
+    assert stored["protocols"]["GB"] == (
+        "B.1.1 Name of Sponsor: Sponsor Ltd\r\n"
+        "Sponsor 2\r\n"
+        "\r\n"
+        "N. Date of Competent Authority Decision: 2019-01-02\r\n"
+    )
+    assert stored["results"]["trialInformation"] == (
+        "<trialInformation>\n  <sponsors>\n    <sponsor>\n      <organisationName>Sponsor Ltd</organisationName>\n"
+        "    </sponsor>\n  </sponsors>\n</trialInformation>"
+    )
+    assert not EMAIL.search(json.dumps(stored))

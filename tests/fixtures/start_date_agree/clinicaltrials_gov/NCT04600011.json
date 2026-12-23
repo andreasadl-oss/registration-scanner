@@ -1,0 +1,64 @@
+{
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT04600011",
+      "orgStudyIdInfo": {
+        "id": "TUV-201"
+      },
+      "organization": {
+        "fullName": "Example Pharma GmbH",
+        "class": "INDUSTRY"
+      },
+      "briefTitle": "Example Drug Y in Adults With Condition Z",
+      "secondaryIdInfos": [
+        {
+          "id": "2020-000155-42",
+          "type": "EUDRACT_NUMBER"
+        }
+      ]
+    },
+    "statusModule": {
+      "statusVerifiedDate": "2021-02",
+      "overallStatus": "COMPLETED",
+      "startDateStruct": {
+        "date": "2020-05",
+        "type": "ACTUAL"
+      },
+      "primaryCompletionDateStruct": {
+        "date": "2020-08-30",
+        "type": "ACTUAL"
+      },
+      "completionDateStruct": {
+        "date": "2020-10-15",
+        "type": "ACTUAL"
+      },
+      "studyFirstSubmitDate": "2020-04-28",
+      "studyFirstSubmitQcDate": "2020-04-28",
+      "studyFirstPostDateStruct": {
+        "date": "2020-04-30",
+        "type": "ACTUAL"
+      },
+      "lastUpdateSubmitDate": "2021-02-03",
+      "lastUpdatePostDateStruct": {
+        "date": "2021-02-05",
+        "type": "ACTUAL"
+      }
+    },
+    "designModule": {
+      "studyType": "INTERVENTIONAL",
+      "phases": [
+        "PHASE3"
+      ],
+      "enrollmentInfo": {
+        "count": 412,
+        "type": "ACTUAL"
+      }
+    }
+  },
+  "derivedSection": {
+    "miscInfoModule": {
+      "versionHolder": "2026-12-19"
+    }
+  },
+  "hasResults": false
+}

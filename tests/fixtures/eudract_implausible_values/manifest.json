@@ -1,0 +1,9 @@
+{
+  "snapshot_date": "2026-12-20",
+  "sources": {
+    "eudract": {
+      "fetched_at": "2026-12-20T00:00:00Z",
+      "base": "https://www.clinicaltrialsregister.eu/ctr-search"
+    }
+  }
+}

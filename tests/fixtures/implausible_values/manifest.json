@@ -1,0 +1,9 @@
+{
+  "snapshot_date": "2026-12-20",
+  "sources": {
+    "clinicaltrials_gov": {
+      "fetched_at": "2026-12-20T00:00:00Z",
+      "api": "https://clinicaltrials.gov/api/v2"
+    }
+  }
+}

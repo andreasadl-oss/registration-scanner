@@ -27,7 +27,7 @@ A Possible Match that a person has confirmed by hand, recorded with who confirme
 _Avoid_: Manual link, confirmed match
 
 **Conflict Flag**:
-A Flag raised when two Linked Registry Records disagree on the same field, for example different start dates.
+A Flag raised when two Linked Registry Records disagree on the same field, for example different start dates. Start dates are compared only when both records publish an actual start date (ADR 0002); a date the pipeline infers, such as EudraCT's authorisation stand-in, never raises one.
 _Avoid_: Mismatch, discrepancy flag
 
 ### Flags
@@ -51,6 +51,10 @@ _Avoid_: Legacy trial, old trial
 **Order Undetermined**:
 The state of a Registry Record whose registration date and start date fall in the same month (or year) at the precision both share, so it is unknowable which came first. It is shown separately and never raises Retrospective Registration.
 _Avoid_: Ambiguous, unknown lag
+
+**Primary-outcome-count indicator**:
+A Flag raised when a Registry Record with posted results lists a different number of primary outcomes in its results than it registered. It is a reason to run a proper outcome-switching check, not evidence of one.
+_Avoid_: Mismatch, outcome switching
 
 **Implausible Value Flag**:
 A Flag raised when a field in a Registry Record is impossible or ambiguous as published, for example a start date in the future, before 1990, or in an ambiguous day/month format. It is shown alongside the other Flags rather than being filtered out.

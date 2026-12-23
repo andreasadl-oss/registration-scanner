@@ -1,0 +1,58 @@
+{
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT04567890",
+      "orgStudyIdInfo": {
+        "id": "QRS-302"
+      },
+      "organization": {
+        "fullName": "Example Pharma GmbH",
+        "class": "INDUSTRY"
+      },
+      "briefTitle": "Example Drug Y in Adults With Condition Z"
+    },
+    "statusModule": {
+      "statusVerifiedDate": "2021-02",
+      "overallStatus": "COMPLETED",
+      "startDateStruct": {
+        "date": "2020-03-09",
+        "type": "ACTUAL"
+      },
+      "primaryCompletionDateStruct": {
+        "date": "2020-08-30",
+        "type": "ACTUAL"
+      },
+      "completionDateStruct": {
+        "date": "2020-10-15",
+        "type": "ACTUAL"
+      },
+      "studyFirstSubmitDate": "2020-02-14",
+      "studyFirstSubmitQcDate": "2020-02-14",
+      "studyFirstPostDateStruct": {
+        "date": "2020-02-18",
+        "type": "ACTUAL"
+      },
+      "lastUpdateSubmitDate": "2021-02-03",
+      "lastUpdatePostDateStruct": {
+        "date": "2021-02-05",
+        "type": "ACTUAL"
+      }
+    },
+    "designModule": {
+      "studyType": "INTERVENTIONAL",
+      "phases": [
+        "PHASE3"
+      ],
+      "enrollmentInfo": {
+        "count": 412,
+        "type": "ACTUAL"
+      }
+    }
+  },
+  "derivedSection": {
+    "miscInfoModule": {
+      "versionHolder": "2026-12-19"
+    }
+  },
+  "hasResults": false
+}

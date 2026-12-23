@@ -1,0 +1,59 @@
+"""The derived Flag dataset: what the pipeline publishes.
+
+Shape (JSON):
+
+    {
+      "snapshot_date": "YYYY-MM-DD",
+      "sources": {<registry>: {...provenance from the snapshot manifest}},
+      "records": [{registry, id, study_type, registration_date, start_date,
+                   start_date_basis, inferred_start_date, compared_precision, registration_lag, registration_lag_days,
+                   registration_order, pre_mandate_study, secondary_ids,
+                   primary_outcome_count, results_posted, results_primary_outcome_count}],
+      "flags":   [{rule, records: [{registry, id}], values, description, ...measures}]
+    }
+
+`start_date` is {date, precision, type}, with its basis beside it in
+`start_date_basis` (null when there is no start date). `inferred_start_date` is a
+start date the pipeline infers, not one the registry publishes ({date, precision,
+type, basis}), e.g. EudraCT's authorisation stand-in. Bases are `StartDateBasis` values.
+
+Records carry the fields the Flags rest on, not a bulk copy of the registry entry.
+"""
+
+from __future__ import annotations
+
+from .flags import Flag
+from .measures import is_pre_mandate_study, registration_timing
+from .records import RegistryRecord
+from .snapshot import Snapshot
+
+
+def _record(r: RegistryRecord) -> dict:
+    timing = registration_timing(r)
+    return {
+        "registry": r.registry,
+        "id": r.id,
+        "study_type": r.study_type.value if r.study_type else None,
+        "registration_date": r.registration_date.to_json() if r.registration_date else None,
+        "start_date": r.start_date.date.to_json() if r.start_date else None,
+        "start_date_basis": r.start_date.basis.value if r.start_date else None,
+        "inferred_start_date": r.inferred_start_date.to_json() if r.inferred_start_date else None,
+        "compared_precision": timing.precision.value if timing else None,
+        "registration_lag": timing.lag if timing else None,
+        "registration_lag_days": timing.lag_days if timing else None,
+        "registration_order": timing.order.value if timing else None,
+        "pre_mandate_study": is_pre_mandate_study(r),
+        "secondary_ids": [{"id": s.id, "type": s.type} for s in r.secondary_ids],
+        "primary_outcome_count": r.primary_outcome_count,
+        "results_posted": r.results_posted,
+        "results_primary_outcome_count": r.results_primary_outcome_count,
+    }
+
+
+def build(snapshot: Snapshot, records: list[RegistryRecord], flags: list[Flag]) -> dict:
+    return {
+        "snapshot_date": snapshot.snapshot_date.isoformat(),
+        "sources": snapshot.sources,
+        "records": [_record(r) for r in sorted(records, key=lambda r: (r.registry, r.id))],
+        "flags": [f.to_json() for f in flags],
+    }

@@ -1,0 +1,168 @@
+{
+  "hasResults": true,
+  "protocolSection": {
+    "designModule": {
+      "designInfo": {
+        "allocation": "RANDOMIZED",
+        "interventionModel": "PARALLEL",
+        "maskingInfo": {
+          "masking": "DOUBLE",
+          "whoMasked": [
+            "PARTICIPANT",
+            "INVESTIGATOR"
+          ]
+        },
+        "primaryPurpose": "PREVENTION"
+      },
+      "enrollmentInfo": {
+        "count": 64,
+        "type": "ACTUAL"
+      },
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "INTERVENTIONAL"
+    },
+    "identificationModule": {
+      "briefTitle": "An Exploratory Study to Evaluate the Prophylactic Efficacy of a Single Immunization of Ad26.RSV.preF Against Respiratory Syncytial Virus Infection in a Virus Challenge Model in Healthy 18 to 50 Year-old Adults",
+      "nctId": "NCT03334695",
+      "officialTitle": "An Exploratory, Phase 2a, Randomized, Double-Blind, Placebo-Controlled Study to Evaluate the Prophylactic Efficacy of a Single Immunization of Ad26.RSV.preF Against Respiratory Syncytial Virus Infection in a Virus Challenge Model in Healthy 18 to 50 Year-Old Adults",
+      "orgStudyIdInfo": {
+        "id": "CR108398"
+      },
+      "organization": {
+        "class": "INDUSTRY",
+        "fullName": "Janssen Vaccines & Prevention B.V."
+      },
+      "secondaryIdInfos": [
+        {
+          "id": "2017-003194-33",
+          "type": "EUDRACT_NUMBER"
+        },
+        {
+          "domain": "Janssen Vaccines & Prevention B.V.",
+          "id": "VAC18193RSV2002",
+          "type": "OTHER"
+        }
+      ]
+    },
+    "outcomesModule": {
+      "primaryOutcomes": [
+        {
+          "description": "VL-AUC for RSV was determined by qRT-PCR assay of nasal wash samples. Here, values below the lower limit of quantification (LLOQ) were imputed with zero.",
+          "measure": "Area Under the Viral Load-Time Curve (VL-AUC) of Respiratory Syncytial Virus (RSV) by Quantitative Reverse Transcriptase-Polymerase Chain Reaction (qRT-PCR)",
+          "timeFrame": "From Day 2 to Day 12"
+        }
+      ],
+      "secondaryOutcomes": [
+        {
+          "description": "Peak viral load of RSV-A Memphis 37b was defined as the maximum viral load as determined by quantitative RT-PCR assay of nasal wash samples. Here, values below the lower limit of quantification (LLOQ) were imputed with zero.",
+          "measure": "Peak Viral Load of RSV-A Memphis 37b",
+          "timeFrame": "From Day 2 to Day 12"
+        },
+        {
+          "description": "Viral load determined by quantitative RT-PCR assay of nasal wash samples on Day 6 and Day 7 were reported. Here, values below the lower limit of quantification (LLOQ) were imputed with zero.",
+          "measure": "Viral Load by Quantitative RT-PCR Assay on Day 6 and 7",
+          "timeFrame": "Day 6 (0 hour and 12 hours) and Day 7 (0 hour and 12 hours)"
+        },
+        {
+          "description": "VL-AUC of RSV by the quantitative culture of nasal wash samples on Day 6 and Day 7 were determined.\n\npfu\\*h/mL stands for plaque-forming units hour per millilitre.",
+          "measure": "VL-AUC of RSV by Quantitative Culture of RSV (Plaque Assay) on Day 6 and 7",
+          "timeFrame": "Day 6 (0 hour and 12 hours) and Day 7 (0 hour and 12 hours)"
+        },
+        {
+          "description": "Symptomatic RSV infection is defined in two ways (Conservative and Liberal). Conservative: participant had 2 or more quantifiable RT-PCR measurements on different samples, with one of following: symptoms of 2 different categories of subject symptom card (SSC) (Upper Respiratory \\[runny/stuffy nose, sneezing, sore throat, earache\\], Lower Respiratory \\[cough, shortness of breath, chest tightness, wheeze\\], Systemic \\[malaise, headache, muscle and/or joint ache\\]) regardless of grade and assessment timepoint or Grade 2 symptom from any category; Liberal (RT-PCR): had 2/more quantifiable RT-PCR measurements, with clinical symptom of any severity.",
+          "measure": "Percentage of Participants With Symptomatic RSV Infections",
+          "timeFrame": "From Day 2 to Day 12"
+        },
+        {
+          "description": "The total clinical symptom score was determined as the sum of the scores (grades) ranges from 0 (no symptom) to 52 (severe symptoms) of the 13 self-reportable symptoms on the SSC. Clinical symptoms includes runny nose, stuffy nose, sneezing, sore throat, ear ache, malaise, headache, muscle and/or joint ache, chilliness/ feverishness, cough, chest tightness, shortness of breath and wheeze. For every separate symptom, the score ranges from 0 (I have no symptom) to 4 (its quite bothersome most of the times and stop from participating in activities).",
+          "measure": "Total Clinical Symptoms Score at Day 6 and 7",
+          "timeFrame": "Day 6 and 7: morning, afternoon and evening"
+        },
+        {
+          "description": "The weight mucous over time was determined in grams using eCRF forms. Participants were given pre-weighed packets of paper tissues. After each tissue was used for nose blowing or sneezing, the participants should store them in an airtight plastic bag to calculate the weight of mucus from Day 0 to Day 12. All paper tissues used by each participant were collected for each 24-hour period up to Day 12, to determine daily mucus weight.",
+          "measure": "Weight of Mucus Secretions Over Time",
+          "timeFrame": "Day 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 12"
+        },
+        {
+          "description": "Number of tissues used by participant per time point were reported using eCRF forms. Participants were given pre-weighed packets of paper tissues. After each tissue was used for nose blowing or sneezing, the participants should store them in an airtight plastic bag to calculate the number of tissues used from Day 0 to Day 12. All paper tissues used by each participant were collected for each 24-hour period up to Day 12, to determine daily number of tissues used.",
+          "measure": "Number of Tissues Used Over Time",
+          "timeFrame": "Day 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 and 12"
+        },
+        {
+          "description": "Unsolicited AEs are all AEs for which participants were specifically not questioned in the participant diary. An AE is any untoward medical event that occurs in a participant administered an investigational product, and it does not necessarily indicate only events with a clear causal relationship with the relevant investigational product.",
+          "measure": "Percentage of Participants With Unsolicited Adverse Events (AEs)",
+          "timeFrame": "Up to 28 days post-vaccination and up to 28 days post-challenge"
+        },
+        {
+          "description": "A SAE is an AE resulting in any of the following outcomes or deemed significant for any other reason: death; initial or prolonged inpatient hospitalization; life-threatening experience (immediate risk of dying); persistent or significant disability/incapacity; congenital anomaly.",
+          "measure": "Percentage of Participants With Serious Adverse Events (SAEs)",
+          "timeFrame": "Up to 6 months post-vaccination and up to 6 months post-challenge"
+        },
+        {
+          "description": "Solicited local AEs: erythema, swelling/induration, and pain/tenderness. Solicited systemic AEs: fatigue, headache, myalgia, arthralgia, chills, nausea and fever.",
+          "measure": "Percentage of Participants With Solicited Local and Systemic AEs",
+          "timeFrame": "7 days post-vaccination (Day -21)"
+        },
+        {
+          "description": "Percentage of participants with vital signs abnormalities were reported. Vital signs measurements included body temperature (measured in degree celsius from less than \\[\\<\\] 37.5 to \\<39.5), respiratory rate, systolic and diastolic blood pressure, and pulse rate, which were graded by FDA Toxicity Grading Scale Grade 0 (=no grade), Grade 1 (=mild), Grade 2 (=moderate), Grade 3 (=severe) and Grade 4 (=potentially life-threatening).",
+          "measure": "Percentage of Participants With Vital Signs Abnormalities",
+          "timeFrame": "Up to Day 28 post-challenge"
+        },
+        {
+          "description": "ECG parameters included heart rate, PR, QRS, QTcB, QTcF, and the uncorrected QT interval which were graded by FDA Toxicity Grading Scale Grade 0 (=no grade), Grade 1 (=mild), Grade 2 (=moderate), Grade 3 (=severe) and Grade 4 (=potentially life-threatening).",
+          "measure": "Percentage of Participants With Electrocardiogram (ECG) Abnormalities",
+          "timeFrame": "Up to Day 12 post challenge"
+        },
+        {
+          "description": "Percentage of participants with clinical laboratory abnormalities were reported. The biochemical and hematological parameters analyzed were- Alanine aminotransferase (AA), Alkaline phosphatase (AP), Aspartate aminotransferase (AsP), Hyperkalemia, Hypernatremia, Hypoglycemia, Hypophosphatemia, Hemoglobin, Neutrophils, White blood cell (WBC) - increase and Urine protein, which were graded by FDA Toxicity Grading Scale Grade 0 (=no grade), Grade 1 (=mild), Grade 2 (=moderate), Grade 3 (=severe) and Grade 4 (=potentially life-threatening).",
+          "measure": "Percentage of Participants With Clinical Laboratory Abnormalities (Graded)",
+          "timeFrame": "Up to Day 28 post-challenge"
+        }
+      ]
+    },
+    "statusModule": {
+      "completionDateStruct": {
+        "date": "2018-11-27",
+        "type": "ACTUAL"
+      },
+      "dispFirstPostDateStruct": {
+        "date": "2019-07-10",
+        "type": "ACTUAL"
+      },
+      "dispFirstSubmitDate": "2019-07-08",
+      "dispFirstSubmitQcDate": "2019-07-08",
+      "expandedAccessInfo": {
+        "hasExpandedAccess": false
+      },
+      "lastUpdatePostDateStruct": {
+        "date": "2025-02-04",
+        "type": "ACTUAL"
+      },
+      "lastUpdateSubmitDate": "2025-01-31",
+      "overallStatus": "COMPLETED",
+      "primaryCompletionDateStruct": {
+        "date": "2018-07-10",
+        "type": "ACTUAL"
+      },
+      "resultsFirstPostDateStruct": {
+        "date": "2021-07-23",
+        "type": "ACTUAL"
+      },
+      "resultsFirstSubmitDate": "2021-07-01",
+      "resultsFirstSubmitQcDate": "2021-07-01",
+      "startDateStruct": {
+        "date": "2017-10-16",
+        "type": "ACTUAL"
+      },
+      "statusVerifiedDate": "2025-01",
+      "studyFirstPostDateStruct": {
+        "date": "2017-11-07",
+        "type": "ACTUAL"
+      },
+      "studyFirstSubmitDate": "2017-10-16",
+      "studyFirstSubmitQcDate": "2017-11-02"
+    }
+  }
+}
