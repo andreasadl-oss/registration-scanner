@@ -15,6 +15,7 @@ import urllib.request
 from pathlib import Path
 from typing import Iterable, Iterator, Protocol
 
+from ..personal_data import strip
 from ..snapshot import write_payloads
 
 #: Sent with every registry request: a generic, descriptive client name.
@@ -99,12 +100,13 @@ def store(
     """Write fetched payloads from `source` into a dated snapshot.
 
     An ID the registry does not hold (payload None) is not stored, so no empty
-    Registry Record is made for it. Returns the number of payloads stored.
+    Registry Record is made for it. Personal and contact data are removed
+    before storing (`personal_data.strip`). Returns the number of payloads stored.
     """
     return write_payloads(
         snapshot_dir,
         source.name,
-        ((record_id, payload) for record_id, payload in payloads if payload is not None),
+        ((record_id, strip(source.name, payload)) for record_id, payload in payloads if payload is not None),
         snapshot_date or dt.date.today(),
         source.source_info(),
     )

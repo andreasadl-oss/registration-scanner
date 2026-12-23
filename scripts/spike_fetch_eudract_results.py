@@ -6,6 +6,7 @@
 For every EudraCT payload in the snapshot, sets `results` with `EudraCTSource.fetch_results` (see
 sources/eudract.py): the `<trialInformation>` element of the latest results XML, or null when the
 register answers 404. Payloads fetched with the current `EudraCTSource` already carry it.
+Personal and contact data are removed before writing (`personal_data.strip`).
 
 With `--from`, no request is made: the excerpts come from an `eudract_results.json` written by the
 first version of this script (2026-12-20 spike snapshot), keyed by EudraCT number, with
@@ -18,6 +19,7 @@ import json
 import sys
 from pathlib import Path
 
+from registration_scanner.personal_data import strip
 from registration_scanner.sources.eudract import EudraCTSource
 
 
@@ -36,6 +38,7 @@ def main() -> int:
         payload = json.loads(path.read_text())
         number = payload["eudract_number"]
         payload["results"] = from_json(stored[number]) if source is None else source.fetch_results(number)
+        payload = strip(EudraCTSource.name, payload)
         path.write_text(json.dumps(payload, indent=2, sort_keys=True))
         print(f"results {i}/{len(paths)} {number} {(payload['results'] or {}).get('file')}", file=sys.stderr)
     return 0

@@ -62,7 +62,7 @@ _HEADER_LABELS = (
     "Trial results",
     "Link",
 )
-_FIELD_START = re.compile(
+FIELD_START = re.compile(
     r"^(?:[ABDEFGHX]\.[1-9I]|[NP]\. |(?:" + "|".join(re.escape(h) for h in _HEADER_LABELS) + r"):)"
 )
 _FIELD = re.compile(r"^(.*?):\s*(.*)$")
@@ -100,7 +100,7 @@ def parse_protocol(text: str) -> dict[str, str]:
         line = line.strip()
         if not line:
             continue
-        if _FIELD_START.match(line) or not fields:
+        if FIELD_START.match(line) or not fields:
             fields.append([line])
         else:
             fields[-1].append(line)
