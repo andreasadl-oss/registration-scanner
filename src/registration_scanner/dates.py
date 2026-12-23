@@ -7,6 +7,7 @@ both facts so Flag rules can compare at the precision two dates share.
 
 from __future__ import annotations
 
+import calendar
 import datetime as dt
 import re
 from dataclasses import dataclass
@@ -55,6 +56,15 @@ class RegistryDate:
         if self.precision is not Precision.DAY:
             raise ValueError(f"{self.iso()} has {self.precision.value} precision, not day")
         return dt.date(self.year, self.month, self.day)
+
+    def earliest(self) -> dt.date:
+        """The first calendar date this date can mean at its precision."""
+        return dt.date(self.year, self.month or 1, self.day or 1)
+
+    def latest(self) -> dt.date:
+        """The last calendar date this date can mean at its precision."""
+        month = self.month or 12
+        return dt.date(self.year, month, self.day or calendar.monthrange(self.year, month)[1])
 
 
 _ISO = re.compile(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")

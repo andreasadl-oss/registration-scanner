@@ -7,7 +7,7 @@ Shape (JSON):
       "sources": {<registry>: {...provenance from the snapshot manifest}},
       "records": [{registry, id, url, study_type, registration_date, start_date,
                    start_date_basis, inferred_start_date, compared_precision, registration_lag, registration_lag_days,
-                   registration_order, pre_mandate_study, secondary_ids,
+                   registration_lag_min_days, registration_order, pre_mandate_study, secondary_ids,
                    primary_outcome_count, results_posted, results_primary_outcome_count}],
       "flags":   [{rule, records: [{registry, id}], values, description, ...measures}]
     }
@@ -18,6 +18,12 @@ Shape (JSON):
 `start_date_basis` (null when there is no start date). `inferred_start_date` is a
 start date the pipeline infers, not one the registry publishes ({date, precision,
 type, basis}), e.g. EudraCT's authorisation stand-in. Bases are `StartDateBasis` values.
+
+`registration_lag` is in units of `compared_precision`; `registration_lag_days` is null
+unless that is days. `registration_lag_min_days` is the smallest lag in days that the
+published dates allow (earliest possible registration date minus latest possible start
+date), so that lags of any precision can be ordered and compared with a number of days
+without inventing one. It is a lower bound, not the lag. Null without both dates.
 
 Records carry the fields the Flags rest on, not a bulk copy of the registry entry.
 """
@@ -44,6 +50,7 @@ def _record(r: RegistryRecord) -> dict:
         "compared_precision": timing.precision.value if timing else None,
         "registration_lag": timing.lag if timing else None,
         "registration_lag_days": timing.lag_days if timing else None,
+        "registration_lag_min_days": timing.lag_min_days if timing else None,
         "registration_order": timing.order.value if timing else None,
         "pre_mandate_study": is_pre_mandate_study(r),
         "secondary_ids": [{"id": s.id, "type": s.type} for s in r.secondary_ids],

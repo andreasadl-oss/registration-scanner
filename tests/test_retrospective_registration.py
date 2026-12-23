@@ -42,6 +42,7 @@ def test_registry_record_carries_its_common_fields(run_fixture):
         "compared_precision": "day",
         "registration_lag": -55,
         "registration_lag_days": -55,
+        "registration_lag_min_days": -55,
         "registration_order": "before_start",
         "pre_mandate_study": False,
         "secondary_ids": [

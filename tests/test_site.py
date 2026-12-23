@@ -116,18 +116,18 @@ def test_every_page_shows_the_dates_attribution_notice_and_nav(site):
                 assert target.is_file(), f"{href} on {path.name}"
 
 
-def test_list_data_holds_flagged_records_only(site):
+def test_list_data_holds_every_record_with_a_page(site):
     data = json.loads((site / "data" / "list.json").read_text())
     rows = [dict(zip(data["fields"], row)) for row in data["rows"]]
 
     assert [row["id"] for row in rows] == [
-        "NCT09000001", "NCT09000005", "NCT09000006", "2016-000001-11",
+        "NCT09000001", "NCT09000004", "NCT09000005", "NCT09000006", "2016-000001-11",
     ]
     assert [data["rules"][i]["name"] for i in rows[0]["rules"]] == [
         "Retrospective Registration", "Start-date Conflict Flag", "Primary-outcome-count indicator",
     ]
     assert (rows[0]["lag"], data["precisions"][rows[0]["lag_precision"]]) == (37, "day")
-    assert (rows[1]["lag"], data["precisions"][rows[1]["lag_precision"]]) == (3, "month")
+    assert (rows[2]["lag"], data["precisions"][rows[2]["lag_precision"]]) == (3, "month")
 
 
 def test_lookup_index_tells_records_with_a_page_from_records_without_a_flag(site):
