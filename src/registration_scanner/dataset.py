@@ -9,6 +9,7 @@ Shape (JSON):
                    start_date_basis, inferred_start_date, compared_precision, registration_lag, registration_lag_days,
                    registration_order, pre_mandate_study, secondary_ids,
                    primary_outcome_count, results_posted, results_primary_outcome_count}],
+      "links":   [{source: {registry, id}, target: {registry, id}, via}],
       "flags":   [{rule, records: [{registry, id}], values, description, ...measures}]
     }
 
@@ -17,12 +18,16 @@ Shape (JSON):
 start date the pipeline infers, not one the registry publishes ({date, precision,
 type, basis}), e.g. EudraCT's authorisation stand-in. Bases are `StartDateBasis` values.
 
+`links` are the explicit ID references between records: `source` lists the reference
+`via`, which names `target`.
+
 Records carry the fields the Flags rest on, not a bulk copy of the registry entry.
 """
 
 from __future__ import annotations
 
 from .flags import Flag
+from .linker import Link
 from .measures import is_pre_mandate_study, registration_timing
 from .records import RegistryRecord
 from .snapshot import Snapshot
@@ -50,10 +55,11 @@ def _record(r: RegistryRecord) -> dict:
     }
 
 
-def build(snapshot: Snapshot, records: list[RegistryRecord], flags: list[Flag]) -> dict:
+def build(snapshot: Snapshot, records: list[RegistryRecord], links: list[Link], flags: list[Flag]) -> dict:
     return {
         "snapshot_date": snapshot.snapshot_date.isoformat(),
         "sources": snapshot.sources,
         "records": [_record(r) for r in sorted(records, key=lambda r: (r.registry, r.id))],
+        "links": [{"source": l.source.ref, "target": l.target.ref, "via": l.via} for l in links],
         "flags": [f.to_json() for f in flags],
     }

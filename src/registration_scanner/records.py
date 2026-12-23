@@ -18,6 +18,8 @@ class StartDateBasis(Enum):
     # DRKS "Actual study start date" and "Planned study start date".
     DRKS_ACTUAL_START = "actual study start date"
     DRKS_PLANNED_START = "planned study start date"
+    # ISRCTN `recruitmentStart`, published without saying whether it is planned or actual (ADR 0002).
+    ISRCTN_RECRUITMENT_START = "recruitment start date (planned or actual not stated)"
     # EudraCT authorisation stand-in: inferred, not published as a start (ADR 0002).
     AUTHORISATION_STAND_IN = (
         "competent authority decision or ethics committee opinion (later of the two), earliest country"

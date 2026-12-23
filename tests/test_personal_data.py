@@ -25,7 +25,7 @@ def test_no_fixture_holds_personal_or_contact_data():
     for path in paths:
         text = path.read_text()
         assert not EMAIL.search(text), path
-        if path.parent.name in ("clinicaltrials_gov", "drks", "eudract"):
+        if path.parent.name in ("clinicaltrials_gov", "drks", "eudract", "isrctn"):
             payload = json.loads(text)
             assert strip(path.parent.name, payload) == payload, path
 
@@ -114,3 +114,32 @@ def test_store_keeps_only_the_drks_sections_the_pipeline_reads(tmp_path):
     stored = json.loads((tmp_path / "drks" / "DRKS09900001.json").read_text())
     assert stored == {"drks_id": "DRKS09900001", "html": "\n".join(kept) + "\n"}
     assert strip("drks", stored) == stored
+
+
+def test_store_keeps_only_the_isrctn_elements_the_pipeline_reads(tmp_path):
+    root = '<trial lastUpdated="2026-01-15T10:00:00.1Z" publicIdentifierCanonical="ISRCTN09900001">'
+    kept = (
+        '<isrctn dateAssigned="2019-03-20T10:20:30.1Z">09900001</isrctn>',
+        "<externalRefs>\n      <eudraCTNumber/>\n      <secondaryNumbers>\n\t"
+        '<secondaryNumber numberType="Protocol serial number">EX-1 </secondaryNumber>\n      </secondaryNumbers>\n    </externalRefs>',
+        "<primaryStudyDesign>Interventional</primaryStudyDesign>",
+        "<recruitmentStart>2019-03-04T00:00:00.000Z</recruitmentStart>",
+    )
+    record = (
+        f"<fullTrial>\n  {root}\n    {kept[0]}\n"
+        "    <trialDescription><title>Title</title><plainEnglishSummary>Who is the main contact?\n"
+        "A Person, a.person@example.org</plainEnglishSummary></trialDescription>\n"
+        f"    {kept[1].replace('EX-1 ', 'EX-1 a.person@example.org')}\n"
+        f"    <trialDesign><studyDesign>Trial by A Person</studyDesign>{kept[2]}</trialDesign>\n"
+        "    <participants><trialCentres><trialCentre><name>Site</name></trialCentre></trialCentres>\n"
+        f"      {kept[3]}</participants>\n  </trial>\n"
+        "  <contact><forename>A</forename><surname>Person</surname><contactDetails><telephone>+44 20 0000</telephone>\n"
+        "  <email>a.person@example.org</email></contactDetails></contact>\n"
+        "  <sponsor><organisation>Sponsor</organisation></sponsor>\n</fullTrial>"
+    )
+
+    store(_Source("isrctn"), [("ISRCTN09900001", {"isrctn_id": "ISRCTN09900001", "xml": record})], tmp_path)
+
+    stored = json.loads((tmp_path / "isrctn" / "ISRCTN09900001.json").read_text())
+    assert stored == {"isrctn_id": "ISRCTN09900001", "xml": "\n".join((root, *kept, "</trial>")) + "\n"}
+    assert strip("isrctn", stored) == stored

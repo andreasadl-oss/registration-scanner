@@ -69,6 +69,11 @@ The data are not as published. Here is a complete list of the changes.
      verbatim from their heading to their last field, and e-mail addresses inside them are removed.
      Everything else on the page is removed, including title, summaries, addresses and contacts,
      funders, ethics committee, documents and publications.
+   - ISRCTN registry records (no ISRCTN data are in this repository; this is what a new fetch
+     stores): only the `<trial>` tag and the elements `isrctn`, `externalRefs`, `primaryStudyDesign`
+     and `recruitmentStart` are kept, verbatim, and e-mail addresses inside them are removed.
+     Everything else is removed, including title, summaries, ethics committees, trial centres,
+     contacts, sponsors, funders, results and publications.
 
    E-mail addresses were removed entirely. Before the removal they occurred in the snapshot 748
    times. None remain. (The source terms forbid using registry e-mail addresses for marketing or

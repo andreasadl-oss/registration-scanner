@@ -25,6 +25,9 @@ Removed, per registry:
   address inside those. The page holds people's names in several places
   (addresses, funders, ethics committee, publications, free texts), so the
   rule lists what is kept rather than what is removed.
+- ISRCTN record XML: everything except the `ISRCTN_KEPT` elements, and any
+  e-mail address inside those. As on DRKS pages, people are named outside the
+  contact elements too (the plain English summary names the main contact).
 
 The function is pure and deterministic, and stripping a stripped payload
 changes nothing.
@@ -40,6 +43,7 @@ from .normaliser.eudract import FIELD_START
 CTGOV = "clinicaltrials_gov"
 EUDRACT = "eudract"
 DRKS = "drks"
+ISRCTN = "isrctn"
 
 #: ClinicalTrials.gov paths removed (dotted, from the payload root; `[]` is every list item).
 CTGOV_REMOVED = (
@@ -67,6 +71,9 @@ DRKS_KEPT = (
     "Further identification numbers",
 )
 
+#: ISRCTN record elements kept: the ones the normaliser reads.
+ISRCTN_KEPT = ("isrctn", "externalRefs", "primaryStudyDesign", "recruitmentStart")
+
 # A blank line, a line that starts a field (the normaliser's rule) or a
 # "Sponsor 2" line ends a removed field's continuation lines.
 _NEXT_SPONSOR = re.compile(r"^Sponsor \d+$")
@@ -76,6 +83,8 @@ _RESULTS_ELEMENT = re.compile(
     re.DOTALL,
 )
 _DRKS_SECTION = re.compile(r"<h([34])\b[^>]*>\s*([^<]*?)\s*</h\1>.*?(?=<h[1-6]\b|\Z)", re.DOTALL)
+_ISRCTN_ROOT = re.compile(r"<trial\b[^>]*>")
+_ISRCTN_ELEMENT = re.compile(r"<(" + "|".join(ISRCTN_KEPT) + r")(?:\s[^>]*)?(?:/>|>.*?</\1>)", re.DOTALL)
 _EMAIL = re.compile(r"[\w.%+-]+@[\w.-]+\.\w{2,}")
 
 
@@ -97,6 +106,8 @@ def strip(registry: str, payload: dict) -> dict:
             results["trialInformation"] = strip_results_xml(results["trialInformation"])
     elif registry == DRKS:
         payload["html"] = strip_drks_page(payload["html"])
+    elif registry == ISRCTN:
+        payload["xml"] = strip_isrctn_xml(payload["xml"])
     return payload
 
 
@@ -140,3 +151,10 @@ def strip_drks_page(html: str) -> str:
         if m.group(2) in DRKS_KEPT and end:
             kept.append(_EMAIL.sub("", section + end) + "\n")
     return "".join(kept)
+
+
+def strip_isrctn_xml(xml: str) -> str:
+    """An ISRCTN record's `<trial>` element with only the `ISRCTN_KEPT` elements, each verbatim."""
+    root = _ISRCTN_ROOT.search(xml).group(0)
+    kept = (_EMAIL.sub("", m.group(0)) for m in _ISRCTN_ELEMENT.finditer(xml))
+    return "\n".join((root, *kept, "</trial>")) + "\n"

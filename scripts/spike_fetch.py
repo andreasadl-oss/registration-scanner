@@ -35,7 +35,7 @@ FRAME_FILTER = "AREA[SecondaryIdType]EUDRACT_NUMBER"
 
 
 def eudract_numbers(text: str) -> list[str]:
-    return sorted(i for i in referenced_ids(text) if not i.startswith("NCT"))
+    return sorted(i for i in referenced_ids(text) if i[0].isdigit())
 
 
 def frame() -> list[dict]:
