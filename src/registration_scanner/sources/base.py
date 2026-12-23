@@ -36,17 +36,19 @@ def http_get(
     headers: dict[str, str] | None = None,
     opener: urllib.request.OpenerDirector | None = None,
     timeout: float = 120,
+    data: bytes | None = None,
 ) -> bytes | None:
-    """The one polite GET every registry request goes through.
+    """The one polite request every registry request goes through.
 
     Sends the generic User-Agent, waits REQUEST_DELAY before the request and
     twice as long before each retry, and retries up to ATTEMPTS times on
     network errors, timeouts and RETRY_STATUSES. Returns None on HTTP 404 (the
     registry holds no such thing); any other HTTP error is raised at once.
     `opener` keeps state such as cookies between requests (EudraCT needs it).
+    `data` makes it a form POST (the DRKS search needs it).
     """
     open_ = (opener or urllib.request.build_opener()).open
-    req = urllib.request.Request(url, headers={**(headers or {}), "User-Agent": USER_AGENT})
+    req = urllib.request.Request(url, data=data, headers={**(headers or {}), "User-Agent": USER_AGENT})
     for retry in range(ATTEMPTS - 1):
         try:
             return _get_once(open_, req, timeout, REQUEST_DELAY * 2**retry)

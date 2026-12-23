@@ -25,7 +25,7 @@ def test_no_fixture_holds_personal_or_contact_data():
     for path in paths:
         text = path.read_text()
         assert not EMAIL.search(text), path
-        if path.parent.name in ("clinicaltrials_gov", "eudract"):
+        if path.parent.name in ("clinicaltrials_gov", "drks", "eudract"):
             payload = json.loads(text)
             assert strip(path.parent.name, payload) == payload, path
 
@@ -89,3 +89,28 @@ def test_store_removes_contacts_and_keeps_everything_else(tmp_path):
         "    </sponsor>\n  </sponsors>\n</trialInformation>"
     )
     assert not EMAIL.search(json.dumps(stored))
+
+
+def test_store_keeps_only_the_drks_sections_the_pipeline_reads(tmp_path):
+    kept = (
+        "<h3>Organizational Data</h3>\n</div><dl><dt>DRKS-ID:</dt>\n<dd>DRKS09900001</dd>",
+        '<h4>Recruitment period and number of participants</h4><dl><dt>Actual study start date:</dt>\n'
+        '<dd><span class="withLineBreak">2019-03-04</span>\n</dd>',
+        "<h3>Further identification numbers</h3><dl><dt>Other secondary IDs:</dt>\n<dd>EX-1 - </dd>",
+    )
+    page = (
+        "<main><form><h3>DRKS09900001</h3></form><h2>Title by A Person</h2>\n"
+        f"<div>{kept[0]}</dl></div>\n"
+        "<h3>Brief summary in lay language</h3><p>Call A Person, +49 30 0000</p>\n"
+        f"<div>{kept[1]}</dl></div>\n"
+        "<h3>Addresses</h3>\n<h4>Contact for Public Queries\n\t</h4><dl><dt>Address:</dt><dd><div>Dr. A Person</div></dd>\n"
+        '<dt>Telephone:</dt><dd>+49 30 0000</dd><dd><a href="mailto:a.person@example.org">Contact per E-Mail</a></dd></dl>\n'
+        f"{kept[2].replace('EX-1 - ', 'EX-1 - a.person@example.org')}</dl>\n"
+        "<h3>Publication of study results</h3><dl><dd>Person A. Title.</dd></dl></main>"
+    )
+
+    store(_Source("drks"), [("DRKS09900001", {"drks_id": "DRKS09900001", "html": page})], tmp_path)
+
+    stored = json.loads((tmp_path / "drks" / "DRKS09900001.json").read_text())
+    assert stored == {"drks_id": "DRKS09900001", "html": "\n".join(kept) + "\n"}
+    assert strip("drks", stored) == stored

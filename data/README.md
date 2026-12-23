@@ -63,6 +63,12 @@ The data are not as published. Here is a complete list of the changes.
      lines are verbatim, line ends included.
    - EU Clinical Trials Register results excerpts: the `<publicContact>` and `<scientificContact>`
      elements of each `<sponsor>`, with contact name, organisation, e-mail, telephone and fax.
+   - German Clinical Trials Register (DRKS) record pages (no DRKS data are in this repository; this
+     is what a new fetch stores): only the sections "Organizational Data", "Study Design",
+     "Recruitment period and number of participants" and "Further identification numbers" are kept,
+     verbatim from their heading to their last field, and e-mail addresses inside them are removed.
+     Everything else on the page is removed, including title, summaries, addresses and contacts,
+     funders, ethics committee, documents and publications.
 
    E-mail addresses were removed entirely. Before the removal they occurred in the snapshot 748
    times. None remain. (The source terms forbid using registry e-mail addresses for marketing or

@@ -28,12 +28,17 @@ _DASHES = re.compile(r"[\u2010-\u2015\u2212]")
 # EudraCT numbers (YYYY-NNNNNN-CC); the lookarounds exclude CTIS numbers (one more "-NN").
 _EUDRACT = re.compile(r"(?<![\d-])((?:19|20)\d{2}-\d{6}-\d{2})(?!-?\d)")
 _NCT = re.compile(r"\bNCT\d{8}\b", re.IGNORECASE)
+_DRKS = re.compile(r"\bDRKS\d{8}\b", re.IGNORECASE)
 
 
 def referenced_ids(text: str) -> set[str]:
     """Registry IDs named in a free-text identifier field, in canonical form."""
     text = _DASHES.sub("-", text)
-    return set(_EUDRACT.findall(text)) | {m.upper() for m in _NCT.findall(text)}
+    return (
+        set(_EUDRACT.findall(text))
+        | {m.upper() for m in _NCT.findall(text)}
+        | {m.upper() for m in _DRKS.findall(text)}
+    )
 
 
 def link(records: list[RegistryRecord]) -> list[Link]:

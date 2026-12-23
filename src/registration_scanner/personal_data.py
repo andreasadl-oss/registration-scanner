@@ -21,6 +21,10 @@ Removed, per registry:
 - EU Clinical Trials Register results XML (`<trialInformation>`): the
   `<publicContact>` and `<scientificContact>` elements of each sponsor
   (contact name, organisation, e-mail, telephone, fax).
+- DRKS record page: everything except the `DRKS_KEPT` sections, and any e-mail
+  address inside those. The page holds people's names in several places
+  (addresses, funders, ethics committee, publications, free texts), so the
+  rule lists what is kept rather than what is removed.
 
 The function is pure and deterministic, and stripping a stripped payload
 changes nothing.
@@ -35,6 +39,7 @@ from .normaliser.eudract import FIELD_START
 
 CTGOV = "clinicaltrials_gov"
 EUDRACT = "eudract"
+DRKS = "drks"
 
 #: ClinicalTrials.gov paths removed (dotted, from the payload root; `[]` is every list item).
 CTGOV_REMOVED = (
@@ -54,6 +59,14 @@ EUDRACT_PROTOCOL_REMOVED = "B.5"
 #: EudraCT results XML elements removed (inside each `<sponsor>`).
 EUDRACT_RESULTS_REMOVED = ("publicContact", "scientificContact")
 
+#: DRKS record-page sections kept, by heading: the ones the normaliser reads.
+DRKS_KEPT = (
+    "Organizational Data",
+    "Study Design",
+    "Recruitment period and number of participants",
+    "Further identification numbers",
+)
+
 # A blank line, a line that starts a field (the normaliser's rule) or a
 # "Sponsor 2" line ends a removed field's continuation lines.
 _NEXT_SPONSOR = re.compile(r"^Sponsor \d+$")
@@ -62,6 +75,8 @@ _RESULTS_ELEMENT = re.compile(
     r"[ \t\r\n]*<(" + "|".join(EUDRACT_RESULTS_REMOVED) + r")(?:\s[^>]*)?(?:/>|>.*?</\1>)",
     re.DOTALL,
 )
+_DRKS_SECTION = re.compile(r"<h([34])\b[^>]*>\s*([^<]*?)\s*</h\1>.*?(?=<h[1-6]\b|\Z)", re.DOTALL)
+_EMAIL = re.compile(r"[\w.%+-]+@[\w.-]+\.\w{2,}")
 
 
 def strip(registry: str, payload: dict) -> dict:
@@ -80,6 +95,8 @@ def strip(registry: str, payload: dict) -> dict:
         results = payload.get("results")
         if isinstance(results, dict) and isinstance(results.get("trialInformation"), str):
             results["trialInformation"] = strip_results_xml(results["trialInformation"])
+    elif registry == DRKS:
+        payload["html"] = strip_drks_page(payload["html"])
     return payload
 
 
@@ -113,3 +130,13 @@ def strip_protocol_text(text: str) -> str:
 def strip_results_xml(xml: str) -> str:
     """A results `<trialInformation>` excerpt without sponsor contact elements."""
     return _RESULTS_ELEMENT.sub("", xml)
+
+
+def strip_drks_page(html: str) -> str:
+    """The `DRKS_KEPT` sections of a DRKS record page, each verbatim from its heading to its last field."""
+    kept = []
+    for m in _DRKS_SECTION.finditer(html):
+        section, end, _ = m.group(0).rpartition("</dd>")
+        if m.group(2) in DRKS_KEPT and end:
+            kept.append(_EMAIL.sub("", section + end) + "\n")
+    return "".join(kept)

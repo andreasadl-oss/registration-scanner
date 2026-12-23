@@ -15,6 +15,9 @@ class StartDateBasis(Enum):
     START_DATE = "start date"
     # EudraCT results: "Actual start date of recruitment" (ADR 0002).
     RECRUITMENT_START = "actual start date of recruitment (results)"
+    # DRKS "Actual study start date" and "Planned study start date".
+    DRKS_ACTUAL_START = "actual study start date"
+    DRKS_PLANNED_START = "planned study start date"
     # EudraCT authorisation stand-in: inferred, not published as a start (ADR 0002).
     AUTHORISATION_STAND_IN = (
         "competent authority decision or ethics committee opinion (later of the two), earliest country"
