@@ -25,6 +25,11 @@ published dates allow (earliest possible registration date minus latest possible
 date), so that lags of any precision can be ordered and compared with a number of days
 without inventing one. It is a lower bound, not the lag. Null without both dates.
 
+A start-date Conflict Flag gives `start_date_difference` in units of `values.compared_at`;
+`start_date_difference_days` is null unless that is "day". Its `values.linked_via` is
+[{listed_in: {registry, id}, reference}]: each ID reference the Link rests on, as published,
+and the record that lists it.
+
 Records carry the fields the Flags rest on, not a bulk copy of the registry entry.
 """
 

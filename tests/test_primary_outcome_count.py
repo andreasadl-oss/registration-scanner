@@ -25,6 +25,20 @@ def test_more_primary_outcomes_in_results_than_registered_raises_flag_with_both_
     assert rec["results_primary_outcome_count"] == 3
 
 
+def test_one_primary_outcome_is_described_in_the_singular(run_edited_fixture):
+    # NCT02600001 as above, with fasting plasma glucose dropped: 1 registered, 3 in results.
+    dataset = run_edited_fixture(
+        "primary_outcomes_2_registered_3_in_results",
+        "clinicaltrials_gov/NCT02600001.json",
+        lambda p: p["protocolSection"]["outcomesModule"]["primaryOutcomes"].pop(),
+    )
+
+    [flag] = flags_for(dataset, "clinicaltrials_gov", "NCT02600001")
+    assert flag["description"] == (
+        "1 primary outcome registered, 3 primary outcomes in posted results"
+    )
+
+
 def test_record_without_posted_results_gets_no_primary_outcome_flag(run_fixture):
     # NCT03100002: 2 registered primary outcomes, hasResults false, no resultsSection.
     # Registered 2017-03-27, before the 2017-05-08 start, so no Flag of any kind.
