@@ -33,6 +33,7 @@ def test_registry_record_carries_its_common_fields(run_fixture):
     assert record(dataset, "clinicaltrials_gov", "NCT04123456") == {
         "registry": "clinicaltrials_gov",
         "id": "NCT04123456",
+        "url": "https://clinicaltrials.gov/study/NCT04123456",
         "study_type": "interventional",
         "registration_date": {"date": "2019-10-07", "precision": "day", "type": "actual"},
         "start_date": {"date": "2019-12-01", "precision": "day", "type": "anticipated"},

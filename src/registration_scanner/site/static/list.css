@@ -1,0 +1,9 @@
+#lookup { margin: 1rem 0 1.5rem; }
+#lookup label { display: block; font-weight: 600; }
+#lookup input { width: min(22rem, 100%); box-sizing: border-box; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .4rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+td:nth-child(n+4) { white-space: nowrap; }
+tbody th { white-space: nowrap; font-weight: 400; }
+td ul { margin: 0; padding: 0; list-style: none; }

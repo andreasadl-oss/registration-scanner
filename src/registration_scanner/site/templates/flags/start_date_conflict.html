@@ -1,0 +1,7 @@
+<dl>
+{% for entry in flag["values"].start_dates %}
+<dt>{{ registry_text(entry.registry).name }} <a href="{{ root }}{{ record_path(entry) }}">{{ entry.id }}</a></dt>
+<dd>{{ entry.start_date }} ({{ entry.type | value }}; from: {{ entry.basis }})</dd>
+{% endfor %}
+<dt>Compared by</dt><dd>{{ flag["values"].compared_at }}</dd>
+</dl>

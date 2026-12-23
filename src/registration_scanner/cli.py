@@ -1,8 +1,9 @@
-"""Command line: fetch raw payloads into a snapshot, or run the pipeline on one.
+"""Command line: fetch raw payloads into a snapshot, run the pipeline on one, or build the site.
 
     python -m registration_scanner fetch clinicaltrials_gov SNAPSHOT --ids NCT01 NCT02
     python -m registration_scanner fetch clinicaltrials_gov SNAPSHOT --query 'AREA[SecondaryId]EUDRACT' --limit 200
     python -m registration_scanner run SNAPSHOT flags.json
+    python -m registration_scanner site build flags.json OUTPUT_DIR
 """
 
 from __future__ import annotations
@@ -10,7 +11,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 
-from . import pipeline
+from . import pipeline, site
 from .sources import SOURCES, store
 
 
@@ -31,6 +32,12 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("snapshot")
     run.add_argument("output")
 
+    site_parser = sub.add_parser("site", help="the static dashboard")
+    site_sub = site_parser.add_subparsers(dest="site_command", required=True)
+    build = site_sub.add_parser("build", help="build the static site from a Flag dataset")
+    build.add_argument("dataset")
+    build.add_argument("output", help="a new or empty directory")
+
     args = parser.parse_args(argv)
     if args.command == "fetch":
         source = SOURCES[args.registry]()
@@ -49,6 +56,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"stored {n} {args.registry} payloads in {args.snapshot}")
         if absent:
             print(f"not in the registry: {' '.join(absent)}")
+    elif args.command == "site":
+        n = site.run(args.dataset, args.output)
+        print(f"{n} record pages -> {args.output}")
     else:
         data = pipeline.run(args.snapshot, args.output)
         print(f"{len(data['records'])} records, {len(data['flags'])} flags -> {args.output}")

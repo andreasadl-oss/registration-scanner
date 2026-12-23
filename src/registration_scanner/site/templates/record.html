@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ record.id }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ root }}static/record.css">
+{% endblock %}
+{% block main %}
+<h1>{{ record.id }}</h1>
+<p>Registry Record in {{ registry_text(record.registry).name }}.
+{% if record.url | http_url %}
+<a href="{{ record.url }}">Open the source record</a>
+{% endif %}
+</p>
+<dl>
+<dt>Study type</dt><dd>{{ record.study_type | value }}</dd>
+{% with d = record.registration_date %}
+<dt>Registration date</dt><dd>{{ d.date if d else "not stated" }}</dd>
+{% endwith %}
+{% with d = record.start_date %}
+<dt>Start date</dt><dd>{% if d %}{{ d.date }} ({{ d.type or "type not stated" }}; {{ "inferred, not published as a start date; " if is_inferred(record.start_date_basis) }}from: {{ record.start_date_basis }}){% else %}not stated{% endif %}</dd>
+{% endwith %}
+{% if record.compared_precision and not order_undetermined %}
+<dt>Registration Lag</dt><dd>{{ amount(record.registration_lag, record.compared_precision) }}</dd>
+{% endif %}
+</dl>
+{% if order_undetermined %}
+<h2>Order Undetermined</h2>
+<p>Registration date {{ record.registration_date.date }} and start date {{ record.start_date.date }} fall in the same {{ record.compared_precision }}, so the record does not show which came first. This is not a Flag.</p>
+{% endif %}
+<h2>Flags</h2>
+{% for flag in flags %}
+<section class="flag">
+<h3>{{ rule_text(flag.rule).name }}</h3>
+<p class="statement">{{ flag.description }}</p>
+{% include ["flags/" ~ flag.rule ~ ".html", "flags/_default.html"] %}
+<p class="rule">Rule: {{ rule_text(flag.rule).summary }}</p>
+</section>
+{% else %}
+<p>No Flag was raised on this record.</p>
+{% endfor %}
+{% endblock %}

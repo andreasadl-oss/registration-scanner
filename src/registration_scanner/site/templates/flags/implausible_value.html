@@ -1,0 +1,5 @@
+<dl>
+{% for key, raw in flag["values"].items() %}
+<dt>{{ key | field_name }}</dt><dd>{{ raw | humanise if key == "field" else raw | value }}</dd>
+{% endfor %}
+</dl>

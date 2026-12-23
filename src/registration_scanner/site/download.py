@@ -1,0 +1,24 @@
+"""data/flags.json: the published Flag dataset.
+
+The pipeline's dataset (see ../dataset.py) limited to the records with a page,
+plus the notice and attribution, because the file is reused without the site.
+"""
+
+from __future__ import annotations
+
+from . import wording
+
+
+def download_data(data: dict, shown: list[dict], sources: list[dict]) -> dict:
+    return {
+        "snapshot_date": data["snapshot_date"],
+        "notice": wording.NOTICE,
+        "attribution": [
+            {"source": s["text"].attribution, "fetched": s["fetched"], "terms": s["text"].terms_url}
+            for s in sources
+        ],
+        "modifications": wording.MODIFICATIONS,
+        "sources": data["sources"],
+        "records": shown,
+        "flags": data["flags"],
+    }

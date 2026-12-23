@@ -5,12 +5,14 @@ Shape (JSON):
     {
       "snapshot_date": "YYYY-MM-DD",
       "sources": {<registry>: {...provenance from the snapshot manifest}},
-      "records": [{registry, id, study_type, registration_date, start_date,
+      "records": [{registry, id, url, study_type, registration_date, start_date,
                    start_date_basis, inferred_start_date, compared_precision, registration_lag, registration_lag_days,
                    registration_order, pre_mandate_study, secondary_ids,
                    primary_outcome_count, results_posted, results_primary_outcome_count}],
       "flags":   [{rule, records: [{registry, id}], values, description, ...measures}]
     }
+
+`url` is the public page of the record at its registry (null if it has none).
 
 `start_date` is {date, precision, type}, with its basis beside it in
 `start_date_basis` (null when there is no start date). `inferred_start_date` is a
@@ -33,6 +35,7 @@ def _record(r: RegistryRecord) -> dict:
     return {
         "registry": r.registry,
         "id": r.id,
+        "url": r.url,
         "study_type": r.study_type.value if r.study_type else None,
         "registration_date": r.registration_date.to_json() if r.registration_date else None,
         "start_date": r.start_date.date.to_json() if r.start_date else None,
