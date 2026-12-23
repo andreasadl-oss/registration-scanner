@@ -27,7 +27,7 @@ A Possible Match that a person has confirmed by hand, recorded with who confirme
 _Avoid_: Manual link, confirmed match
 
 **Conflict Flag**:
-A Flag raised when two Linked Registry Records disagree on the same field, for example different start dates. Start dates are compared only when both records publish an actual start date (ADR 0002); a date the pipeline infers, such as EudraCT's authorisation stand-in, never raises one.
+A Flag raised when two Linked Registry Records disagree on the same field, for example different start dates. Start dates are compared only when both records publish an actual start date (ADR 0002), and a CTIS start, which covers the EU/EEA only, only for a trial that runs nowhere else; a date the pipeline infers, such as EudraCT's authorisation stand-in, never raises one.
 _Avoid_: Mismatch, discrepancy flag
 
 ### Flags

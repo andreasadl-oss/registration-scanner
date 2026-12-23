@@ -1,0 +1,36 @@
+{
+  "authorizedApplication": {
+    "applicationInfo": [
+      {
+        "decisionDate": "2026-08-20",
+        "submissionDate": "2026-05-02",
+        "type": "INITIAL"
+      }
+    ],
+    "authorizedPartI": {
+      "trialDetails": {
+        "clinicalTrialIdentifiers": {
+          "secondaryIdentifyingNumbers": {
+            "additionalRegistries": [],
+            "nctNumber": {
+              "id": 90001,
+              "number": "NCT09200004"
+            }
+          }
+        },
+        "trialInformation": {
+          "trialDuration": {
+            "estimatedEndDate": "2028-06-30",
+            "estimatedRecruitmentStartDate": "2027-02-01"
+          }
+        }
+      }
+    },
+    "eudraCt": {}
+  },
+  "ctNumber": "2024-599904-14-00",
+  "ctStatus": "Authorised",
+  "decisionDate": "2026-08-20T11:25:08.731",
+  "trialRegion": "EEA",
+  "trialRegionCode": 1
+}

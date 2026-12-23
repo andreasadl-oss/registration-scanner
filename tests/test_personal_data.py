@@ -25,7 +25,7 @@ def test_no_fixture_holds_personal_or_contact_data():
     for path in paths:
         text = path.read_text()
         assert not EMAIL.search(text), path
-        if path.parent.name in ("clinicaltrials_gov", "drks", "eudract", "isrctn"):
+        if path.parent.name in ("clinicaltrials_gov", "ctis", "drks", "eudract", "isrctn"):
             payload = json.loads(text)
             assert strip(path.parent.name, payload) == payload, path
 
@@ -143,3 +143,63 @@ def test_store_keeps_only_the_isrctn_elements_the_pipeline_reads(tmp_path):
     stored = json.loads((tmp_path / "isrctn" / "ISRCTN09900001.json").read_text())
     assert stored == {"isrctn_id": "ISRCTN09900001", "xml": "\n".join((root, *kept, "</trial>")) + "\n"}
     assert strip("isrctn", stored) == stored
+
+
+def test_store_keeps_only_the_ctis_fields_the_pipeline_reads(tmp_path):
+    contact = {"functionalName": "A Person", "functionalEmailAddress": "a.person@example.org", "telephone": "+49 30 0000"}
+    numbers = {"nctNumber": {"id": 1, "number": "NCT09900001"}, "additionalRegistries": []}
+    duration = {"estimatedRecruitmentStartDate": "2024-09-01", "estimatedEndDate": "2028-06-30"}
+    record = {
+        "ctNumber": "2024-599900-10-00",
+        "ctStatus": "Authorised",
+        "startDateEU": "2024-09-10",
+        "decisionDate": "2024-08-20T11:25:08.731",
+        "trialRegion": "Both",
+        "trialRegionCode": 3,
+        "authorizedApplication": {
+            "authorizedPartI": {
+                "trialDetails": {
+                    "clinicalTrialIdentifiers": {
+                        "fullTitle": "Trial by A Person",
+                        "secondaryIdentifyingNumbers": {
+                            **numbers,
+                            "whoUniversalTrialNumber": {"id": 2, "number": "a.person@example.org"},
+                        },
+                    },
+                    "trialInformation": {"trialDuration": duration, "trialObjective": {"mainObjective": "Ask A Person"}},
+                },
+                "rowCountriesInfo": [{"name": "Mexico", "isoAlpha2Code": "MX"}],
+                "sponsors": [{"publicContacts": [contact], "scientificContacts": [contact]}],
+            },
+            "authorizedPartsII": [{"trialSites": [{"personInfo": {"firstName": "A", "lastName": "Person"}}]}],
+            "applicationInfo": [{"type": "INITIAL", "submissionDate": "2024-05-02", "decisions": [{"comment": "A Person"}]}],
+            "eudraCt": {"isTransitioned": True, "eudraCtCode": "2018-009995-18"},
+        },
+        "documents": [{"title": "CV A Person"}],
+    }
+
+    store(_Source("ctis"), [("2024-599900-10-00", record)], tmp_path)
+
+    stored = json.loads((tmp_path / "ctis" / "2024-599900-10-00.json").read_text())
+    assert stored == {
+        "ctNumber": "2024-599900-10-00",
+        "ctStatus": "Authorised",
+        "startDateEU": "2024-09-10",
+        "decisionDate": "2024-08-20T11:25:08.731",
+        "trialRegion": "Both",
+        "trialRegionCode": 3,
+        "authorizedApplication": {
+            "authorizedPartI": {
+                "trialDetails": {
+                    "clinicalTrialIdentifiers": {
+                        "secondaryIdentifyingNumbers": {**numbers, "whoUniversalTrialNumber": {"id": 2, "number": ""}}
+                    },
+                    "trialInformation": {"trialDuration": duration},
+                },
+                "rowCountriesInfo": [{"name": "Mexico", "isoAlpha2Code": "MX"}],
+            },
+            "applicationInfo": [{"type": "INITIAL", "submissionDate": "2024-05-02"}],
+            "eudraCt": {"isTransitioned": True, "eudraCtCode": "2018-009995-18"},
+        },
+    }
+    assert strip("ctis", stored) == stored

@@ -35,7 +35,8 @@ FRAME_FILTER = "AREA[SecondaryIdType]EUDRACT_NUMBER"
 
 
 def eudract_numbers(text: str) -> list[str]:
-    return sorted(i for i in referenced_ids(text) if i[0].isdigit())
+    # CTIS numbers have the same form, with a 5 after the year.
+    return sorted(i for i in referenced_ids(text) if i[0].isdigit() and i[5] != "5")
 
 
 def frame() -> list[dict]:

@@ -1,0 +1,4 @@
+{
+  "isrctn_id": "ISRCTN09200001",
+  "xml": "<trial publicIdentifierCanonical=\"ISRCTN09200001\">\n<isrctn dateAssigned=\"2024-05-20T10:20:30.1Z\">09200001</isrctn>\n<externalRefs>\n<secondaryNumbers>\n<secondaryNumber numberType=\"ctis\">2024-599901-11</secondaryNumber>\n</secondaryNumbers>\n</externalRefs>\n<primaryStudyDesign>Interventional</primaryStudyDesign>\n<recruitmentStart>2024-09-10T00:00:00.000Z</recruitmentStart>\n</trial>\n"
+}

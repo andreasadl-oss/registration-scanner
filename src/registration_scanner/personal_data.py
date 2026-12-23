@@ -28,6 +28,8 @@ Removed, per registry:
 - ISRCTN record XML: everything except the `ISRCTN_KEPT` elements, and any
   e-mail address inside those. As on DRKS pages, people are named outside the
   contact elements too (the plain English summary names the main contact).
+- CTIS record JSON: everything except the `CTIS_KEPT` paths, and any e-mail
+  address inside those. Contacts, site investigators and free texts are left out.
 
 The function is pure and deterministic, and stripping a stripped payload
 changes nothing.
@@ -41,6 +43,7 @@ import re
 from .normaliser.eudract import FIELD_START
 
 CTGOV = "clinicaltrials_gov"
+CTIS = "ctis"
 EUDRACT = "eudract"
 DRKS = "drks"
 ISRCTN = "isrctn"
@@ -74,6 +77,25 @@ DRKS_KEPT = (
 #: ISRCTN record elements kept: the ones the normaliser reads.
 ISRCTN_KEPT = ("isrctn", "externalRefs", "primaryStudyDesign", "recruitmentStart")
 
+_PART_ONE = "authorizedApplication.authorizedPartI"
+#: CTIS paths kept (as `CTGOV_REMOVED`): the ones the normaliser reads, plus the trial's status,
+#: region code and decision dates, which say how to read those.
+CTIS_KEPT = (
+    "ctNumber",
+    "ctStatus",
+    "startDateEU",
+    "decisionDate",
+    "trialRegion",
+    "trialRegionCode",
+    "authorizedApplication.eudraCt",
+    "authorizedApplication.applicationInfo[].type",
+    "authorizedApplication.applicationInfo[].submissionDate",
+    "authorizedApplication.applicationInfo[].decisionDate",
+    f"{_PART_ONE}.rowCountriesInfo",
+    f"{_PART_ONE}.trialDetails.clinicalTrialIdentifiers.secondaryIdentifyingNumbers",
+    f"{_PART_ONE}.trialDetails.trialInformation.trialDuration",
+)
+
 # A blank line, a line that starts a field (the normaliser's rule) or a
 # "Sponsor 2" line ends a removed field's continuation lines.
 _NEXT_SPONSOR = re.compile(r"^Sponsor \d+$")
@@ -97,6 +119,8 @@ def strip(registry: str, payload: dict) -> dict:
     if registry == CTGOV:
         for path in CTGOV_REMOVED:
             _remove(payload, path.replace("[]", ".[]").split("."))
+    elif registry == CTIS:
+        payload = _without_emails(_keep(payload, [path.replace("[]", ".[]").split(".") for path in CTIS_KEPT]))
     elif registry == EUDRACT:
         protocols = payload.get("protocols")
         if isinstance(protocols, dict):
@@ -122,6 +146,30 @@ def _remove(node, keys: list[str]) -> None:
             _remove(node[key], rest)
         else:
             del node[key]
+
+
+def _keep(node, paths: list[list[str]]):
+    """Only the parts of `node` that `paths` name (see `_remove`); absent paths stay absent."""
+    if [] in paths:
+        return node
+    if isinstance(node, list):
+        return [_keep(item, [rest for key, *rest in paths if key == "[]"]) for item in node]
+    if not isinstance(node, dict):
+        return node
+    kept = {}
+    for name, value in node.items():
+        below = [rest for key, *rest in paths if key == name]
+        if below:
+            kept[name] = _keep(value, below)
+    return kept
+
+
+def _without_emails(node):
+    if isinstance(node, dict):
+        return {key: _without_emails(value) for key, value in node.items()}
+    if isinstance(node, list):
+        return [_without_emails(item) for item in node]
+    return _EMAIL.sub("", node) if isinstance(node, str) else node
 
 
 def strip_protocol_text(text: str) -> str:

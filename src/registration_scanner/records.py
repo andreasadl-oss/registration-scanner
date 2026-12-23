@@ -20,6 +20,13 @@ class StartDateBasis(Enum):
     DRKS_PLANNED_START = "planned study start date"
     # ISRCTN `recruitmentStart`, published without saying whether it is planned or actual (ADR 0002).
     ISRCTN_RECRUITMENT_START = "recruitment start date (planned or actual not stated)"
+    # CTIS `startDateEU`, by whether CTIS states that the trial runs in the EU/EEA only (ADR 0002).
+    CTIS_START_EU_ONLY = "overall start date of the trial in the EU/EEA"
+    CTIS_START_NOT_EU_ONLY = (
+        "overall start date of the trial in the EU/EEA (trial not limited to the EU/EEA, or not stated)"
+    )
+    # CTIS `estimatedRecruitmentStartDate`.
+    CTIS_ESTIMATED_START = "estimated recruitment start date in the EU/EEA"
     # EudraCT authorisation stand-in: inferred, not published as a start (ADR 0002).
     AUTHORISATION_STAND_IN = (
         "competent authority decision or ethics committee opinion (later of the two), earliest country"
@@ -29,6 +36,11 @@ class StartDateBasis(Enum):
     def is_inferred(self) -> bool:
         """Whether the date is inferred by the pipeline rather than published as a start date."""
         return self is StartDateBasis.AUTHORISATION_STAND_IN
+
+    @property
+    def may_miss_earlier_start(self) -> bool:
+        """Whether the Study may have started earlier at sites this date does not cover (ADR 0002)."""
+        return self is StartDateBasis.CTIS_START_NOT_EU_ONLY
 
 
 @dataclass(frozen=True)
