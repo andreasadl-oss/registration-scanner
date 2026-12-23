@@ -1,0 +1,35 @@
+{
+  "hasResults": false,
+  "protocolSection": {
+    "designModule": {
+      "studyType": "INTERVENTIONAL"
+    },
+    "identificationModule": {
+      "nctId": "NCT09200003",
+      "orgStudyIdInfo": {
+        "id": "EX-1"
+      },
+      "secondaryIdInfos": [
+        {
+          "id": "EU CT 2024-599903-13-00",
+          "type": "CTIS"
+        },
+        {
+          "id": "2018-009995-18",
+          "type": "EUDRACT_NUMBER"
+        }
+      ]
+    },
+    "statusModule": {
+      "startDateStruct": {
+        "date": "2019-04-03",
+        "type": "ACTUAL"
+      },
+      "studyFirstPostDateStruct": {
+        "date": "2019-01-10",
+        "type": "ACTUAL"
+      },
+      "studyFirstSubmitDate": "2019-01-10"
+    }
+  }
+}

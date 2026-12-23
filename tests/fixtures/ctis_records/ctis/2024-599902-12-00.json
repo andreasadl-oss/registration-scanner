@@ -1,0 +1,45 @@
+{
+  "authorizedApplication": {
+    "applicationInfo": [
+      {
+        "decisionDate": "2024-08-20",
+        "submissionDate": "2024-05-02",
+        "type": "INITIAL"
+      }
+    ],
+    "authorizedPartI": {
+      "rowCountriesInfo": [
+        {
+          "current": true,
+          "eutctId": 100000000465,
+          "isoAlpha2Code": "MX",
+          "isoAlpha3Code": "MEX",
+          "isoNumber": 484,
+          "name": "Mexico"
+        }
+      ],
+      "trialDetails": {
+        "clinicalTrialIdentifiers": {
+          "secondaryIdentifyingNumbers": {
+            "additionalRegistries": [],
+            "nctNumber": {
+              "id": 90001,
+              "number": "NCT09200002"
+            }
+          }
+        },
+        "trialInformation": {
+          "trialDuration": {
+            "estimatedRecruitmentStartDate": "2024-09-01"
+          }
+        }
+      }
+    },
+    "eudraCt": {
+      "isTransitioned": false
+    }
+  },
+  "ctNumber": "2024-599902-12-00",
+  "startDateEU": "2024-09-10",
+  "trialRegion": "Both"
+}

@@ -1,0 +1,31 @@
+{
+  "authorizedApplication": {
+    "applicationInfo": [
+      {
+        "decisionDate": "2024-01-20",
+        "submissionDate": "2023-11-02",
+        "type": "INITIAL"
+      }
+    ],
+    "authorizedPartI": {
+      "trialDetails": {
+        "clinicalTrialIdentifiers": {
+          "secondaryIdentifyingNumbers": {
+            "additionalRegistries": []
+          }
+        },
+        "trialInformation": {
+          "trialDuration": {
+            "estimatedRecruitmentStartDate": "31/02/2024"
+          }
+        }
+      }
+    },
+    "eudraCt": {
+      "isTransitioned": false
+    }
+  },
+  "ctNumber": "2024-599906-16-00",
+  "startDateEU": "2024-02-31",
+  "trialRegion": "EEA"
+}

@@ -20,7 +20,7 @@ def build_dataset(snapshot_dir: Path | str) -> dict:
     records = normalise_snapshot(snapshot)
     links = linker.link(records)
     flags = evaluate(FlagContext(records=records, links=links, snapshot_date=snapshot.snapshot_date))
-    return dataset.build(snapshot, records, flags)
+    return dataset.build(snapshot, records, links, flags)
 
 
 def run(snapshot_dir: Path | str, output_path: Path | str) -> dict:

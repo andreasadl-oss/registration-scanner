@@ -1,0 +1,39 @@
+{
+  "hasResults": false,
+  "protocolSection": {
+    "designModule": {
+      "studyType": "INTERVENTIONAL"
+    },
+    "identificationModule": {
+      "nctId": "NCT09000006",
+      "orgStudyIdInfo": {
+        "id": "EX-1"
+      },
+      "secondaryIdInfos": [
+        {
+          "id": "DRKS ID 09000003",
+          "type": "REGISTRY"
+        },
+        {
+          "id": "DRKS 09000004",
+          "type": "REGISTRY"
+        },
+        {
+          "id": "DRKS-09000005",
+          "type": "REGISTRY"
+        }
+      ]
+    },
+    "statusModule": {
+      "startDateStruct": {
+        "date": "2019-03-11",
+        "type": "ACTUAL"
+      },
+      "studyFirstPostDateStruct": {
+        "date": "2019-02-20",
+        "type": "ACTUAL"
+      },
+      "studyFirstSubmitDate": "2019-02-20"
+    }
+  }
+}

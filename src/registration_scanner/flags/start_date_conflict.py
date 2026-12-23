@@ -3,7 +3,9 @@
 Only published actual start dates are compared (ADR 0002): both records' start
 dates must be typed actual. An anticipated start, a start published with no
 type, or a start the pipeline infers (EudraCT's authorisation stand-in) never
-raises this Flag.
+raises this Flag. Nor does the EU start of a CTIS trial that is not known to run
+in the EU/EEA only (the other registry gives the worldwide start), or one that looks
+reset in the trial's transition from EudraCT.
 
 Dates are compared at the precision both share: "2019-02" and "2019-02-11"
 agree; "2019-02-11" and "2019-02-12" do not. One Flag is raised per Linked
@@ -37,8 +39,9 @@ def _entry(r: RegistryRecord) -> dict:
     return {"registry": r.registry, "id": r.id, "start_date": start.pop("date"), **start, "url": r.url}
 
 
-def _is_actual(r: RegistryRecord) -> bool:
-    return r.start_date is not None and r.start_date.date.type is DateType.ACTUAL
+def _is_comparable(r: RegistryRecord) -> bool:
+    start = r.start_date
+    return start is not None and start.date.type is DateType.ACTUAL and not start.basis.may_miss_earlier_start
 
 
 def rule(ctx: FlagContext) -> Iterator[Flag]:
@@ -51,7 +54,7 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
     for key in sorted(linked):
         pair = linked[key]
         a, b = pair.a, pair.b
-        if not (_is_actual(a) and _is_actual(b)):
+        if not (_is_comparable(a) and _is_comparable(b)):
             continue
         start_a, start_b = a.start_date.date, b.start_date.date
         precision = shared_precision(start_a, start_b)
