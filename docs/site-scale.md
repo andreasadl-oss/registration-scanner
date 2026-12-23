@@ -1,5 +1,25 @@
 # Site size and speed at full ClinicalTrials.gov scale
 
+## Real registry, 2026-12-23
+
+All 617,293 ClinicalTrials.gov studies (`fetch clinicaltrials_gov SNAPSHOT --all`), no other registry.
+**This is close to the GitHub Pages limit: another registry of any size may not fit.** The estimate
+below assumed 150,000 records with a page. The real number is twice that.
+
+| Measure | Result |
+| --- | --- |
+| Fetch | about 15 minutes, 2.5 GB on disk, one file per study |
+| Pipeline | 54 s, 271,152 Flags |
+| Site build | under 100 s |
+| Record pages | 311,195 (270,507 with a Flag, the rest Order Undetermined) |
+| Total site size | 853 MB (GitHub Pages allows 1 GB) |
+| `data/list.json` | 19.7 MB, 3.4 MB gzipped |
+| `data/flags.json.gz` (the download) | 12 MB |
+| List loaded and shown | 0.3 s; 4.2 s with a 4x slower CPU, 10 Mbit/s and 40 ms latency |
+| Changing the sorting | 0.16 s; 0.65 s throttled |
+
+## Made-up dataset
+
 Measured on 2026-12-23 with a made-up Flag dataset of **550,000 records, of which 150,000 are
 listed** (120,000 with a Flag, 30,000 Order Undetermined). Only listed records get a page.
 
