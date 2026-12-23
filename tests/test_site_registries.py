@@ -133,7 +133,7 @@ def test_lookup_opens_the_page_of_a_record_of_every_registry(site, typed, page):
     "typed, said",
     [
         # Publishes no comparable start and was submitted before it started: no Flag.
-        ("2024-599902-12", "2024-599902-12 is in this snapshot. No Flag was raised on it."),
+        ("2024-599902-12", "2024-599902-12 is in this snapshot. This site shows no Flag on it."),
         ("ISRCTN99999999", "ISRCTN99999999 is not in this snapshot, so it was not checked."),
     ],
 )

@@ -16,6 +16,9 @@
 {% endfor %}
 </nav>
 <p class="notice">{{ notice }}</p>
+{% if withheld %}
+<p class="notice">Not shown on this site, because not hand-checked yet: {% for rule in withheld %}{{ rule_text(rule).name }}{{ ", " if not loop.last }}{% endfor %}. A record shown without a Flag may still meet one of these rules.</p>
+{% endif %}
 </header>
 <main>
 {% block main %}{% endblock %}

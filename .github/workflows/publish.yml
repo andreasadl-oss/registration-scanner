@@ -1,0 +1,73 @@
+# Weekly: fetch ClinicalTrials.gov, find Flags, build the site and deploy it to GitHub Pages.
+#
+# Deploys only when the repository variable DEPLOY_SITE is "true". Until then the schedule does
+# nothing, and a manual run is a rehearsal: everything except the deploy. See docs/ci.md.
+name: Publish site
+
+on:
+  schedule:
+    - cron: "17 3 * * 2" # Tuesdays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  DEPLOY: ${{ vars.DEPLOY_SITE == 'true' && github.ref == 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: Fetch and build
+    if: vars.DEPLOY_SITE == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - name: Refuse to deploy without a published hand-check
+        if: env.DEPLOY == 'true'
+        run: |
+          python - <<'EOF'
+          from registration_scanner.site.content import published_rules
+          if not published_rules():
+              raise SystemExit("::error::No Flag has a published hand-check (#17), so there is nothing to deploy.")
+          EOF
+      - name: Check that the registry still parses
+        run: python scripts/smoke_check.py clinicaltrials_gov
+      - name: Fetch
+        run: registration-scanner fetch clinicaltrials_gov "$RUNNER_TEMP/snapshot" --all
+      - name: Find Flags
+        run: registration-scanner run "$RUNNER_TEMP/snapshot" "$RUNNER_TEMP/flags.json"
+      - name: Build the site
+        run: registration-scanner site build "$RUNNER_TEMP/flags.json" "$RUNNER_TEMP/site" --only-hand-checked
+      - name: Check that the build is complete and fits GitHub Pages
+        run: python scripts/check_release.py "$RUNNER_TEMP/flags.json" "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: env.DEPLOY == 'true'
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    name: Deploy
+    needs: build
+    if: vars.DEPLOY_SITE == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

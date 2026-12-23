@@ -36,7 +36,7 @@ def _sources(data: dict) -> list[dict]:
     ]
 
 
-def _environment(data: dict, sources: list[dict]) -> Environment:
+def _environment(data: dict, sources: list[dict], withheld: list[str]) -> Environment:
     env = Environment(
         loader=PackageLoader("registration_scanner.site"),
         autoescape=True,
@@ -64,6 +64,7 @@ def _environment(data: dict, sources: list[dict]) -> Environment:
         rule_text=wording.rule_text,
         rule_texts=wording.RULES,
         snapshot_date=data["snapshot_date"],
+        withheld=withheld,
         sources=sources,
         unused_registration_date=wording.unused_registration_date,
         unreadable_dates=wording.unreadable_dates,
@@ -83,16 +84,24 @@ def build_site(
     out: Path | str,
     hand_checks: Path | str = content.HAND_CHECKS_FILE,
     corrections: Path | str = content.CORRECTIONS_FILE,
+    only_hand_checked: bool = False,
 ) -> int:
     """Write the site for a Flag dataset into `out`; returns the number of record pages.
 
     `hand_checks` and `corrections` are files in the formats `content` describes.
+    With `only_hand_checked`, Flags of rules without a published hand-check are left out of every
+    page and file, and the site says which. The public site is built this way.
     """
     out = Path(out)
     if out.exists() and any(out.iterdir()):
         raise FileExistsError(f"{out} is not empty; pages of an older build would stay in the site")
+    withheld: list[str] = []
+    if only_hand_checked:
+        published = content.published_rules(hand_checks)
+        withheld = [rule for rule in wording.RULES if rule not in published]
+        data = {**data, "flags": [f for f in data["flags"] if f["rule"] in published]}
     sources = _sources(data)
-    env = _environment(data, sources)
+    env = _environment(data, sources, withheld)
     flags = record_page.flags_by_record(data["flags"])
     shown = [r for r in data["records"] if record_page.has_page(r, flags)]
     shown_keys = {record_page.key(r) for r in shown}
@@ -107,11 +116,11 @@ def build_site(
     pages.write(env, out, page_content)
     record_page.write(env, out, shown, flags)
     _write_json(out / "data" / "list.json", listing.list_data(shown, flags))
-    _write_json(out / download.PATH, download.download_data(data, shown, sources))
+    _write_json(out / download.PATH, download.download_data(data, shown, sources, withheld))
     for name, shard in lookup.lookup_shards(data["records"], shown_keys).items():
         _write_json(out / "lookup" / f"{name}.json", shard)
     return len(shown)
 
 
-def run(dataset_path: Path | str, out: Path | str, **content_files: Path | str) -> int:
-    return build_site(json.loads(Path(dataset_path).read_text(encoding="utf-8")), out, **content_files)
+def run(dataset_path: Path | str, out: Path | str, **options) -> int:
+    return build_site(json.loads(Path(dataset_path).read_text(encoding="utf-8")), out, **options)
