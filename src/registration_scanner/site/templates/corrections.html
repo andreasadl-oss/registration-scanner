@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Corrections{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="static/pages.css">
+{% endblock %}
+{% block main %}
+<h1>Corrections</h1>
+<p>Accepted corrections to what this site shows, newest first. To report an error, open the record's page and choose "Report an error or add context".</p>
+{% if corrections %}
+<div class="scroll">
+<table id="log">
+<thead><tr><th scope="col">Date</th><th scope="col">Registry Record</th><th scope="col">Correction</th></tr></thead>
+<tbody>
+{% for entry in corrections %}
+<tr>
+<td>{{ entry.date }}</td>
+<td>{% for ref in entry.records %}{% if (ref.registry, ref.id) in shown %}<a href="{{ record_path(ref) }}">{{ ref.id }}</a>{% else %}{{ ref.id }}{% endif %}{{ ", " if not loop.last }}{% else %}Not about one record{% endfor %}</td>
+<td>{{ entry.correction }}{% if entry.report %} <a href="{{ entry.report }}">Report</a>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<p>No corrections yet.</p>
+{% endif %}
+{% endblock %}

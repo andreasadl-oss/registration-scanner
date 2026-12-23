@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Coverage{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="static/pages.css">
+{% endblock %}
+{% block main %}
+<h1>Coverage</h1>
+<p>This site is not a complete picture of registered studies. It covers the registries below, and only the records in the snapshot of {{ snapshot_date }}, which can be a selection of a registry. A record that is not here has not been checked. That says nothing about it.</p>
+
+<section id="covered">
+<h2>Covered registries</h2>
+<ul>
+{% for registry in coverage.covered %}
+<li>{{ registry.name }}: {{ registry.records }} record{{ "" if registry.records == 1 else "s" }} in the snapshot{% if registry.fetched %}, fetched {{ registry.fetched }}{% endif %}</li>
+{% endfor %}
+</ul>
+</section>
+
+<section id="uncovered">
+<h2>Not covered</h2>
+<ul>
+{% for registry in coverage.uncovered %}
+<li>{{ registry.name }}: {{ registry.note }}</li>
+{% endfor %}
+</ul>
+<p>A Study can be registered in one of these and not be found here. A record that looks registered late here may have been registered on time there.</p>
+</section>
+
+<section id="biases">
+<h2>What this leaves out</h2>
+<p>The figures come from this project's <a href="{{ document_url("docs/spike-report-2026-12-20.md") }}">report on a sample</a> of 200 ClinicalTrials.gov records that list a EudraCT number, taken on 2026-12-20. 148 of them Link to a record in the EU Clinical Trials Register. They describe that sample, not this snapshot or either registry as a whole.</p>
+<ul>
+<li>Start-date Conflict Flags need an actual start date from both registries. In the sample that was so for 68 of 148 Linked pairs. (<a href="{{ document_url("docs/adr/0002-start-date-conflicts-compare-published-actual-starts-only.md") }}">Why only actual start dates are compared</a>)</li>
+<li>EudraCT publishes a start date only in posted results, so these Flags lean towards trials with posted results. 86 of the 148 EudraCT records gave one. The others can't raise this Flag.</li>
+<li>The EU Clinical Trials Register does not publish phase 1 trials in adults. 52 of the 200 EudraCT numbers had no record there, and 37 of the 52 were such trials.</li>
+<li>EudraCT records seldom name the ClinicalTrials.gov record: 32 of 148 gave an NCT number. Most Links therefore depend on what the ClinicalTrials.gov record lists, and Studies that neither side cross-references are not Linked.</li>
+<li>48 of the 148 ClinicalTrials.gov records, mostly older ones, gave no actual or anticipated type for the start date. They can't raise a Start-date Conflict Flag either.</li>
+<li>The primary-outcome-count indicator is computed only for ClinicalTrials.gov records with posted results.</li>
+</ul>
+<p>How each Flag is computed is on the <a href="methods.html">methods page</a>.</p>
+</section>
+{% endblock %}

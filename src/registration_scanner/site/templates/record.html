@@ -32,9 +32,10 @@
 <h3>{{ rule_text(flag.rule).name }}</h3>
 <p class="statement">{{ flag.description }}</p>
 {% include ["flags/" ~ flag.rule ~ ".html", "flags/_default.html"] %}
-<p class="rule">Rule: {{ rule_text(flag.rule).summary }}</p>
+<p class="rule">Rule: {{ rule_text(flag.rule).summary }} <a href="{{ root }}methods.html#{{ flag.rule }}">Method</a></p>
 </section>
 {% else %}
 <p>No Flag was raised on this record.</p>
 {% endfor %}
+<p><a href="{{ report_url(record) }}">Report an error or add context</a> (opens a public GitHub issue)</p>
 {% endblock %}

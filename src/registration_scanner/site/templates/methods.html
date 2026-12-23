@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Methods{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="static/pages.css">
+{% endblock %}
+{% block main %}
+<h1>Methods</h1>
+<p>A Flag is raised by a fixed rule on the text of a Registry Record. The same snapshot always gives the same Flags. This page describes every rule in enough detail to compute it again. Names such as <code>start_date_basis</code> are fields in the <a href="data/flags.json">downloadable Flag dataset</a>.</p>
+<ul>
+<li>Shared steps: <a href="#dates">dates and precision</a>, <a href="#registration-date">registration date</a>, <a href="#start-date">start date</a>, <a href="#registration-lag">Registration Lag</a>, <a href="#order-undetermined">Order Undetermined</a>, <a href="#links">Links</a></li>
+<li>Flags: {% for rule, text in rule_texts.items() %}<a href="#{{ rule }}">{{ text.name }}</a>{{ ", " if not loop.last }}{% endfor %}</li>
+<li><a href="#limits">Known limits</a></li>
+</ul>
+
+<section id="dates">
+<h2>Dates and precision</h2>
+<p>A date is read as <code>YYYY-MM-DD</code>, <code>YYYY-MM</code> or <code>YYYY</code>, and keeps that precision: day, month or year. Missing parts are never filled in. EudraCT protocol dates written <code>DD/MM/YYYY</code> are also read, day first. Any other text is kept as published and used only by the Implausible Value Flag.</p>
+<p>Two dates are compared at the precision both share, which is the coarser of the two. Both are cut to that precision, then subtracted in whole days, calendar months or calendar years. 2018-04-26 against 2018-03 is 1 month. 2018-04-26 against 2018-03-20 is 37 days.</p>
+<p>A start date can carry a type from the registry: actual (it has happened) or anticipated (it is planned). ClinicalTrials.gov's <code>ESTIMATED</code> is read as anticipated. If the registry gives no type, none is assumed.</p>
+</section>
+
+<section id="registration-date">
+<h2>Registration date</h2>
+<ul>
+<li>ClinicalTrials.gov: the date the record was first submitted (<code>studyFirstSubmitDate</code>), not the date it was first posted.</li>
+<li>EudraCT: the "Date on which this record was first entered in the EudraCT database". Each country's protocol has one; the earliest is used. The register publishes no closer equivalent.</li>
+</ul>
+</section>
+
+<section id="start-date">
+<h2>Start date</h2>
+<ul>
+<li>ClinicalTrials.gov: the record's start date (<code>startDateStruct</code>) with its type.</li>
+<li>EudraCT, with posted results: the "Actual start date of recruitment" in the results section (<code>recruitmentStartDate</code>, published as midnight on that day; the day is kept), typed actual. As far as the register's own data show, it is the first site anywhere in the world, not the first in the EU.</li>
+<li>EudraCT, otherwise: protocols publish no start date, so an authorisation date stands in for it. For each country, take the later of the competent authority decision and the ethics committee opinion, or the only one published. Then take the earliest country. This date has no type, is marked as inferred wherever it is shown, and never raises a Start-date Conflict Flag.</li>
+</ul>
+<p><code>start_date_basis</code> says which of these was used. <code>inferred_start_date</code> keeps the authorisation date even when a recruitment start is used instead. A EudraCT number is one Registry Record with all its countries combined, and its study type is always interventional, because the register holds only interventional trials.</p>
+</section>
+
+<section id="registration-lag">
+<h2>Registration Lag</h2>
+<p>The registration date minus the start date, at the precision both share. It is negative when the record was registered before the start. <code>registration_lag</code> is in the unit named by <code>compared_precision</code>. <code>registration_lag_days</code> is filled in only when both dates have day precision: months and years are never converted to days.</p>
+<p><code>registration_lag_min_days</code> is the smallest lag in days that the published dates allow: the first day the registration date can mean, minus the last day the start date can mean. At day precision it equals the lag. For a registration date of 2018-06-15 and a start date of 2018-03, it is the days from 2018-03-31 to 2018-06-15, which is 76. The lag filters on the record list (over 0, 30 and 365 days) use it, so a record is listed under a length only if every reading of its dates supports it.</p>
+</section>
+
+<section id="order-undetermined">
+<h2>Order Undetermined</h2>
+<p>When the shared precision is month or year and both dates fall in the same month or year, the record does not show which came first. This is a state of the record, not a Flag, and it never raises Retrospective Registration. Two dates on the same day are not Order Undetermined: they count as registered on the start day.</p>
+</section>
+
+<section id="links">
+<h2>Links</h2>
+<p>A Link is an explicit reference from one Registry Record to another registry's ID. The secondary ID fields are searched for well-formed IDs:</p>
+<ul>
+<li>ClinicalTrials.gov: every secondary ID (<code>secondaryIdInfos</code>), whatever its type.</li>
+<li>EudraCT: fields A.5.2 (US NCT number) and A.5.1 (ISRCTN number), from any country.</li>
+<li>A EudraCT number is <code>YYYY-NNNNNN-CC</code> with a year starting 19 or 20, and no digits joined on before or after. A longer CTIS number is not read as one.</li>
+<li>An NCT number is NCT and eight digits, in upper or lower case. Typographic dashes are read as hyphens.</li>
+</ul>
+<p>A Link is made when the ID belongs to a record of another registry in the same snapshot. One side naming the other is enough. Titles, sponsors and dates are never used to match records.</p>
+</section>
+
+<h2>Flags</h2>
+<p>Each Flag is to be hand-checked: a person compares a random sample of flagged records with their source and counts how many show a real anomaly, how many a data error, and how many can't be told. The result is given under the Flag.</p>
+{% for rule, text in rule_texts.items() %}
+<section id="{{ rule }}" class="rule-text">
+<h3>{{ text.name }}</h3>
+<p>{{ text.summary }}</p>
+<ol id="{{ rule }}-method">
+{% for step in text.method %}
+<li>{{ step }}</li>
+{% endfor %}
+</ol>
+{% if rule in hand_checks %}
+{% with check = hand_checks[rule] %}
+<p class="hand-check">Hand-checked {{ check.date }}: {{ check.sample_size }} records with this Flag compared with their source. {{ check.real_anomaly }} real anomaly, {{ check.data_error }} data error, {{ check.cannot_tell }} can't tell. Sample: {% if check.sample | http_url %}<a href="{{ check.sample }}">{{ check.sample }}</a>{% else %}{{ check.sample }}{% endif %}</p>
+{% endwith %}
+{% else %}
+<p class="hand-check">Not hand-checked yet.</p>
+{% endif %}
+</section>
+{% endfor %}
+
+<section id="limits">
+<h2>Known limits</h2>
+<ul>
+<li>A Start-date Conflict Flag is possible only where both registries publish an actual start date. For EudraCT that means trials with posted results that give a recruitment start. No such Flag on other records says nothing about whether their dates agree.</li>
+<li>Retrospective Registration is computed for each Registry Record, not for each Study. A EudraCT record can carry it although the Study was registered on time in another registry, and so can a ClinicalTrials.gov record. Check the Study's other records before drawing a conclusion.</li>
+<li>A EudraCT entry date is when a national authority entered the trial. The database was not open to the public at first, so an early entry date does not show that the Study was publicly registered then.</li>
+<li>Where EudraCT publishes no recruitment start, Retrospective Registration rests on an authorisation date and says little about when recruitment began.</li>
+<li>The primary-outcome count is compared with the current protocol section, which can be edited when results are posted. Earlier versions are not read, so a record without this Flag can still have changed its outcomes.</li>
+<li>Many older ClinicalTrials.gov records give a start date with no type, or only a month. Flags on them state that, and are less certain.</li>
+<li>Links depend on what the records list. A Study whose records do not name each other is not Linked.</li>
+</ul>
+<p>Which registries are included, and what that leaves out, is on the <a href="coverage.html">coverage page</a>.</p>
+</section>
+{% endblock %}

@@ -20,7 +20,7 @@ registration-scanner = "registration_scanner.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"registration_scanner.site" = ["templates/*.html", "templates/flags/*.html", "static/*"]
+"registration_scanner.site" = ["templates/*.html", "templates/flags/*.html", "static/*", "content/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,10 @@
+/* Methods, coverage and corrections pages. */
+main { max-width: 46rem; }
+main > section { margin-top: 2rem; }
+li { margin-bottom: .35rem; }
+code, li, p { overflow-wrap: anywhere; }
+.rule-text { padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 6px; margin: 1rem 0; }
+.hand-check { padding: .5rem .75rem; background: var(--soft); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; }
+th, td { padding: .35rem .75rem .35rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
