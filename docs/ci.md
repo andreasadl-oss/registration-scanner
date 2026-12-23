@@ -38,4 +38,6 @@ A stopped run leaves the last deployed site in place.
   Conflict Flags yet.
 - GitHub switches off schedules in a public repository after 60 days without activity in it.
 - GitHub sends the failure of a scheduled run to the person who last changed its schedule.
+- With every Flag published, the site is 853 MB in 311,195 record pages, but 1,135 MB as the packed
+  upload, over the 1 GB limit (measured 2026-12-23). `check_release.py` refuses it, so #32 is needed.
 - GitHub stops a Pages deployment after 10 minutes. The very many files before #32 may not fit in that.

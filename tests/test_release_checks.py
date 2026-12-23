@@ -60,3 +60,11 @@ def test_release_check_refuses_incomplete_undated_and_oversized_builds():
     assert len(problems(100, 50)) == 1
     assert len(problems(100, 100, 960_000_000)) == 1
     assert problems(0, 0)
+
+
+def test_site_size_counts_what_packing_adds_to_small_files(tmp_path):
+    (tmp_path / "records").mkdir()
+    (tmp_path / "records" / "a.html").write_bytes(b"x")
+    (tmp_path / "b.html").write_bytes(b"x" * 513)
+
+    assert check_release.packed_size(tmp_path) == (512 + 512) + (512 + 1024)
