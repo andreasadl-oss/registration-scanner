@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import shutil
 from pathlib import Path
@@ -70,9 +71,10 @@ def _environment(data: dict, sources: list[dict]) -> Environment:
 
 
 def _write_json(path: Path, data: dict) -> None:
+    """Write compact JSON, gzipped if the path ends in .gz (without a timestamp, so a rebuild is identical)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    path.write_text(text, encoding="utf-8")
+    body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
+    path.write_bytes(gzip.compress(body, mtime=0) if path.suffix == ".gz" else body)
 
 
 def build_site(
@@ -104,7 +106,7 @@ def build_site(
     pages.write(env, out, page_content)
     record_page.write(env, out, shown, flags)
     _write_json(out / "data" / "list.json", listing.list_data(shown, flags))
-    _write_json(out / "data" / "flags.json", download.download_data(data, shown, sources))
+    _write_json(out / download.PATH, download.download_data(data, shown, sources))
     for name, shard in lookup.lookup_shards(data["records"], shown_keys).items():
         _write_json(out / "lookup" / f"{name}.json", shard)
     return len(shown)

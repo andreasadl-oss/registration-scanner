@@ -7,6 +7,8 @@ from pathlib import Path
 
 from jinja2 import Environment
 
+from . import download
+
 
 @dataclass(frozen=True)
 class SitePage:
@@ -25,7 +27,7 @@ PAGES = [
 NAV = [
     *((page.path, page.label) for page in PAGES),
     ("index.html#lookup", "Look up an ID"),
-    ("data/flags.json", "Download"),
+    (download.PATH, "Download"),
 ]
 
 

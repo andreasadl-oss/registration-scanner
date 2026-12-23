@@ -7,7 +7,7 @@ what the dataset says.
     record_page.py  which records get a page, and what it shows
     listing.py      data/list.json, rendered by static/list.js
     lookup.py       lookup/NNN.json, read by static/lookup.js
-    download.py     data/flags.json, the published Flag dataset
+    download.py     data/flags.json.gz, the published Flag dataset
     coverage.py     the registries on the coverage page
     report.py       the "report an error" link
     content/        hand-check results and corrections: JSON files people edit

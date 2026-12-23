@@ -1,5 +1,6 @@
 """Smoke tests: the static site builds from a small Flag dataset."""
 
+import gzip
 import json
 from pathlib import Path
 
@@ -122,8 +123,8 @@ def test_lookup_index_tells_records_with_a_page_from_records_without_a_flag(site
 
 
 def test_download_holds_flags_and_the_records_they_rest_on(site):
-    assert "data/flags.json" in Page(site / "index.html").links
-    published = json.loads((site / "data" / "flags.json").read_text())
+    assert "data/flags.json.gz" in Page(site / "index.html").links
+    published = json.loads(gzip.decompress((site / "data" / "flags.json.gz").read_bytes()))
     dataset = json.loads(DATASET.read_text())
 
     assert published["flags"] == dataset["flags"]
@@ -143,7 +144,8 @@ def test_download_holds_flags_and_the_records_they_rest_on(site):
 def test_no_page_or_data_ranks_records(site):
     # ADR 0001: nothing is labelled priority, suspicion, risk or score.
     for path in site.rglob("*.*"):
-        text = path.read_text().lower()
+        body = path.read_bytes()
+        text = (gzip.decompress(body) if path.suffix == ".gz" else body).decode().lower()
         for word in ("priority", "suspicio", "risk", "score"):
             assert word not in text, f"{word} in {path.name}"
 

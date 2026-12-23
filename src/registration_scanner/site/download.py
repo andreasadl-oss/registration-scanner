@@ -1,12 +1,15 @@
-"""data/flags.json: the published Flag dataset.
+"""data/flags.json.gz: the published Flag dataset.
 
 The pipeline's dataset (see ../dataset.py) limited to the records with a page,
 plus the notice, the terms and the attribution, because the file is reused without the site.
+It is gzipped because it is by far the largest file at full registry size (docs/site-scale.md).
 """
 
 from __future__ import annotations
 
 from . import wording
+
+PATH = "data/flags.json.gz"  # from the site root
 
 
 def download_data(data: dict, shown: list[dict], sources: list[dict]) -> dict:

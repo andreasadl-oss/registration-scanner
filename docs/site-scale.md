@@ -5,11 +5,11 @@ listed** (120,000 with a Flag, 30,000 Order Undetermined). Only listed records g
 
 | Measure | Result |
 | --- | --- |
-| Site build | 54 s |
-| Total site size | 619 MB in 150,269 files (GitHub Pages allows 1 GB) |
+| Site build | 53 s |
+| Total site size | 447 MB in 150,269 files (GitHub Pages allows 1 GB) |
 | Record page | 2.8 KB on average, 3.7 KB at most |
 | `data/list.json` | 9.5 MB, 0.8 MB gzipped |
-| `data/flags.json` (the download) | 178 MB |
+| `data/flags.json.gz` (the download) | 5.6 MB, from 178 MB of JSON (see the note on repeats below) |
 | Largest lookup file | 32 KB |
 
 The list page in Chromium, each figure the median of 5 fresh page loads:
@@ -28,7 +28,7 @@ The list page in Chromium, each figure the median of 5 fresh page loads:
 - **Machine:** a 4-core 2.8 GHz Xeon cloud container. The build is one timed run of the last
   command, reading the dataset included.
 - **Sizes:** the sum of the file sizes (`du -sb OUT`), and `gzip -c` for the gzipped size. Space
-  used on disk is larger (815 MB here), because there are many small files.
+  used on disk is larger, because there are many small files.
 - **Load time:** Chromium 159, headless, driven by Playwright. The site was served over HTTP from
   the same machine, gzipped as GitHub Pages does. The time runs from the start of navigation until
   the filters are shown and the browser has drawn the next frame. Each load used a new browser
@@ -38,5 +38,6 @@ The list page in Chromium, each figure the median of 5 fresh page loads:
   observational only, sort by number of Flags, start year from 2015.
 - **Throttling:** Chromium's own CPU and network emulation.
 
-The records are copies of the spike snapshot's records, so sizes are close to real ones, but the
+The records are copies of the spike snapshot's records, so uncompressed sizes are close to real
+ones, but gzipped sizes are flattered by the repeats. The
 share of listed records is an estimate, not a finding about the registry.

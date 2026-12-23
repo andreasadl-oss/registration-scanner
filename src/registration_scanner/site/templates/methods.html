@@ -5,7 +5,7 @@
 {% endblock %}
 {% block main %}
 <h1>Methods</h1>
-<p>A Flag is raised by a fixed rule on the text of a Registry Record. The same snapshot always gives the same Flags. This page describes every rule in enough detail to compute it again. Names such as <code>start_date_basis</code> are fields in the <a href="data/flags.json">downloadable Flag dataset</a>.</p>
+<p>A Flag is raised by a fixed rule on the text of a Registry Record. The same snapshot always gives the same Flags. This page describes every rule in enough detail to compute it again. Names such as <code>start_date_basis</code> are fields in the <a href="data/flags.json.gz">downloadable Flag dataset</a>.</p>
 <ul>
 <li>Shared steps: <a href="#dates">dates and precision</a>, <a href="#registration-date">registration date</a>, <a href="#start-date">start date</a>, <a href="#registration-lag">Registration Lag</a>, <a href="#order-undetermined">Order Undetermined</a>, <a href="#links">Links</a></li>
 <li>Flags: {% for rule, text in rule_texts.items() %}<a href="#{{ rule }}">{{ text.name }}</a>{{ ", " if not loop.last }}{% endfor %}</li>
