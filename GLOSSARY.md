@@ -27,7 +27,7 @@ A Possible Match that a person has confirmed by hand, recorded with who confirme
 _Avoid_: Manual link, confirmed match
 
 **Unresolved Group**:
-Registry Records joined by Links in which one registry appears more than once, for example two ClinicalTrials.gov records that list the same EudraCT number. They may be several Studies, so the group is shown as such and gets no Study-level result.
+Registry Records joined by Links in which one registry appears more than once, for example two ClinicalTrials.gov records that list the same EudraCT number. They may be several Studies, so the group is shown as such, gets no Study-level result (it is Not Assessed) and raises no Conflict Flags.
 _Avoid_: Duplicate, cluster
 
 **Conflict Flag**:
@@ -45,7 +45,7 @@ A Flag that rests on one Registry Record alone.
 _Avoid_: R flag
 
 **Study Flag**:
-A Flag that rests on comparing the Linked Registry Records of one Study. It states what those records say together, and only for the registries covered.
+A Flag that rests on all the Registry Records we have for one Study, which may be only one. It states what those records say together and how many registries it rests on, never that it holds everywhere.
 _Avoid_: S flag, trial flag
 
 **Registration Lag**:
@@ -59,6 +59,10 @@ _Avoid_: Late registration, non-prospective registration
 **Study-level Retrospective Registration**:
 A Study Flag raised when the earliest public registration among a Study's Registry Records is later than every actual start date they publish. If the published dates give different answers, the result is "depends on which start date" and no Flag is raised.
 _Avoid_: Late everywhere
+
+**Not Assessed**:
+The Study-level state used when the Registry Records we have don't give an answer. It always comes with its reason, for example that none of them gives a start date marked as actual. It describes our data, not whether the answer can be known.
+_Avoid_: Undeterminable, can't be determined, unknown
 
 **Pre-mandate Study**:
 A study that started before prospective registration became an ICMJE requirement (2005). Its Retrospective Registration is reported separately, because registering afterwards was then expected rather than anomalous.
