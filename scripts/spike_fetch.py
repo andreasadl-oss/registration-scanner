@@ -25,7 +25,7 @@ import sys
 import urllib.parse
 from pathlib import Path
 
-from registration_scanner.linker import referenced_ids
+from registration_scanner.linker import is_eudract_number, referenced_ids
 from registration_scanner.sources import store
 from registration_scanner.sources.base import http_get_json
 from registration_scanner.sources.clinicaltrials_gov import API, ClinicalTrialsGovSource
@@ -35,8 +35,7 @@ FRAME_FILTER = "AREA[SecondaryIdType]EUDRACT_NUMBER"
 
 
 def eudract_numbers(text: str) -> list[str]:
-    # CTIS numbers have the same form, with a 5 after the year.
-    return sorted(i for i in referenced_ids(text) if i[0].isdigit() and i[5] != "5")
+    return sorted(filter(is_eudract_number, referenced_ids(text)))
 
 
 def frame() -> list[dict]:

@@ -20,7 +20,6 @@
         },
         "trialInformation": {
           "trialDuration": {
-            "estimatedEndDate": "2028-06-30",
             "estimatedRecruitmentStartDate": "2027-02-01"
           }
         }
@@ -29,8 +28,5 @@
     "eudraCt": {}
   },
   "ctNumber": "2024-599904-14-00",
-  "ctStatus": "Authorised",
-  "decisionDate": "2026-08-20T11:25:08.731",
-  "trialRegion": "EEA",
-  "trialRegionCode": 1
+  "trialRegion": "EEA"
 }

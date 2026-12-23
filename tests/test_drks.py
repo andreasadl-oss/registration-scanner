@@ -5,7 +5,7 @@ fields, "No Entry" placeholders and ISO dates, reduced to the sections that are 
 and IDs are invented.
 """
 
-from conftest import flags_for, record
+from conftest import flags_for, links_of, record
 
 CONFLICT = "start_date_conflict"
 ACTUAL_BASIS = "actual study start date"
@@ -55,9 +55,20 @@ def test_a_drks_id_listed_by_the_other_registry_links_the_records(run_fixture):
     # Only NCT09000005 names the other record. 2020-05-04 against 2020-05-06 = 2 days.
     dataset = run_fixture("drks_records")
 
-    [flag] = flags_for(dataset, "drks", "DRKS09000005", CONFLICT)
+    [flag] = flags_for(dataset, "clinicaltrials_gov", "NCT09000005", CONFLICT)
     assert flag["values"]["linked_via"] == ["DRKS09000005"]
     assert flag["start_date_difference_days"] == 2
+
+
+def test_a_drks_id_written_with_a_separator_links_the_records(run_fixture):
+    # "DRKS ID 0..." is seen live.
+    dataset = run_fixture("drks_records")
+
+    assert links_of(dataset, "NCT09000006") == {
+        ("NCT09000006", "DRKS09000003", "DRKS ID 09000003"),
+        ("NCT09000006", "DRKS09000004", "DRKS 09000004"),
+        ("NCT09000006", "DRKS09000005", "DRKS-09000005"),
+    }
 
 
 def test_planned_drks_start_is_anticipated_and_raises_no_conflict_flag(run_fixture):

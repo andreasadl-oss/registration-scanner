@@ -4,7 +4,7 @@ Fixture `isrctn_records` is hand-written in the exact XML of the ISRCTN API: UTC
 elements for absent values, reduced to the elements that are stored. Studies and IDs are invented.
 """
 
-from conftest import flags_for, record
+from conftest import flags_for, links_of, record
 
 BASIS = "recruitment start date (planned or actual not stated)"
 
@@ -71,22 +71,13 @@ def test_an_empty_start_date_is_absent_not_unreadable(run_fixture):
     assert flags_for(dataset, "isrctn", "ISRCTN09000003") == []
 
 
-def links_of(dataset: dict, record_id: str) -> list[tuple[str, str, str]]:
-    """Every Link from or to a record, as (source ID, target ID, the reference that makes it)."""
-    return [
-        (link["source"]["id"], link["target"]["id"], link["via"])
-        for link in dataset["links"]
-        if record_id in (link["source"]["id"], link["target"]["id"])
-    ]
-
-
 def test_ids_an_isrctn_record_lists_link_it_to_the_other_registries(run_fixture):
     dataset = run_fixture("isrctn_records")
 
-    assert links_of(dataset, "ISRCTN09000001") == [
+    assert links_of(dataset, "ISRCTN09000001") == {
         ("ISRCTN09000001", "NCT09100001", "NCT09100001"),
         ("ISRCTN09000001", "2018-009998-15", "2018-009998-15"),
-    ]
+    }
 
 
 def test_an_isrctn_number_listed_by_another_registry_links_the_records(run_fixture):
@@ -94,11 +85,11 @@ def test_an_isrctn_number_listed_by_another_registry_links_the_records(run_fixtu
     # without the prefix. The bare "09000005" that NCT09100004 lists is not labelled as an ISRCTN.
     dataset = run_fixture("isrctn_records")
 
-    assert sorted(links_of(dataset, "ISRCTN09000004")) == [
+    assert links_of(dataset, "ISRCTN09000004") == {
         ("2018-009997-16", "ISRCTN09000004", "09000004"),
         ("NCT09100004", "ISRCTN09000004", "ISRCTN 09000004"),
-    ]
-    assert links_of(dataset, "ISRCTN09000005") == [("2018-009996-17", "ISRCTN09000005", "ISRCTN09000005")]
+    }
+    assert links_of(dataset, "ISRCTN09000005") == {("2018-009996-17", "ISRCTN09000005", "ISRCTN09000005")}
 
 
 def test_an_untyped_isrctn_start_raises_no_conflict_flag(run_fixture):

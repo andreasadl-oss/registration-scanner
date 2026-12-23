@@ -2,9 +2,9 @@
 
     PYTHONPATH=src python3 scripts/strip_personal_data.py <dir> [<dir> ...] [--check]
 
-Each <dir> is searched recursively: every `clinicaltrials_gov/*.json`, `ctis/*.json`, `drks/*.json`,
-`eudract/*.json` and `isrctn/*.json` payload goes through `registration_scanner.personal_data.strip` (the removed fields are listed
-there and in data/README.md), and every spike `eudract_results.json` (EudraCT number ->
+Each <dir> is searched recursively: every `<registry>/*.json` payload of a registry in
+`registration_scanner.personal_data.STRIPPERS` goes through its `strip` (the removed fields are
+listed there and in data/README.md), and every spike `eudract_results.json` (EudraCT number ->
 results excerpt) has its `trialInformation` stripped the same way. A file is rewritten only when
 something was removed, in the format the snapshot writer uses (payloads: indent 2, sorted keys;
 eudract_results.json: indent 1, key order kept), so the step is deterministic and stripping twice
@@ -29,7 +29,7 @@ import json
 import sys
 from pathlib import Path
 
-from registration_scanner.personal_data import CTGOV, CTIS, DRKS, EUDRACT, ISRCTN, strip, strip_results_xml
+from registration_scanner.personal_data import STRIPPERS, strip, strip_results_xml
 
 RESULTS_FILE = "eudract_results.json"
 
@@ -47,7 +47,7 @@ def strip_results_file(stored: dict) -> dict:
 
 def targets(root: Path):
     """(path, strip function, json.dumps keyword arguments) for every stored payload under root."""
-    for registry in (CTGOV, CTIS, DRKS, EUDRACT, ISRCTN):
+    for registry in STRIPPERS:
         for path in sorted(root.rglob(f"{registry}/*.json")):
             yield path, (lambda p, r=registry: strip(r, p)), {"indent": 2, "sort_keys": True}
     for path in sorted(root.rglob(RESULTS_FILE)):

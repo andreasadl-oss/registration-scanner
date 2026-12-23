@@ -25,6 +25,11 @@ class StartDateBasis(Enum):
     CTIS_START_NOT_EU_ONLY = (
         "overall start date of the trial in the EU/EEA (trial not limited to the EU/EEA, or not stated)"
     )
+    # CTIS `startDateEU` that looks reset in the transition from EudraCT (ADR 0002).
+    CTIS_START_RESET = (
+        "overall start date of the trial in the EU/EEA (on or after the CTIS decision, although the estimated "
+        "start is earlier; possibly reset in the transition from EudraCT)"
+    )
     # CTIS `estimatedRecruitmentStartDate`.
     CTIS_ESTIMATED_START = "estimated recruitment start date in the EU/EEA"
     # EudraCT authorisation stand-in: inferred, not published as a start (ADR 0002).
@@ -39,8 +44,9 @@ class StartDateBasis(Enum):
 
     @property
     def may_miss_earlier_start(self) -> bool:
-        """Whether the Study may have started earlier at sites this date does not cover (ADR 0002)."""
-        return self is StartDateBasis.CTIS_START_NOT_EU_ONLY
+        """Whether the Study may have started earlier, at sites this date does not cover or before
+        its transition from EudraCT (ADR 0002)."""
+        return self in (StartDateBasis.CTIS_START_NOT_EU_ONLY, StartDateBasis.CTIS_START_RESET)
 
 
 @dataclass(frozen=True)

@@ -4,7 +4,8 @@ Only published actual start dates are compared (ADR 0002): both records' start
 dates must be typed actual. An anticipated start, a start published with no
 type, or a start the pipeline infers (EudraCT's authorisation stand-in) never
 raises this Flag. Nor does the EU start of a CTIS trial that is not known to run
-in the EU/EEA only: the other registry gives the worldwide start.
+in the EU/EEA only (the other registry gives the worldwide start), or one that looks
+reset in the trial's transition from EudraCT.
 
 Dates are compared at the precision both share: "2019-02" and "2019-02-11"
 agree; "2019-02-11" and "2019-02-12" do not. One Flag is raised per Linked

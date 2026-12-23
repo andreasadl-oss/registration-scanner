@@ -75,11 +75,12 @@ The data are not as published. Here is a complete list of the changes.
      Everything else is removed, including title, summaries, ethics committees, trial centres,
      contacts, sponsors, funders, results and publications.
    - EU Clinical Trials Information System (CTIS) records (no CTIS data are in this repository; this
-     is what a new fetch stores): only the trial number, status, EU start date, decision dates, trial
-     region, countries outside the EEA, EudraCT number, secondary identifying numbers, estimated
-     duration, and each application's type and dates are kept (`CTIS_KEPT`), and e-mail addresses
-     inside them are removed. Everything else is removed, including titles, objectives, products,
-     sponsors and their contacts, trial sites and investigators, events, results and documents.
+     is what a new fetch stores): only the trial number, EU start date, trial region, countries
+     outside the EEA, transition status and EudraCT number, secondary identifying numbers, estimated
+     recruitment start date, and each application's type, submission date and decision date are kept
+     (`CTIS_KEPT`), and e-mail addresses inside them are removed. Everything else is removed,
+     including titles, objectives, products, sponsors and their contacts, trial sites and
+     investigators, events, results and documents.
 
    E-mail addresses were removed entirely. Before the removal they occurred in the snapshot 748
    times. None remain. (The source terms forbid using registry e-mail addresses for marketing or

@@ -27,7 +27,7 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 
-from ..dates import RegistryDate, UnparsedDate, parse_iso
+from ..dates import UnparsedDate, read_date
 from ..records import RegistryRecord, SecondaryId, StartDate, StartDateBasis, StudyType
 
 REGISTRY = "isrctn"
@@ -41,19 +41,17 @@ _STUDY_TYPES = {
 _TIME = re.compile(r"T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$")
 
 
+def _day(published: str | None) -> str:
+    """A date-time without its time."""
+    return _TIME.sub("", (published or "").strip())
+
+
 def normalise(payload: dict) -> RegistryRecord:
     trial = ET.fromstring(payload["xml"])
     unparsed: list[UnparsedDate] = []
 
-    def date(name: str, published: str | None) -> RegistryDate | None:
-        text = _TIME.sub("", (published or "").strip())
-        parsed = parse_iso(text)
-        if text and parsed is None:
-            unparsed.append(UnparsedDate(name, text))
-        return parsed
-
-    registered = date("registration_date", trial.find("isrctn").get("dateAssigned"))
-    start = date("start_date", trial.findtext("recruitmentStart"))
+    registered = read_date("registration_date", _day(trial.find("isrctn").get("dateAssigned")), None, unparsed)
+    start = read_date("start_date", _day(trial.findtext("recruitmentStart")), None, unparsed)
 
     record_id = payload["isrctn_id"]
     return RegistryRecord(

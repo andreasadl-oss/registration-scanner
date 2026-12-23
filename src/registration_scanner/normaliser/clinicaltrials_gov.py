@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ..dates import DateType, RegistryDate, UnparsedDate, parse_iso
+from ..dates import DateType, UnparsedDate, read_date
 from ..records import RegistryRecord, SecondaryId, StartDate, StartDateBasis, StudyType
 
 REGISTRY = "clinicaltrials_gov"
@@ -26,14 +26,14 @@ def normalise(payload: dict) -> RegistryRecord:
     start = status.get("startDateStruct") or {}
     raw_type = design.get("studyType")
     unparsed: list[UnparsedDate] = []
-    start_date = _date("start_date", start.get("date"), _DATE_TYPES.get(start.get("type")), unparsed)
+    start_date = read_date("start_date", start.get("date"), _DATE_TYPES.get(start.get("type")), unparsed)
 
     return RegistryRecord(
         registry=REGISTRY,
         id=ident["nctId"],
         study_type=_STUDY_TYPES.get(raw_type, StudyType.OTHER) if raw_type else None,
         # First submission is the registration date (the WHO TRDS "date of registration").
-        registration_date=_date(
+        registration_date=read_date(
             "registration_date", status.get("studyFirstSubmitDate"), DateType.ACTUAL, unparsed
         ),
         start_date=StartDate(start_date, StartDateBasis.START_DATE) if start_date else None,
@@ -49,16 +49,6 @@ def normalise(payload: dict) -> RegistryRecord:
         results_primary_outcome_count=_results_primary_count(payload) if results_posted else None,
         unparsed_dates=tuple(unparsed),
     )
-
-
-def _date(
-    field: str, text: str | None, type: DateType | None, unparsed: list[UnparsedDate]
-) -> RegistryDate | None:
-    """Parse a published date; keep the text in `unparsed` if it is not a readable date."""
-    parsed = parse_iso(text, type)
-    if parsed is None and text and text.strip():
-        unparsed.append(UnparsedDate(field, text, type))
-    return parsed
 
 
 def _results_primary_count(payload: dict) -> int:

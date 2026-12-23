@@ -5,11 +5,15 @@ keys for unpublished values, reduced to the fields that are stored. Studies and 
 """
 
 import pytest
-from conftest import flags_for, record
+from conftest import flags_for, links_of, record
 
 CONFLICT = "start_date_conflict"
 EU_ONLY_BASIS = "overall start date of the trial in the EU/EEA"
 NOT_EU_ONLY_BASIS = "overall start date of the trial in the EU/EEA (trial not limited to the EU/EEA, or not stated)"
+RESET_BASIS = (
+    "overall start date of the trial in the EU/EEA (on or after the CTIS decision, although the estimated start "
+    "is earlier; possibly reset in the transition from EudraCT)"
+)
 ESTIMATED_BASIS = "estimated recruitment start date in the EU/EEA"
 
 
@@ -31,17 +35,6 @@ def test_ctis_record_publishes_its_dates_study_type_and_ids(run_fixture):
         {"id": "U1111-0000-0001", "type": "whoUniversalTrialNumber"},
     ]
     assert flags_for(dataset, "ctis", "2024-599901-11-00", "retrospective_registration") == []
-
-
-def links_of(dataset: dict, record_id: str) -> set[tuple[str, str, str]]:
-    """(source ID, target ID, reference) of every Link to or from the record, each listed once."""
-    links = [
-        (l["source"]["id"], l["target"]["id"], l["via"])
-        for l in dataset["links"]
-        if record_id in (l["source"]["id"], l["target"]["id"])
-    ]
-    assert len(links) == len(set(links))
-    return set(links)
 
 
 def test_a_transitioned_trial_links_to_its_eudract_record(run_fixture):
@@ -103,17 +96,38 @@ def test_a_start_not_known_to_be_eu_only_raises_no_conflict_flag(run_fixture, ct
     assert flags_for(dataset, "ctis", ctis_id) == []
 
 
-def test_transitioned_trial_is_measured_from_its_ctis_submission(run_fixture):
-    # Started 2019-04-03, submitted to CTIS 2024-11-20, long after its EudraCT entry (2018-12-10):
-    # 2058 days. A known artefact of the transition (ADR 0002), kept visible here.
-    # Its EudraCT recruitment start is 2019-04-01, 2 days earlier.
+def test_a_transitioned_trial_has_no_registration_date_on_its_ctis_record(run_fixture):
+    # 2024-599903-13-01 was submitted to CTIS on 2024-11-20, the day of its transition; it started
+    # 2019-04-03. Its EudraCT record keeps the date of its first registration.
     dataset = run_fixture("ctis_records")
 
-    [flag] = flags_for(dataset, "ctis", "2024-599903-13-01", "retrospective_registration")
-    assert flag["registration_lag_days"] == 2058
-    assert flags_for(dataset, "eudract", "2018-009995-18", "retrospective_registration") == []
+    ctis = record(dataset, "ctis", "2024-599903-13-01")
+    assert ctis["registration_date"] is None
+    assert ctis["registration_lag_days"] is None
+    assert flags_for(dataset, "ctis", "2024-599903-13-01", "retrospective_registration") == []
+    assert record(dataset, "eudract", "2018-009995-18")["registration_date"]["date"] == "2018-12-10"
+
+
+def test_a_transitioned_trial_with_its_original_start_still_raises_a_conflict_flag(run_fixture):
+    # Started 2019-04-03, before its CTIS decision (2025-01-13); its EudraCT recruitment start is
+    # 2019-04-01, 2 days earlier.
+    dataset = run_fixture("ctis_records")
+
+    assert record(dataset, "ctis", "2024-599903-13-01")["start_date_basis"] == EU_ONLY_BASIS
     [conflict] = flags_for(dataset, "ctis", "2024-599903-13-01", CONFLICT)
     assert conflict["start_date_difference_days"] == 2
+
+
+def test_a_start_that_looks_reset_in_the_transition_raises_no_conflict_flag(run_fixture):
+    # 2024-599907-17-00: EU start 2025-01-13, the day of its CTIS decision, but estimated 2019-03-01.
+    # Linked to NCT09200007, which started 2019-04-03.
+    dataset = run_fixture("ctis_records")
+
+    assert links_of(dataset, "2024-599907-17-00") == {("2024-599907-17-00", "NCT09200007", "NCT09200007")}
+    ctis = record(dataset, "ctis", "2024-599907-17-00")
+    assert ctis["start_date"] == {"date": "2025-01-13", "precision": "day", "type": "actual"}
+    assert ctis["start_date_basis"] == RESET_BASIS
+    assert flags_for(dataset, "ctis", "2024-599907-17-00") == []
 
 
 def test_estimated_start_is_anticipated_and_raises_no_conflict_flag(run_fixture):

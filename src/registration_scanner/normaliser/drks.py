@@ -26,7 +26,7 @@ from __future__ import annotations
 import html
 import re
 
-from ..dates import DateType, RegistryDate, UnparsedDate, parse_iso
+from ..dates import DateType, UnparsedDate, read_date
 from ..records import RegistryRecord, SecondaryId, StartDate, StartDateBasis, StudyType
 
 REGISTRY = "drks"
@@ -71,16 +71,9 @@ def normalise(payload: dict) -> RegistryRecord:
     fields = parse_fields(payload["html"])
     unparsed: list[UnparsedDate] = []
 
-    def date(label: str, name: str, type: DateType | None = None) -> RegistryDate | None:
-        text = fields.get(label)
-        parsed = parse_iso(text, type)
-        if text and parsed is None:
-            unparsed.append(UnparsedDate(name, text, type))
-        return parsed
-
-    registered = date(REGISTERED, "registration_date")
-    actual = date(ACTUAL_START, "start_date", DateType.ACTUAL)
-    planned = date(PLANNED_START, "start_date", DateType.ANTICIPATED)
+    registered = read_date("registration_date", fields.get(REGISTERED), None, unparsed)
+    actual = read_date("start_date", fields.get(ACTUAL_START), DateType.ACTUAL, unparsed)
+    planned = read_date("start_date", fields.get(PLANNED_START), DateType.ANTICIPATED, unparsed)
     start = None
     if actual:
         start = StartDate(actual, StartDateBasis.DRKS_ACTUAL_START)

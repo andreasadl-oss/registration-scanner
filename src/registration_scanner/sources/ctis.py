@@ -7,10 +7,9 @@ The public portal's own JSON API. It is undocumented, so it can change without n
    not hold gives an empty object with HTTP 200, not HTTP 404.
 2. Search: `POST search` with JSON criteria. It gives summaries (dates as
    dd/mm/yyyy), so each record found is then retrieved. It lists at most the
-   first 10,000 trials: later pages are empty and report
-   a total of 0.
+   first 10,000 records: later pages are empty and report a total of 0.
 
-Payload per trial, stored as `ctis/<CTIS number>.json`: the record's JSON,
+Payload per record, stored as `ctis/<CTIS number>.json`: the record's JSON,
 which `personal_data.strip` reduces to the fields the pipeline reads.
 
 Not exercised by the test suite. Checked against the live API on 2026-12-23
@@ -21,17 +20,14 @@ from __future__ import annotations
 
 import json
 import urllib.parse
-from typing import Callable, Iterable, Iterator
 
-from .base import Fetched, http_get
+from .base import HttpRequest, SearchThenFetchSource, http_get
 
 API = "https://euclinicaltrials.eu/ctis-public-api"
 PAGE_SIZE = 100
 
-HttpRequest = Callable[..., "bytes | None"]  # (url, headers=..., data=None for GET, bytes for POST)
 
-
-class CTISSource:
+class CTISSource(SearchThenFetchSource):
     name = "ctis"
 
     def __init__(self, http_request: HttpRequest = http_get, base: str = API):
@@ -50,6 +46,7 @@ class CTISSource:
         return json.loads(reply)
 
     def _payload(self, ct_number: str) -> dict | None:
+        """`ct_number` is the full CTIS number, version suffix included."""
         payload = self._json(f"retrieve/{urllib.parse.quote(ct_number)}")
         if not payload:
             return None
@@ -58,7 +55,7 @@ class CTISSource:
         return payload
 
     def _search(self, query: str, limit: int | None) -> list[str]:
-        """Numbers of the matching trials, most recently decided first."""
+        """Full CTIS numbers of the records that contain all terms of `query`, most recently decided first."""
         numbers: dict[str, None] = {}
         page = 1
         while limit is None or len(numbers) < limit:
@@ -75,20 +72,8 @@ class CTISSource:
                 total = reply["pagination"]["totalRecords"]
                 if len(numbers) != total:
                     raise LookupError(
-                        f"CTIS listed {len(numbers)} trials but reports {total}; it lists at most 10,000, so narrow the query"
+                        f"CTIS listed {len(numbers)} records but reports {total}; it lists at most 10,000, so narrow the query"
                     )
                 break
             page += 1
         return list(numbers)[:limit]
-
-    def fetch_by_ids(self, ids: Iterable[str]) -> Iterator[Fetched]:
-        """`ids` are full CTIS numbers, version suffix included."""
-        for ct_number in ids:
-            yield ct_number, self._payload(ct_number)
-
-    def fetch_by_query(self, query: str, limit: int | None = None) -> Iterator[tuple[str, dict]]:
-        """`query` is the portal's "contain all of these terms" search, e.g. 'leukemia'."""
-        for ct_number in self._search(query, limit):
-            payload = self._payload(ct_number)
-            if payload is not None:
-                yield ct_number, payload

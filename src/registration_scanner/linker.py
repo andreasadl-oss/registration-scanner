@@ -32,7 +32,7 @@ _DASHES = re.compile(r"[\u2010-\u2015\u2212]")
 _EUDRACT = re.compile(r"(?<![\d-])((?:19|20)\d{2}-[0-46-9]\d{5}-\d{2})(?!-?\d)")
 _CTIS = re.compile(r"(?<![\d-])(20\d{2}-5\d{5}-\d{2})(?:-\d{2})?(?!-?\d)")
 _NCT = re.compile(r"\bNCT\d{8}\b", re.IGNORECASE)
-_DRKS = re.compile(r"\bDRKS\d{8}\b", re.IGNORECASE)
+_DRKS = re.compile(r"\bDRKS(?:[\s-]*ID)?[\s:-]*(\d{8})\b", re.IGNORECASE)
 _ISRCTN = re.compile(r"\bISRCTN[\s:-]*(\d{8})\b", re.IGNORECASE)
 # The number alone, as some EudraCT protocols give it in A.5.1 (seen live: "39058880").
 _BARE_ISRCTN = re.compile(r"(?<![\w-])\d{8}(?![\w-])")
@@ -53,9 +53,14 @@ def referenced_ids(text: str, label: str | None = None) -> set[str]:
         set(_EUDRACT.findall(text))
         | set(_CTIS.findall(text))
         | {m.upper() for m in _NCT.findall(text)}
-        | {m.upper() for m in _DRKS.findall(text)}
+        | {f"DRKS{number}" for number in _DRKS.findall(text)}
         | {f"ISRCTN{number}" for number in isrctn}
     )
+
+
+def is_eudract_number(registry_id: str) -> bool:
+    """Whether a canonical registry ID is a EudraCT number (a CTIS number has the same form)."""
+    return _EUDRACT.fullmatch(registry_id) is not None
 
 
 def link(records: list[RegistryRecord]) -> list[Link]:

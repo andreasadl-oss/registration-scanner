@@ -1,0 +1,36 @@
+{
+  "authorizedApplication": {
+    "applicationInfo": [
+      {
+        "decisionDate": "2025-01-13",
+        "submissionDate": "2024-11-20",
+        "type": "INITIAL"
+      }
+    ],
+    "authorizedPartI": {
+      "trialDetails": {
+        "clinicalTrialIdentifiers": {
+          "secondaryIdentifyingNumbers": {
+            "additionalRegistries": [],
+            "nctNumber": {
+              "id": 90007,
+              "number": "NCT09200007"
+            }
+          }
+        },
+        "trialInformation": {
+          "trialDuration": {
+            "estimatedRecruitmentStartDate": "2019-03-01"
+          }
+        }
+      }
+    },
+    "eudraCt": {
+      "eudraCtCode": "2018-009994-19",
+      "isTransitioned": true
+    }
+  },
+  "ctNumber": "2024-599907-17-00",
+  "startDateEU": "2025-01-13",
+  "trialRegion": "EEA"
+}

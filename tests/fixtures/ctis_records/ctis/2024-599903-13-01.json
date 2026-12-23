@@ -23,7 +23,6 @@
         },
         "trialInformation": {
           "trialDuration": {
-            "estimatedEndDate": "2028-06-30",
             "estimatedRecruitmentStartDate": "2019-03-01"
           }
         }
@@ -35,9 +34,6 @@
     }
   },
   "ctNumber": "2024-599903-13-01",
-  "ctStatus": "Authorised",
-  "decisionDate": "2025-01-13T11:25:08.731",
   "startDateEU": "2019-04-03",
-  "trialRegion": "EEA",
-  "trialRegionCode": 1
+  "trialRegion": "EEA"
 }

@@ -39,14 +39,9 @@ from __future__ import annotations
 
 import copy
 import re
+from typing import Callable
 
 from .normaliser.eudract import FIELD_START
-
-CTGOV = "clinicaltrials_gov"
-CTIS = "ctis"
-EUDRACT = "eudract"
-DRKS = "drks"
-ISRCTN = "isrctn"
 
 #: ClinicalTrials.gov paths removed (dotted, from the payload root; `[]` is every list item).
 CTGOV_REMOVED = (
@@ -78,22 +73,19 @@ DRKS_KEPT = (
 ISRCTN_KEPT = ("isrctn", "externalRefs", "primaryStudyDesign", "recruitmentStart")
 
 _PART_ONE = "authorizedApplication.authorizedPartI"
-#: CTIS paths kept (as `CTGOV_REMOVED`): the ones the normaliser reads, plus the trial's status,
-#: region code and decision dates, which say how to read those.
+#: CTIS paths kept (as `CTGOV_REMOVED`): the ones the normaliser reads.
 CTIS_KEPT = (
     "ctNumber",
-    "ctStatus",
     "startDateEU",
-    "decisionDate",
     "trialRegion",
-    "trialRegionCode",
-    "authorizedApplication.eudraCt",
+    "authorizedApplication.eudraCt.isTransitioned",
+    "authorizedApplication.eudraCt.eudraCtCode",
     "authorizedApplication.applicationInfo[].type",
     "authorizedApplication.applicationInfo[].submissionDate",
     "authorizedApplication.applicationInfo[].decisionDate",
     f"{_PART_ONE}.rowCountriesInfo",
     f"{_PART_ONE}.trialDetails.clinicalTrialIdentifiers.secondaryIdentifyingNumbers",
-    f"{_PART_ONE}.trialDetails.trialInformation.trialDuration",
+    f"{_PART_ONE}.trialDetails.trialInformation.trialDuration.estimatedRecruitmentStartDate",
 )
 
 # A blank line, a line that starts a field (the normaliser's rule) or a
@@ -107,32 +99,13 @@ _RESULTS_ELEMENT = re.compile(
 _DRKS_SECTION = re.compile(r"<h([34])\b[^>]*>\s*([^<]*?)\s*</h\1>.*?(?=<h[1-6]\b|\Z)", re.DOTALL)
 _ISRCTN_ROOT = re.compile(r"<trial\b[^>]*>")
 _ISRCTN_ELEMENT = re.compile(r"<(" + "|".join(ISRCTN_KEPT) + r")(?:\s[^>]*)?(?:/>|>.*?</\1>)", re.DOTALL)
-_EMAIL = re.compile(r"[\w.%+-]+@[\w.-]+\.\w{2,}")
-
-
-def strip(registry: str, payload: dict) -> dict:
-    """A copy of a raw payload without personal and contact data (see module doc).
-
-    Payloads of registries without rules are returned unchanged (copied).
-    """
-    payload = copy.deepcopy(payload)
-    if registry == CTGOV:
-        for path in CTGOV_REMOVED:
-            _remove(payload, path.replace("[]", ".[]").split("."))
-    elif registry == CTIS:
-        payload = _without_emails(_keep(payload, [path.replace("[]", ".[]").split(".") for path in CTIS_KEPT]))
-    elif registry == EUDRACT:
-        protocols = payload.get("protocols")
-        if isinstance(protocols, dict):
-            payload["protocols"] = {cc: strip_protocol_text(t) for cc, t in protocols.items()}
-        results = payload.get("results")
-        if isinstance(results, dict) and isinstance(results.get("trialInformation"), str):
-            results["trialInformation"] = strip_results_xml(results["trialInformation"])
-    elif registry == DRKS:
-        payload["html"] = strip_drks_page(payload["html"])
-    elif registry == ISRCTN:
-        payload["xml"] = strip_isrctn_xml(payload["xml"])
-    return payload
+# An e-mail address, also with "@" or an apostrophe as a character reference, or written "x (at) y (dot) de".
+_APOSTROPHE = r"(?:['\u2019]|&(?:apos|rsquo|#0*39|#x0*27);)"
+_AT = r"(?:@|&(?:commat|#0*64|#x0*40);|\s*[(\[{]\s*at\s*[)\]}]\s*)"
+_DOT = r"(?:\.|\s*[(\[{]\s*dot\s*[)\]}]\s*)"
+_EMAIL = re.compile(
+    rf"(?<![\w.%+-])[\w.%+-]+(?:{_APOSTROPHE}[\w.%+-]+)*{_AT}[\w-]+(?:{_DOT}[\w-]+)*{_DOT}\w{{2,}}", re.IGNORECASE
+)
 
 
 def _remove(node, keys: list[str]) -> None:
@@ -206,3 +179,56 @@ def strip_isrctn_xml(xml: str) -> str:
     root = _ISRCTN_ROOT.search(xml).group(0)
     kept = (_EMAIL.sub("", m.group(0)) for m in _ISRCTN_ELEMENT.finditer(xml))
     return "\n".join((root, *kept, "</trial>")) + "\n"
+
+
+def _paths(dotted: tuple[str, ...]) -> list[list[str]]:
+    return [path.replace("[]", ".[]").split(".") for path in dotted]
+
+
+def _strip_ctgov(payload: dict) -> dict:
+    for path in _paths(CTGOV_REMOVED):
+        _remove(payload, path)
+    return payload
+
+
+def _strip_ctis(payload: dict) -> dict:
+    return _without_emails(_keep(payload, _paths(CTIS_KEPT)))
+
+
+def _strip_eudract(payload: dict) -> dict:
+    protocols = payload.get("protocols")
+    if isinstance(protocols, dict):
+        payload["protocols"] = {cc: strip_protocol_text(t) for cc, t in protocols.items()}
+    results = payload.get("results")
+    if isinstance(results, dict) and isinstance(results.get("trialInformation"), str):
+        results["trialInformation"] = strip_results_xml(results["trialInformation"])
+    return payload
+
+
+def _strip_drks(payload: dict) -> dict:
+    return {**payload, "html": strip_drks_page(payload["html"])}
+
+
+def _strip_isrctn(payload: dict) -> dict:
+    return {**payload, "xml": strip_isrctn_xml(payload["xml"])}
+
+
+#: Every registry whose payloads may be stored, with its rules (see module doc). Each function
+#: gets a payload it may change.
+STRIPPERS: dict[str, Callable[[dict], dict]] = {
+    "clinicaltrials_gov": _strip_ctgov,
+    "ctis": _strip_ctis,
+    "drks": _strip_drks,
+    "eudract": _strip_eudract,
+    "isrctn": _strip_isrctn,
+}
+
+
+def strip(registry: str, payload: dict) -> dict:
+    """A copy of a raw payload without personal and contact data (see module doc).
+
+    A registry without rules is an error, so that no payload is stored unstripped.
+    """
+    if registry not in STRIPPERS:
+        raise ValueError(f"No personal-data rules for registry {registry!r}: add them to STRIPPERS")
+    return STRIPPERS[registry](copy.deepcopy(payload))

@@ -28,13 +28,10 @@ import http.cookiejar
 import re
 import urllib.parse
 import urllib.request
-from typing import Callable, Iterable, Iterator
 
-from .base import Fetched, http_get
+from .base import HttpRequest, SearchThenFetchSource, http_get
 
 BASE = "https://drks.de/search/en"
-
-HttpRequest = Callable[..., "bytes | None"]  # (url, data=None for GET, form bytes for POST)
 
 _MAIN = re.compile(r"<main\b.*?</main>", re.DOTALL)
 _NOT_FOUND = "No study data for the given DRKS ID"
@@ -76,7 +73,7 @@ def _selected_options(page: str) -> dict[str, str]:
     }
 
 
-class DRKSSource:
+class DRKSSource(SearchThenFetchSource):
     name = "drks"
 
     def __init__(self, http_request: HttpRequest | None = None, base: str = BASE):
@@ -128,15 +125,3 @@ class DRKSSource:
                 "jakarta.faces.ViewState": html.unescape(_find(_VIEW_STATE, page, "view state").group(1)),
             }
             page = self._page(f"{self._base}/results", form)
-
-    def fetch_by_ids(self, ids: Iterable[str]) -> Iterator[Fetched]:
-        for drks_id in ids:
-            yield drks_id, self._payload(drks_id)
-
-    def fetch_by_query(self, query: str, limit: int | None = None) -> Iterator[tuple[str, dict]]:
-        """`query` is the register's search term, e.g. 'leukemia'."""
-        # The whole search first: its pages live in the session, which record pages also use.
-        for drks_id in self._search(query, limit):
-            payload = self._payload(drks_id)
-            if payload is not None:
-                yield drks_id, payload
