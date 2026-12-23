@@ -4,17 +4,17 @@ from __future__ import annotations
 
 from collections import Counter
 
-from . import wording
+from ..registries import registry_name
 
 # Registries this project knows of, by source name, with why one missing from the dataset
 # matters. One that is in the dataset is listed as covered and its note is not shown.
 _KNOWN = {
     "clinicaltrials_gov": (
-        wording.registry_text("clinicaltrials_gov").name,
+        registry_name("clinicaltrials_gov"),
         "the United States registry, also used for studies elsewhere.",
     ),
     "eudract": (
-        wording.registry_text("eudract").name,
+        registry_name("eudract"),
         "EudraCT records of trials of medicines in the EU and EEA.",
     ),
     "ctis": (

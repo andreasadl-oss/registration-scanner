@@ -11,7 +11,7 @@
 <h2>Covered registries</h2>
 <ul>
 {% for registry in coverage.covered %}
-<li>{{ registry.name }} <span>{{ registry.records }} record{{ "" if registry.records == 1 else "s" }} in the snapshot{% if registry.fetched %}, fetched {{ registry.fetched }}{% endif %}</span></li>
+<li>{{ registry.name }}: {{ registry.records }} record{{ "" if registry.records == 1 else "s" }} in the snapshot{% if registry.fetched %}, fetched {{ registry.fetched }}{% endif %}</li>
 {% endfor %}
 </ul>
 </section>

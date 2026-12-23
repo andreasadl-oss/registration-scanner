@@ -78,8 +78,10 @@ RULES: dict[str, RuleText] = {
             "Compare the two start dates at the precision both share. The Flag is raised when "
             "they differ by any amount: 2019-02 and 2019-02-11 agree, 2019-02-11 and 2019-02-12 "
             "do not.",
-            "One Flag is raised per pair and shown on both records. When both dates have day "
-            "precision, it also gives the difference in days (start_date_difference_days).",
+            "One Flag is raised per pair and shown on both records. It gives the difference "
+            "(start_date_difference) in the unit named by compared_at, in days only when both "
+            "dates have day precision (start_date_difference_days), and every reference the Link "
+            "rests on (linked_via).",
         ),
     ),
     primary_outcome_count_differs.RULE: RuleText(

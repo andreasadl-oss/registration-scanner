@@ -228,8 +228,8 @@ def test_coverage_page_lists_covered_and_uncovered_registries(build):
     page = Sections(build() / "coverage.html")
 
     covered, uncovered = page.text("covered"), page.text("uncovered")
-    assert "ClinicalTrials.gov 5 records" in covered
-    assert "EU Clinical Trials Register 1 record" in covered
+    assert "ClinicalTrials.gov: 5 records" in covered
+    assert "EU Clinical Trials Register: 1 record" in covered
     for registry in ("ISRCTN", "DRKS", "CTIS", "WHO ICTRP"):
         assert registry in uncovered and registry not in covered
     assert "not a complete picture" in page.text()
@@ -243,7 +243,7 @@ def test_coverage_follows_the_sources_in_the_dataset(build):
     dataset["flags"] = []
     page = Sections(build(dataset) / "coverage.html")
 
-    assert "ISRCTN 0 records" in page.text("covered")
+    assert "ISRCTN: 0 records" in page.text("covered")
     assert "ISRCTN" not in page.text("uncovered")
     assert "EU Clinical Trials Register" in page.text("uncovered")
 
