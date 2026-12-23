@@ -337,13 +337,25 @@ empty record.
 
 ## Data sources and attribution
 
-- ClinicalTrials.gov data: U.S. National Library of Medicine, retrieved 2026-12-20 through the API
-  v2 (public domain in the U.S.).
-- EU Clinical Trials Register (EudraCT) data: © European Medicines Agency, retrieved 2026-12-20
-  from https://www.clinicaltrialsregister.eu. The source is acknowledged here because the EMA's
-  legal notice permits reuse on that condition; check the current notice before redistributing.
-  EMA is not responsible for this analysis.
-- The committed snapshot (`data/snapshots/spike-2026-12-20.tar.gz`, about 3.6 MB) holds these
-  payloads as fetched. EUCTR protocol texts are verbatim, and the results are reduced to their
-  `<trialInformation>` element. `docs/plan.md` says the project publishes derived Flags plus
-  links, not bulk copies of records. This snapshot is kept only so the spike can be reproduced.
+- **ClinicalTrials.gov**, a United States Government database operated by the U.S. National Library of
+  Medicine. Retrieved 2026-12-20 12:08 UTC through the API v2. The data are free to use, but they
+  carry an international copyright outside the United States, and some may be subject to
+  third-party copyright. The date ClinicalTrials.gov last processed each record is in the record
+  (`lastUpdatePostDateStruct`).
+- **EU Clinical Trials Register**, © European Medicines Agency, retrieved 2026-12-20 (protocols
+  12:31 UTC, results later that day) from https://www.clinicaltrialsregister.eu. EMA is acknowledged
+  as the source.
+- Neither source endorses this analysis or is responsible for it. Both disclaim liability for any
+  use of their data.
+- The committed snapshot (`data/snapshots/spike-2026-12-20.tar.gz`, about 3.0 MB) is a dated copy and
+  is not kept current. For current data, use the registries. It is not covered by the code
+  licence, and no proprietary rights are asserted. It is modified from the payloads as fetched:
+  - Personal and contact data were removed (names, e-mail addresses, telephone and fax numbers;
+    CT.gov site lists and citation texts). Removing them changes none of the numbers in this report.
+  - EUCTR protocol texts are otherwise verbatim.
+  - The results are reduced to their `<trialInformation>` element.
+
+  `data/README.md` lists every modification, gives the access dates, and states the disclaimers and
+  source terms. A copy is in the archive as `NOTICE.md`.
+- `docs/plan.md` says the project publishes derived Flags plus links, not bulk copies of records.
+  This snapshot is kept only so the spike can be reproduced.
