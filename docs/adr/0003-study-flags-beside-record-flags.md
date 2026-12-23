@@ -22,5 +22,5 @@ The Study-level rules are conservative, because a Study Flag is a stronger state
 - 32 of 148 Linked Studies (22%) publish no start date marked as actual, so they get no Study-level answer. This falls mostly on older records.
 - Unresolved Groups are rare: of 18,215 groups formed from ClinicalTrials.gov records listing a EudraCT number (queried 2026-12-23), 219 (1.2%) have more than two members. The share may change as registries are added.
 - Study-level results cover only the registries we have. A Study may have been registered on time in one we don't. In the snapshot, 11 of the 12 Studies flagged as late were found in one registry only, and all 11 list a EudraCT number we have no record for.
-- The dashboard lists one row per Study, not per Registry Record. A separate record view may be added later.
+- The dashboard's default list has one row per Study. The list of Registry Records stays as a second view.
 - Conflict Flags compare two records, so they are Study Flags.
