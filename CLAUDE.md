@@ -13,3 +13,7 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 Single-context: one root `GLOSSARY.md` and `docs/adr/`, both created when first needed. See `docs/agents/domain.md`.
+
+### Registries
+
+Before working on a registry source, a normaliser, the Linker or date comparisons, read `docs/registries.md`: what each registry's dates mean, the maintainer's decisions, and what must happen before data are collected or published at scale.
