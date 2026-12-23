@@ -17,7 +17,7 @@ _KNOWN = {
     "ictrp": (
         "the World Health Organization's search portal, and the registries reachable only through "
         "it. It combines national and regional registries, such as those of China, India, Japan, Iran, Brazil, Australia and New Zealand, and the "
-        "Pan African registry. This project does not have its full dataset.",
+        "Pan African registry. This project does not have its full dataset."
     ),
 }
 

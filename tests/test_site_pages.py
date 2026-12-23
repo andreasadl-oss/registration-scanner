@@ -202,6 +202,13 @@ def test_coverage_page_lists_covered_and_uncovered_registries(build):
     assert "registered late" not in page.text and "Retrospective Registration" in uncovered
 
 
+def test_coverage_page_shows_the_ictrp_note_as_plain_text(build):
+    uncovered = Page(build() / "coverage.html").parts["uncovered"].text
+
+    assert "the World Health Organization's search portal" in uncovered
+    assert "(\"the World" not in uncovered and "('the World" not in uncovered
+
+
 def test_coverage_follows_the_sources_in_the_dataset(build):
     dataset = json.loads(DATASET.read_text())
     # A dataset without EudraCT but with ISRCTN: each moves to the other list.
