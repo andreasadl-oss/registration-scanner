@@ -12,6 +12,8 @@ Retrospective Registration is drawn from the Flags the list shows by default (in
 Pre-mandate Studies), and each registry gets its own file, because the start dates of the
 registries mean different things (docs/registries.md).
 
+Start-date Conflict Flags between records of an Unresolved Group are left out: ADR 0003 ends them.
+
 The sample is reproducible: Flags are ordered by a hash of the seed, the rule and the record IDs,
 and the first ones are taken. The same dataset and seed always give the same sample.
 
@@ -28,7 +30,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from registration_scanner.flags import retrospective_registration
+from registration_scanner.flags import retrospective_registration, start_date_conflict
 
 OUTCOMES = {"real anomaly": "real_anomaly", "data error": "data_error", "can't tell": "cannot_tell"}
 COLUMNS = ["n", "id", "source", "linked_id", "linked_source", "statement", "outcome", "note"]
@@ -43,6 +45,16 @@ def stratum(flag: dict) -> str | None:
     return f"{flag['rule']}.{flag['records'][0]['registry']}"
 
 
+def unresolved(links: list[dict]) -> set[tuple[str, str]]:
+    """The records in Unresolved Groups: joined by Links, with one registry more than once (ADR 0003)."""
+    group: dict[tuple[str, str], set] = {}
+    for link in links:
+        a, b = ((link[end]["registry"], link[end]["id"]) for end in ("source", "target"))
+        merged = group.get(a, {a}) | group.get(b, {b})
+        group.update(dict.fromkeys(merged, merged))
+    return {key for key, members in group.items() if len({registry for registry, _ in members}) < len(members)}
+
+
 def order(flag: dict, seed: str) -> str:
     # The description tells apart two Flags of one rule on one record.
     ids = [seed, flag["rule"], *(r["id"] for r in flag["records"]), flag["description"]]
@@ -53,14 +65,19 @@ def draw(dataset: Path, out: Path, size: int, seed: str) -> None:
     data = json.loads(dataset.read_text(encoding="utf-8"))
     urls = {(r["registry"], r["id"]): r["url"] for r in data["records"]}
     strata: dict[str, list[dict]] = {}
+    in_unresolved = unresolved(data["links"])
     for flag in data["flags"]:
+        if flag["rule"] == start_date_conflict.RULE and any(
+            (r["registry"], r["id"]) in in_unresolved for r in flag["records"]
+        ):
+            continue
         if name := stratum(flag):
             strata.setdefault(name, []).append(flag)
     out.mkdir(parents=True)  # never over a sample someone may have filled in
     summary = {"snapshot_date": data["snapshot_date"], "seed": seed, "files": {}}
     for name, flags in sorted(strata.items()):
         sample = sorted(flags, key=lambda f: order(f, seed))[:size]
-        summary["files"][f"{name}.csv"] = {"flags_in_dataset": len(flags), "sampled": len(sample)}
+        summary["files"][f"{name}.csv"] = {"flags_sampled_from": len(flags), "sampled": len(sample)}
         with (out / f"{name}.csv").open("w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
             writer.writerow(COLUMNS)

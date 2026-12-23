@@ -1,0 +1,26 @@
+{
+  "snapshot_date": "2026-12-23",
+  "seed": "17",
+  "files": {
+    "implausible_value.csv": {
+      "flags_sampled_from": 625,
+      "sampled": 50
+    },
+    "primary_outcome_count_differs.csv": {
+      "flags_sampled_from": 75,
+      "sampled": 50
+    },
+    "retrospective_registration.clinicaltrials_gov.csv": {
+      "flags_sampled_from": 168970,
+      "sampled": 50
+    },
+    "retrospective_registration.eudract.csv": {
+      "flags_sampled_from": 105,
+      "sampled": 50
+    },
+    "start_date_conflict.csv": {
+      "flags_sampled_from": 62,
+      "sampled": 50
+    }
+  }
+}
