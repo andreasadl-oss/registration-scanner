@@ -13,6 +13,10 @@ from .base import Flag, FlagContext
 RULE = "primary_outcome_count_differs"
 
 
+def _outcomes(count: int) -> str:
+    return f"{count} primary outcome{'' if count == 1 else 's'}"
+
+
 def rule(ctx: FlagContext) -> Iterator[Flag]:
     for record in ctx.records:
         registered = record.primary_outcome_count
@@ -29,7 +33,6 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
                 "results_primary_outcome_count": in_results,
             },
             description=(
-                f"{registered} primary outcomes registered, "
-                f"{in_results} primary outcomes in posted results"
+                f"{_outcomes(registered)} registered, {_outcomes(in_results)} in posted results"
             ),
         )

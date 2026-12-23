@@ -51,3 +51,19 @@ def test_start_dates_that_agree_at_the_shared_precision_raise_no_conflict_flag(r
 
     assert flags_for(dataset, "clinicaltrials_gov", "NCT04600011", "start_date_conflict") == []
     assert record(dataset, "clinicaltrials_gov", "NCT04600011")["start_date"]["precision"] == "month"
+
+
+def test_a_difference_at_month_precision_is_given_in_months_and_never_in_days(run_edited_fixture):
+    # The NCT04600011 pair above with its CT.gov start changed from "2020-05" to "2020-03".
+    # EudraCT results recruitment start 2020-05-26. By month: Mar -> May = 2 months.
+    def start_in_march(payload):
+        payload["protocolSection"]["statusModule"]["startDateStruct"]["date"] = "2020-03"
+
+    dataset = run_edited_fixture(
+        "start_date_agree", "clinicaltrials_gov/NCT04600011.json", start_in_march
+    )
+
+    [flag] = flags_for(dataset, "clinicaltrials_gov", "NCT04600011", "start_date_conflict")
+    assert flag["values"]["compared_at"] == "month"
+    assert flag["start_date_difference"] == 2
+    assert flag["start_date_difference_days"] is None

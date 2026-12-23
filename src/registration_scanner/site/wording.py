@@ -16,6 +16,7 @@ from ..flags import (
 from ..flags.implausible_value import EARLIEST_PLAUSIBLE_START_YEAR
 from ..measures import MANDATE_YEAR
 from ..records import StartDateBasis
+from ..registries import registry_name
 
 NOTICE = (
     "A Flag is a reason to check, not proof. It describes what a Registry Record says as "
@@ -134,13 +135,13 @@ class RegistryText:
 # Wording follows data/README.md, which holds the source terms in full.
 REGISTRIES: dict[str, RegistryText] = {
     "clinicaltrials_gov": RegistryText(
-        "ClinicalTrials.gov",
+        registry_name("clinicaltrials_gov"),
         "Source: ClinicalTrials.gov, a United States Government database operated by the "
         "U.S. National Library of Medicine",
         "https://clinicaltrials.gov/about-site/terms-conditions",
     ),
     "eudract": RegistryText(
-        "EU Clinical Trials Register",
+        registry_name("eudract"),
         "Source: EU Clinical Trials Register, © European Medicines Agency",
         "https://www.clinicaltrialsregister.eu/disclaimer.html",
     ),

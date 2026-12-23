@@ -47,12 +47,19 @@ def test_ctgov_actual_start_and_eudract_recruitment_start_that_differ_raise_a_co
             },
         ],
         "compared_at": "day",
-        "linked_via": ["2018-002740-82"],
+        "linked_via": [
+            {
+                "listed_in": {"registry": "clinicaltrials_gov", "id": "NCT03859973"},
+                "reference": "2018-002740-82",
+            },
+        ],
     }
+    assert flag["start_date_difference"] == 52  # in units of compared_at
     assert flag["start_date_difference_days"] == 52
     assert flag["description"] == (
         "Linked Registry Records give different actual start dates: "
-        "2019-04-15 (clinicaltrials_gov NCT03859973) and 2019-06-06 (eudract 2018-002740-82)"
+        "2019-04-15 (ClinicalTrials.gov NCT03859973) and "
+        "2019-06-06 (EU Clinical Trials Register 2018-002740-82)"
     )
 
 
@@ -78,7 +85,16 @@ def test_a_pair_linked_from_both_sides_gets_one_conflict_flag(run_fixture):
     dataset = run_fixture("eudract_recruitment_start")
 
     [flag] = flags_for(dataset, "eudract", "2019-000645-12", RULE)
-    assert flag["values"]["linked_via"] == ["2019-000645-12", "NCT03953456"]
+    assert flag["values"]["linked_via"] == [
+        {
+            "listed_in": {"registry": "clinicaltrials_gov", "id": "NCT03953456"},
+            "reference": "2019-000645-12",
+        },
+        {
+            "listed_in": {"registry": "eudract", "id": "2019-000645-12"},
+            "reference": "NCT03953456",
+        },
+    ]
     assert flag["start_date_difference_days"] == 4
 
 
