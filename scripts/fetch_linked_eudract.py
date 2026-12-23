@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import http.client
 import json
 import random
 import time
@@ -50,14 +51,21 @@ def main() -> int:
     source, stop = EudraCTSource(), time.monotonic() + args.minutes * 60
     stored = {p.stem for p in (args.snapshot / source.name).glob("*.json")}
     todo = [n for n in state["order"][: args.n] if n not in stored and n not in state["not_in_register"]]
+    failed: list[str] = []
     for i in range(0, len(todo), BATCH):
         if time.monotonic() > stop:
             break
-        fetched = list(source.fetch_by_ids(todo[i : i + BATCH]))
+        fetched = []
+        for number in todo[i : i + BATCH]:
+            try:
+                fetched += source.fetch_by_ids([number])
+            except (OSError, http.client.HTTPException, LookupError) as error:
+                failed.append(number)  # not stored, so the next run tries it again
+                print(f"{number} failed: {error}", flush=True)
         store(source, fetched, args.snapshot, args.snapshot_date)
         state["not_in_register"] += [n for n, payload in fetched if payload is None]
         state_file.write_text(json.dumps(state))
-        print(f"{min(i + BATCH, len(todo))}/{len(todo)}, {len(state['not_in_register'])} not in the register", flush=True)
+        print(f"{min(i + BATCH, len(todo))}/{len(todo)}, {len(state['not_in_register'])} not in the register, {len(failed)} failed", flush=True)
     return 0
 
 
