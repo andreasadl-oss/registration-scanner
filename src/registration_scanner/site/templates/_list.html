@@ -35,7 +35,7 @@
 <ul id="list-jump" hidden></ul>
 {% for id, heading, text in [
   ("flagged", "Records with a Flag", "Every record with at least one Flag, except Pre-mandate Studies. The lag column says Order Undetermined where the record does not show which date came first."),
-  ("pre_mandate", "Pre-mandate Studies", "Records with a Flag of any kind whose start date is before prospective registration became an ICMJE requirement (2005). Registering afterwards was then expected."),
+  ("pre_mandate", "Pre-mandate Studies", "Records with a Flag of any kind whose start date is before prospective registration became an ICMJE requirement (" ~ mandate_year ~ "). Registering afterwards was then expected."),
   ("order_undetermined", "Order Undetermined", "The registration date and the start date fall in the same month or year at the precision both share, so the record does not show which came first. This is not a Flag. These records have no Flag; an Order Undetermined record with a Flag is in one of the sections above."),
 ] %}
 <section id="list-{{ id }}" aria-labelledby="heading-{{ id }}" hidden>

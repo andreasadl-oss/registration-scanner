@@ -9,6 +9,8 @@ from urllib.parse import urlsplit
 
 from jinja2 import Environment, PackageLoader, StrictUndefined
 
+from ..measures import MANDATE_YEAR
+from ..registries import registry_name
 from . import content, coverage, download, listing, lookup, pages, record_page, report, wording
 from .paths import record_path
 
@@ -50,24 +52,26 @@ def _environment(data: dict, sources: list[dict]) -> Environment:
     env.globals.update(
         amount=wording.amount,
         document_url=report.document_url,
+        mandate_year=MANDATE_YEAR,
         nav=pages.NAV,
         notice=wording.NOTICE,
         is_inferred=wording.is_inferred,
         modifications=wording.MODIFICATIONS,
         record_path=record_path,
-        registry_text=wording.registry_text,
+        registry_name=registry_name,
         report_url=report.report_url,
         rule_text=wording.rule_text,
         rule_texts=wording.RULES,
         snapshot_date=data["snapshot_date"],
         sources=sources,
+        unreadable_dates=wording.unreadable_dates,
     )
     return env
 
 
-def _write_json(path: Path, content: dict) -> None:
+def _write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(content, ensure_ascii=False, separators=(",", ":"))
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     path.write_text(text, encoding="utf-8")
 
 

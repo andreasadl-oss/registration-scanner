@@ -4,8 +4,9 @@ import json
 
 import pytest
 
+from html_page import Page
 from registration_scanner.cli import main
-from test_site import DATASET, Page
+from test_site import DATASET
 
 CT = "records/clinicaltrials_gov/NCT09000001.html"
 EUDRACT = "records/eudract/2016-000001-11.html"

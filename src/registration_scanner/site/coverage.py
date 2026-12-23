@@ -6,27 +6,17 @@ from collections import Counter
 
 from ..registries import registry_name
 
-# Registries this project knows of, by source name, with why one missing from the dataset
+# Registries this project knows of, by source name (see ../registries.py), with why one missing from the dataset
 # matters. One that is in the dataset is listed as covered and its note is not shown.
 _KNOWN = {
-    "clinicaltrials_gov": (
-        registry_name("clinicaltrials_gov"),
-        "the United States registry, also used for studies elsewhere.",
-    ),
-    "eudract": (
-        registry_name("eudract"),
-        "EudraCT records of trials of medicines in the EU and EEA.",
-    ),
-    "ctis": (
-        "CTIS",
-        "the EU's Clinical Trials Information System, which has replaced EudraCT for new trials.",
-    ),
-    "isrctn": ("ISRCTN", "a registry based in the United Kingdom, open to studies from any country."),
-    "drks": ("DRKS", "the German Clinical Trials Register."),
+    "clinicaltrials_gov": "the United States registry, also used for studies elsewhere.",
+    "eudract": "EudraCT records of trials of medicines in the EU and EEA.",
+    "ctis": "the EU's Clinical Trials Information System, which has replaced EudraCT for new trials.",
+    "isrctn": "a registry based in the United Kingdom, open to studies from any country.",
+    "drks": "the German Clinical Trials Register.",
     "ictrp": (
-        "WHO ICTRP and the registries reachable only through it",
-        "the World Health Organization's search portal combines national and regional registries, "
-        "such as those of China, India, Japan, Iran, Brazil, Australia and New Zealand, and the "
+        "the World Health Organization's search portal, and the registries reachable only through "
+        "it. It combines national and regional registries, such as those of China, India, Japan, Iran, Brazil, Australia and New Zealand, and the "
         "Pan African registry. This project does not have its full dataset.",
     ),
 }
@@ -39,13 +29,15 @@ def coverage(data: dict, sources: list[dict]) -> dict:
     return {
         "covered": [
             {
-                "name": _KNOWN[s["registry"]][0] if s["registry"] in _KNOWN else s["text"].name,
+                "name": registry_name(s["registry"]),
                 "records": counts[s["registry"]],
                 "fetched": s["fetched"],
             }
             for s in sources
         ],
         "uncovered": [
-            {"name": name, "note": note} for key, (name, note) in _KNOWN.items() if key not in present
+            {"name": registry_name(key), "note": note}
+            for key, note in _KNOWN.items()
+            if key not in present
         ],
     }

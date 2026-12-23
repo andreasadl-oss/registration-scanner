@@ -1,0 +1,42 @@
+# Site size and speed at full ClinicalTrials.gov scale
+
+Measured on 2026-12-23 with a made-up Flag dataset of **550,000 records, of which 150,000 are
+listed** (120,000 with a Flag, 30,000 Order Undetermined). Only listed records get a page.
+
+| Measure | Result |
+| --- | --- |
+| Site build | 54 s |
+| Total site size | 619 MB in 150,269 files (GitHub Pages allows 1 GB) |
+| Record page | 2.8 KB on average, 3.7 KB at most |
+| `data/list.json` | 9.5 MB, 0.8 MB gzipped |
+| `data/flags.json` (the download) | 178 MB |
+| Largest lookup file | 32 KB |
+
+The list page in Chromium, each figure the median of 5 fresh page loads:
+
+| | No throttling | 4x slower CPU, 10 Mbit/s, 40 ms latency |
+| --- | --- | --- |
+| List loaded and shown | 0.25 s | 1.8 s |
+| Changing a filter or the sorting | 0.03 to 0.10 s | 0.12 to 0.33 s |
+
+## How it was measured
+
+    python -m registration_scanner run SNAPSHOT flags.json      # the 2026-12-20 spike snapshot
+    python scripts/make_scale_dataset.py flags.json big.json
+    time python -m registration_scanner site build big.json OUT
+
+- **Machine:** a 4-core 2.8 GHz Xeon cloud container. The build is one timed run of the last
+  command, reading the dataset included.
+- **Sizes:** the sum of the file sizes (`du -sb OUT`), and `gzip -c` for the gzipped size. Space
+  used on disk is larger (815 MB here), because there are many small files.
+- **Load time:** Chromium 159, headless, driven by Playwright. The site was served over HTTP from
+  the same machine, gzipped as GitHub Pages does. The time runs from the start of navigation until
+  the filters are shown and the browser has drawn the next frame. Each load used a new browser
+  context, so nothing was cached.
+- **Filter time:** from the change of a control until the next frame was drawn, for six changes in
+  a row on each load: sort by longest lag, lag over 30 days, Retrospective Registration only,
+  observational only, sort by number of Flags, start year from 2015.
+- **Throttling:** Chromium's own CPU and network emulation.
+
+The records are copies of the spike snapshot's records, so sizes are close to real ones, but the
+share of listed records is an estimate, not a finding about the registry.

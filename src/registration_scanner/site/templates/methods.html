@@ -14,7 +14,7 @@
 
 <section id="dates">
 <h2>Dates and precision</h2>
-<p>A date is read as <code>YYYY-MM-DD</code>, <code>YYYY-MM</code> or <code>YYYY</code>, and keeps that precision: day, month or year. Missing parts are never filled in. EudraCT protocol dates written <code>DD/MM/YYYY</code> are also read, day first. Any other text is kept as published and used only by the Implausible Value Flag.</p>
+<p>A date is read as <code>YYYY-MM-DD</code>, <code>YYYY-MM</code> or <code>YYYY</code>, and keeps that precision: day, month or year. Missing parts are never filled in. EudraCT protocol dates written <code>DD/MM/YYYY</code> are also read, day first. Any other text is not read as a date. It is kept as published in <code>unparsed_dates</code>, shown on the record as published but unreadable, and checked by the Implausible Value Flag.</p>
 <p>Two dates are compared at the precision both share, which is the coarser of the two. Both are cut to that precision, then subtracted in whole days, calendar months or calendar years. 2018-04-26 against 2018-03 is 1 month. 2018-04-26 against 2018-03-20 is 37 days.</p>
 <p>A start date can carry a type from the registry: actual (it has happened) or anticipated (it is planned). ClinicalTrials.gov's <code>ESTIMATED</code> is read as anticipated. If the registry gives no type, none is assumed.</p>
 </section>
@@ -54,8 +54,8 @@
 <ul>
 <li>ClinicalTrials.gov: every secondary ID (<code>secondaryIdInfos</code>), whatever its type.</li>
 <li>EudraCT: fields A.5.2 (US NCT number) and A.5.1 (ISRCTN number), from any country.</li>
-<li>A EudraCT number is <code>YYYY-NNNNNN-CC</code> with a year starting 19 or 20, and no digits joined on before or after. A longer CTIS number is not read as one.</li>
-<li>An NCT number is NCT and eight digits, in upper or lower case. Typographic dashes are read as hyphens.</li>
+<li>A EudraCT number is <code>YYYY-NNNNNN-CC</code> with a year starting 19 or 20, with no hyphen or digit directly before it and no further digits joined on after it. So <code>EudraCT 2018-000412-31</code> and <code>2018-000412-31-DE</code> are read, but <code>EudraCT-2018-000412-31</code> is not, and neither is a longer CTIS number.</li>
+<li>An NCT number is NCT and eight digits, in upper or lower case, with no letter or digit joined on. Typographic dashes are read as hyphens.</li>
 </ul>
 <p>A Link is made when the ID belongs to a record of another registry in the same snapshot. One side naming the other is enough. Titles, sponsors and dates are never used to match records.</p>
 </section>

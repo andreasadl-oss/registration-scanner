@@ -25,16 +25,25 @@ from .base import Flag, FlagContext
 RULE = "start_date_conflict"
 
 
+@dataclass(frozen=True, order=True)
+class _LinkReference:
+    """One published reference that a Link rests on, and the record that lists it."""
+
+    registry: str
+    id: str
+    text: str  # as published
+
+    def to_json(self) -> dict:
+        return {"listed_in": {"registry": self.registry, "id": self.id}, "reference": self.text}
+
+
 @dataclass
 class _LinkedPair:
-    """Two Linked Registry Records, in registry/ID order, and every reference that Links them.
-
-    A reference is (registry and ID of the record that lists it, its text as published).
-    """
+    """Two Linked Registry Records, in registry/ID order, and every reference that Links them."""
 
     a: RegistryRecord
     b: RegistryRecord
-    via: set[tuple[str, str, str]] = field(default_factory=set)
+    via: set[_LinkReference] = field(default_factory=set)
 
 
 def _entry(r: RegistryRecord) -> dict:
@@ -52,7 +61,7 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
         a, b = sorted((link.source, link.target), key=lambda r: (r.registry, r.id))
         key = ((a.registry, a.id), (b.registry, b.id))
         linked.setdefault(key, _LinkedPair(a, b)).via.add(
-            (link.source.registry, link.source.id, link.via)
+            _LinkReference(link.source.registry, link.source.id, link.via)
         )
 
     for key in sorted(linked):
@@ -71,10 +80,7 @@ def rule(ctx: FlagContext) -> Iterator[Flag]:
             values={
                 "start_dates": [_entry(a), _entry(b)],
                 "compared_at": precision.value,
-                "linked_via": [
-                    {"listed_in": {"registry": registry, "id": id}, "reference": reference}
-                    for registry, id, reference in sorted(pair.via)
-                ],
+                "linked_via": [reference.to_json() for reference in sorted(pair.via)],
             },
             description=(
                 "Linked Registry Records give different actual start dates: "

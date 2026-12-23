@@ -44,6 +44,7 @@ def test_registry_record_carries_its_common_fields(run_fixture):
         "registration_lag_days": -55,
         "registration_lag_min_days": -55,
         "registration_order": "before_start",
+        "unparsed_dates": [],
         "pre_mandate_study": False,
         "secondary_ids": [
             {"id": "2019-001234-56", "type": "EUDRACT_NUMBER"},

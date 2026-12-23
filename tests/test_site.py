@@ -1,36 +1,14 @@
 """Smoke tests: the static site builds from a small Flag dataset."""
 
 import json
-from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
 
+from html_page import Page
 from registration_scanner.cli import main
 
 DATASET = Path(__file__).parent / "fixtures" / "site_dataset" / "flags.json"
-
-
-class Page(HTMLParser):
-    """The visible text, links and scripts of a page, as a browser would see them."""
-
-    def __init__(self, path: Path):
-        super().__init__()
-        self.links: list[str] = []
-        self.scripts: list[str | None] = []
-        self._text: list[str] = []
-        self.feed(path.read_text())
-        self.text = " ".join(" ".join(self._text).split())
-
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == "a":
-            self.links.append(attrs.get("href"))
-        if tag == "script":
-            self.scripts.append(attrs.get("src"))
-
-    def handle_data(self, data):
-        self._text.append(data)
 
 
 @pytest.fixture
@@ -156,6 +134,10 @@ def test_download_holds_flags_and_the_records_they_rest_on(site):
     # The file travels without the site, so it carries the attribution and the notice.
     assert "European Medicines Agency" in json.dumps(published["attribution"], ensure_ascii=False)
     assert "not proof" in published["notice"]
+    # The terms of data/README.md.
+    assert "not covered by the MIT licence" in published["notice"]
+    assert "no warranties, expressed or implied" in published["notice"]
+    assert "assume no liability" in published["notice"]
 
 
 def test_no_page_or_data_ranks_records(site):

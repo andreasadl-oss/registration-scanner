@@ -4,8 +4,11 @@
 <link rel="stylesheet" href="{{ root }}static/record.css">
 {% endblock %}
 {% block main %}
+{% macro dated(date, unreadable) %}
+{{ date or unreadable or "not stated" }}{% if date and unreadable %}; also {{ unreadable }}{% endif %}
+{% endmacro %}
 <h1>{{ record.id }}</h1>
-<p>Registry Record in {{ registry_text(record.registry).name }}.
+<p>Registry Record in {{ registry_name(record.registry) }}.
 {% if record.url | http_url %}
 <a href="{{ record.url }}">Open the source record</a>
 {% endif %}
@@ -13,10 +16,11 @@
 <dl>
 <dt>Study type</dt><dd>{{ record.study_type | value }}</dd>
 {% with d = record.registration_date %}
-<dt>Registration date</dt><dd>{{ d.date if d else "not stated" }}</dd>
+<dt>Registration date</dt><dd>{{ dated(d.date if d, unreadable_dates(record, "registration_date")) }}</dd>
 {% endwith %}
 {% with d = record.start_date %}
-<dt>Start date</dt><dd>{% if d %}{{ d.date }} ({{ d.type or "type not stated" }}; {{ "inferred, not published as a start date; " if is_inferred(record.start_date_basis) }}from: {{ record.start_date_basis }}){% else %}not stated{% endif %}</dd>
+{% set start %}{% if d %}{{ d.date }} ({{ d.type or "type not stated" }}; {{ "inferred, not published as a start date; " if is_inferred(record.start_date_basis) }}from: {{ record.start_date_basis }}){% endif %}{% endset %}
+<dt>Start date</dt><dd>{{ dated(start, unreadable_dates(record, "start_date")) }}</dd>
 {% endwith %}
 {% if record.compared_precision and not order_undetermined %}
 <dt>Registration Lag</dt><dd>{{ amount(record.registration_lag, record.compared_precision) }}</dd>

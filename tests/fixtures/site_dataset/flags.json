@@ -33,6 +33,7 @@
       "registration_lag_days": 37,
       "registration_lag_min_days": 37,
       "registration_order": "after_start",
+      "unparsed_dates": [],
       "pre_mandate_study": false,
       "secondary_ids": [
         {
@@ -66,6 +67,7 @@
       "registration_lag_days": -22,
       "registration_lag_min_days": -22,
       "registration_order": "before_start",
+      "unparsed_dates": [],
       "pre_mandate_study": false,
       "secondary_ids": [],
       "primary_outcome_count": null,
@@ -94,6 +96,7 @@
       "registration_lag_days": null,
       "registration_lag_min_days": -17,
       "registration_order": "order_undetermined",
+      "unparsed_dates": [],
       "pre_mandate_study": false,
       "secondary_ids": [],
       "primary_outcome_count": null,
@@ -122,6 +125,7 @@
       "registration_lag_days": null,
       "registration_lag_min_days": 75,
       "registration_order": "after_start",
+      "unparsed_dates": [],
       "pre_mandate_study": true,
       "secondary_ids": [],
       "primary_outcome_count": null,
@@ -146,6 +150,13 @@
       "registration_lag_days": null,
       "registration_lag_min_days": null,
       "registration_order": null,
+      "unparsed_dates": [
+        {
+          "field": "start_date",
+          "published": "<script>alert(1)</script>",
+          "type": "actual"
+        }
+      ],
       "pre_mandate_study": null,
       "secondary_ids": [],
       "primary_outcome_count": null,
@@ -174,6 +185,7 @@
       "registration_lag_days": -786,
       "registration_lag_min_days": -786,
       "registration_order": "before_start",
+      "unparsed_dates": [],
       "pre_mandate_study": false,
       "secondary_ids": [],
       "primary_outcome_count": null,

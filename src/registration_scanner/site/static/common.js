@@ -7,6 +7,15 @@ function recordPath(registry, id) {
   return `records/${slug(registry)}/${slug(id)}.html`;
 }
 
+// The EudraCT and NCT numbers in free text, in canonical form. Same rules as
+// referenced_ids in linker.py: a CTIS number (one more "-NN") is not a EudraCT number.
+function referencedIds(text) {
+  const plain = text.replace(/[\u2010-\u2015\u2212]/g, "-");
+  const eudract = plain.match(/(?<![\d-])(?:19|20)\d{2}-\d{6}-\d{2}(?!-?\d)/g) ?? [];
+  const nct = plain.match(/\bNCT\d{8}\b/gi) ?? [];
+  return [...new Set([...eudract, ...nct.map((id) => id.toUpperCase())])];
+}
+
 async function fetchJson(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);

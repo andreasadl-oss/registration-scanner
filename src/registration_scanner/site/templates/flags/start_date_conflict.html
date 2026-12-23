@@ -2,7 +2,7 @@
 <div class="sides">
 {% for side in values.start_dates %}
 <div class="side">
-<h4>{{ registry_text(side.registry).name }} <span class="id">{{ side.id }}</span></h4>
+<h4>{{ registry_name(side.registry) }} <span class="id">{{ side.id }}</span></h4>
 <p class="date">{{ side.start_date }}</p>
 <p>{{ side.type | humanise }}, {{ side.precision }} precision</p>
 <p>From: {{ side.basis }}</p>
@@ -27,7 +27,7 @@ This page
 <p>The Link between the two records rests on:</p>
 <ul class="references">
 {% for link in values.linked_via %}
-<li>{{ registry_text(link.listed_in.registry).name }} {{ link.listed_in.id }} lists “{{ link.reference }}”</li>
+<li>{{ registry_name(link.listed_in.registry) }} {{ link.listed_in.id }} lists “{{ link.reference }}”</li>
 {% endfor %}
 </ul>
 {% if values.linked_via | map(attribute="listed_in.registry") | unique | list | length == 1 %}

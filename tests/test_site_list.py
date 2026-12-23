@@ -24,6 +24,8 @@ def list_rows(tmp_path):
         rows = [dict(zip(data["fields"], row)) for row in data["rows"]]
         for row in rows:
             row["section"] = data["sections"][row["section"]]
+            if row["registration_order"] is not None:
+                row["registration_order"] = data["registration_orders"][row["registration_order"]]
             row["study_type"] = data["study_types"][row["study_type"]]
         return {row["id"]: row for row in rows}
 
@@ -64,6 +66,16 @@ def test_an_order_undetermined_record_with_a_flag_is_with_the_flagged_records(li
     row = list_rows(change)["NCT09000004"]
     assert row["section"] == "flagged"
     assert len(row["rules"]) == 1
+
+
+def test_rows_carry_the_datasets_registration_order(list_rows):
+    assert {id: row["registration_order"] for id, row in list_rows().items()} == {
+        "NCT09000001": "after_start",
+        "NCT09000004": "order_undetermined",
+        "NCT09000005": "after_start",
+        "NCT09000006": None,
+        "2016-000001-11": "before_start",
+    }
 
 
 def test_rows_carry_the_lag_bound_and_study_type_the_filters_use(list_rows):

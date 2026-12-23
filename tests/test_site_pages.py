@@ -3,53 +3,17 @@
 import json
 import re
 import sys
-from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from html_page import Page
 from registration_scanner import flags
 from registration_scanner.cli import main
 from registration_scanner.site.content import published_rules
 
 DATASET = Path(__file__).parent / "fixtures" / "site_dataset" / "flags.json"
-_VOID = {"meta", "link", "input", "br", "img", "hr"}
-
-
-class Sections(HTMLParser):
-    """The text and links of a page, whole (`None`) and per element with an id."""
-
-    def __init__(self, path: Path):
-        super().__init__()
-        self._open: list[str | None] = []
-        self._text: dict[str | None, list[str]] = {None: []}
-        self.links: dict[str | None, list[str]] = {None: []}
-        self.feed(path.read_text(encoding="utf-8"))
-
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag not in _VOID:
-            self._open.append(attrs.get("id"))
-        if tag == "a":
-            for section in self._sections():
-                self.links.setdefault(section, []).append(attrs["href"])
-
-    def handle_endtag(self, tag):
-        self._open.pop()
-
-    def handle_data(self, data):
-        for section in self._sections():
-            self._text.setdefault(section, []).append(data)
-
-    def _sections(self):
-        return {None, *self._open}
-
-    def text(self, section: str | None = None) -> str:
-        return " ".join(" ".join(self._text[section]).split())
-
-    def has(self, section: str) -> bool:
-        return section in self._text
 
 
 @pytest.fixture
@@ -79,35 +43,37 @@ def engine_rules() -> list[str]:
 
 
 def test_methods_page_describes_every_rule_the_engine_runs(build):
-    methods = Sections(build() / "methods.html")
+    methods = Page(build() / "methods.html")
 
     for rule in engine_rules():
-        assert methods.has(rule), f"no methods text for {rule}"
-        assert methods.has(f"{rule}-method") and methods.text(f"{rule}-method"), rule
+        assert rule in methods.parts, f"no methods text for {rule}"
+        assert f"{rule}-method" in methods.parts and methods.parts[f"{rule}-method"].text, rule
 
 
 def test_methods_page_states_the_thresholds_and_terms_the_rules_use(build):
-    methods = Sections(build() / "methods.html")
+    methods = Page(build() / "methods.html")
 
-    assert "greater than 0" in methods.text("retrospective_registration")
-    assert "2005" in methods.text("retrospective_registration")
-    assert "1990" in methods.text("implausible_value")
-    assert "Order Undetermined" in methods.text("order-undetermined")
-    assert "registration_lag_min_days" in methods.text("registration-lag")
-    assert "secondary ID" in methods.text("links")
-    assert "Actual start date of recruitment" in methods.text("start-date")
-    assert "registered on time in another registry" in methods.text("limits")
+    assert "greater than 0" in methods.parts["retrospective_registration"].text
+    assert "2005" in methods.parts["retrospective_registration"].text
+    assert "1990" in methods.parts["implausible_value"].text
+    assert "Order Undetermined" in methods.parts["order-undetermined"].text
+    assert "registration_lag_min_days" in methods.parts["registration-lag"].text
+    assert "secondary ID" in methods.parts["links"].text
+    assert "Actual start date of recruitment" in methods.parts["start-date"].text
+    assert "registered on time in another registry" in methods.parts["limits"].text
+    # linker._EUDRACT: "EudraCT-2018-000412-31" is not read.
+    assert "no hyphen or digit directly before it" in methods.parts["links"].text
 
 
 def test_record_page_and_methods_page_give_the_same_rule_line(build):
     site = build()
     record = (site / "records/clinicaltrials_gov/NCT09000001.html").read_text()
-    methods = Sections(site / "methods.html")
+    methods = Page(site / "methods.html")
 
     lines = re.findall(r'<p class="rule">Rule: (.*?) <a href="\.\./\.\./methods\.html#(\w+)">', record)
     assert len(lines) == 3
     for line, rule in lines:
-        assert line in methods.text(rule)
+        assert line in methods.parts[rule].text
 
 
 # Made-up counts, for these tests only.
@@ -123,22 +89,22 @@ HAND_CHECK = {
 
 
 def test_no_hand_check_results_ship_yet_and_each_flag_says_so(build):
-    methods = Sections(build() / "methods.html")
+    methods = Page(build() / "methods.html")
 
     for rule in engine_rules():
-        assert "Not hand-checked yet" in methods.text(rule)
+        assert "Not hand-checked yet" in methods.parts[rule].text
     assert published_rules() == []
 
 
 def test_hand_check_results_are_shown_on_their_flag_only(build):
-    methods = Sections(build(hand_checks={"hand_checks": [HAND_CHECK]}) / "methods.html")
+    methods = Page(build(hand_checks={"hand_checks": [HAND_CHECK]}) / "methods.html")
 
-    text = methods.text("retrospective_registration")
+    text = methods.parts["retrospective_registration"].text
     assert "Not hand-checked yet" not in text
     for shown in ("50 records", "2027-02-03", "31 real anomaly", "12 data error", "7 can't tell"):
         assert shown in text
-    assert "https://example.org/sample-1" in methods.links["retrospective_registration"]
-    assert "Not hand-checked yet" in methods.text("implausible_value")
+    assert "https://example.org/sample-1" in methods.parts["retrospective_registration"].links
+    assert "Not hand-checked yet" in methods.parts["implausible_value"].text
 
 
 def test_published_rules_lists_the_rules_with_a_hand_check(tmp_path):
@@ -178,7 +144,7 @@ def test_a_rule_cannot_have_two_hand_checks(tmp_path):
 
 
 def test_corrections_page_says_when_there_are_none(build):
-    assert "No corrections yet" in Sections(build() / "corrections.html").text()
+    assert "No corrections yet" in Page(build() / "corrections.html").text
 
 
 def test_corrections_page_lists_the_file_newest_first(build):
@@ -194,16 +160,16 @@ def test_corrections_page_lists_the_file_newest_first(build):
         "correction": "<b>Second</b> correction.",
         "report": None,
     }
-    page = Sections(build(corrections={"corrections": [older, newer]}) / "corrections.html")
+    page = Page(build(corrections={"corrections": [older, newer]}) / "corrections.html")
 
-    text = page.text("log")
-    assert "No corrections yet" not in page.text()
+    text = page.parts["log"].text
+    assert "No corrections yet" not in page.text
     assert text.index("2027-02-06") < text.index("2027-01-05")
     assert "The start date shown was read wrongly." in text
     assert "<b>Second</b> correction." in text  # as text
     # NCT09999999 has no page in this build, so it is named but not linked.
     assert "NCT09999999" in text
-    assert page.links["log"] == ["records/clinicaltrials_gov/NCT09000001.html", older["report"]]
+    assert page.parts["log"].links == ["records/clinicaltrials_gov/NCT09000001.html", older["report"]]
 
 
 @pytest.mark.parametrize(
@@ -225,14 +191,15 @@ def test_a_wrong_corrections_file_is_refused(build, change):
 
 
 def test_coverage_page_lists_covered_and_uncovered_registries(build):
-    page = Sections(build() / "coverage.html")
+    page = Page(build() / "coverage.html")
 
-    covered, uncovered = page.text("covered"), page.text("uncovered")
+    covered, uncovered = page.parts["covered"].text, page.parts["uncovered"].text
     assert "ClinicalTrials.gov: 5 records" in covered
     assert "EU Clinical Trials Register: 1 record" in covered
     for registry in ("ISRCTN", "DRKS", "CTIS", "WHO ICTRP"):
         assert registry in uncovered and registry not in covered
-    assert "not a complete picture" in page.text()
+    assert "not a complete picture" in page.text
+    assert "registered late" not in page.text and "Retrospective Registration" in uncovered
 
 
 def test_coverage_follows_the_sources_in_the_dataset(build):
@@ -241,15 +208,16 @@ def test_coverage_follows_the_sources_in_the_dataset(build):
     dataset["sources"] = {"isrctn": {}, "clinicaltrials_gov": {}}
     dataset["records"] = [r for r in dataset["records"] if r["registry"] != "eudract"]
     dataset["flags"] = []
-    page = Sections(build(dataset) / "coverage.html")
+    page = Page(build(dataset) / "coverage.html")
 
-    assert "ISRCTN: 0 records" in page.text("covered")
-    assert "ISRCTN" not in page.text("uncovered")
-    assert "EU Clinical Trials Register" in page.text("uncovered")
+    assert "ISRCTN: 0 records" in page.parts["covered"].text
+    assert "ISRCTN" not in page.parts["uncovered"].text
+    assert "Source: ISRCTN" in page.text  # the footer uses the same name
+    assert "EU Clinical Trials Register" in page.parts["uncovered"].text
 
 
 def test_coverage_page_states_the_documented_biases(build):
-    biases = Sections(build() / "coverage.html").text("biases")
+    biases = Page(build() / "coverage.html").parts["biases"].text
 
     # docs/spike-report-2026-12-20.md
     assert "68 of 148" in biases
@@ -272,7 +240,7 @@ def test_every_record_page_opens_the_issue_form_with_its_id_filled_in(build):
 
     reported = set()
     for path in (site / "records").rglob("*.html"):
-        [link] = [url for url in Sections(path).links[None] if "/issues/new" in url]
+        [link] = [url for url in Page(path).links if "/issues/new" in url]
         url = urlsplit(link)
         assert url.netloc == "github.com"
         assert url.path == "/andreasadl-oss/registration-scanner/issues/new"
@@ -296,8 +264,8 @@ def test_the_issue_form_has_the_prefilled_field_the_warning_and_the_triage_label
 def test_links_to_a_section_of_a_page_have_that_section(build):
     site = build()
     for name in ("methods.html", "coverage.html", "corrections.html"):
-        page = Sections(site / name)
-        for link in page.links[None]:
+        page = Page(site / name)
+        for link in page.links:
             target, _, fragment = link.partition("#")
             if fragment and not target.startswith("https:"):
-                assert Sections(site / (target or name)).has(fragment), f"{link} on {name}"
+                assert fragment in Page(site / (target or name)).parts, f"{link} on {name}"

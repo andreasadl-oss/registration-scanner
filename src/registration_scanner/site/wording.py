@@ -23,6 +23,17 @@ NOTICE = (
     "published; it is not an allegation about a study or the people behind it."
 )
 
+# For the download, which is reused without the site and the repository. From data/README.md.
+DATA_TERMS = (
+    "The registry data in this file are third-party data, redistributed under the terms of their "
+    "sources (see attribution). They are not covered by the MIT licence of the project's code. "
+    "The United States Government, HHS, NIH, NLM and their agencies, contractors and employees "
+    "make no warranties, expressed or implied, about the ClinicalTrials.gov data, and assume no "
+    "liability for any party's use of them, or the results of such use. EMA and the national "
+    "competent authorities assume no liability for any party's use of the EU Clinical Trials "
+    "Register data."
+)
+
 MODIFICATIONS = (
     "Not the full records as published: selected fields, processed by this project, with Flags "
     "derived from them. No registry endorses this project or is responsible for its analyses."
@@ -108,15 +119,20 @@ RULES: dict[str, RuleText] = {
             "Start dates typed anticipated are left out; those with no type are included.",
             "start_date_before_1990: the start date's year is before "
             f"{EARLIEST_PLAUSIBLE_START_YEAR}, whatever its type or precision.",
+            "If the start date in either check is a EudraCT authorisation date standing in for a "
+            "start date, the Flag is still raised, so that nothing implausible is dropped. It is "
+            "marked start_date_inferred, gives the date as inferred instead of published, and its "
+            "description says the date is unreliable. start_date_basis names the published fields "
+            "the date came from.",
             "ambiguous_day_month: a date field could not be read, and its text is a numeric date "
             "that gives two different calendar dates read day-first and month-first, such as "
             "03/04/2018. 25/04/2018 and 05/05/2018 are not ambiguous.",
             "impossible_date: a date field could not be read, and its text has the form of a date "
             "but is not one in any reading, such as 2018-02-30 or 31/02/2018.",
-            "The last two apply to every date this project reads: the registration and start "
+            "ambiguous_day_month and impossible_date apply to every date this project reads: the registration and start "
             "dates and, for EudraCT, each country's entry and authorisation dates. Numeric dates may use "
             "slashes, dots or hyphens; a two-digit year is read as 20yy. Other unreadable text "
-            "raises no Flag.",
+            "raises no Flag, but is shown on the record as published and unreadable.",
             "One Flag is raised per finding, so a record can have several.",
         ),
     ),
@@ -129,7 +145,6 @@ def rule_text(rule: str) -> RuleText:
 
 @dataclass(frozen=True)
 class RegistryText:
-    name: str
     attribution: str
     terms_url: str | None = None
 
@@ -137,13 +152,11 @@ class RegistryText:
 # Wording follows data/README.md, which holds the source terms in full.
 REGISTRIES: dict[str, RegistryText] = {
     "clinicaltrials_gov": RegistryText(
-        registry_name("clinicaltrials_gov"),
         "Source: ClinicalTrials.gov, a United States Government database operated by the "
         "U.S. National Library of Medicine",
         "https://clinicaltrials.gov/about-site/terms-conditions",
     ),
     "eudract": RegistryText(
-        registry_name("eudract"),
         "Source: EU Clinical Trials Register, © European Medicines Agency",
         "https://www.clinicaltrialsregister.eu/disclaimer.html",
     ),
@@ -151,7 +164,7 @@ REGISTRIES: dict[str, RegistryText] = {
 
 
 def registry_text(registry: str) -> RegistryText:
-    return REGISTRIES.get(registry) or RegistryText(registry, f"Source: {registry}")
+    return REGISTRIES.get(registry) or RegistryText(f"Source: {registry_name(registry)}")
 
 
 _FIELDS = {
@@ -159,6 +172,7 @@ _FIELDS = {
     "results_primary_outcome_count": "Primary outcomes in posted results",
     "start_date_basis": "Start date taken from",
     "published": "Published value",
+    "inferred": "Inferred value",
 }
 
 
@@ -179,6 +193,23 @@ def value(raw) -> str:
     if isinstance(raw, list):
         return ", ".join(value(item) for item in raw)
     return str(raw)
+
+
+def unreadable_dates(record: dict, name: str) -> str | None:
+    """What to show for text the registry publishes for a date but that is not a readable date.
+
+    `name` is "registration_date" or "start_date". The start date covers every other date
+    field, because EudraCT's start date is taken from those. Such a field is named, since it is
+    not itself a published start date.
+    """
+    shown = [
+        ("" if d["field"] == name else f"{humanise(d['field']).lower()} ")
+        + f"published but unreadable: “{d['published']}”"
+        + (f" ({d['type']})" if d["type"] and name == "start_date" else "")
+        for d in record["unparsed_dates"]
+        if (d["field"] == "registration_date") == (name == "registration_date")
+    ]
+    return "; ".join(shown) or None
 
 
 def is_inferred(start_date_basis: str | None) -> bool:

@@ -3,13 +3,15 @@
     {<registry>: {"page": [ids with a record page], "no_flag": [ids with nothing to show]}}
 
 static/lookup.js picks the shard with the same normalisation and hash: keep them in
-step. The number of shards is fixed, and all are written, so a missing file is
+step. It first finds the IDs in the typed text as ../linker.py does (common.js). The number of shards is fixed, and all are written, so a missing file is
 always an error and never "not in the snapshot".
 """
 
 from __future__ import annotations
 
 import re
+
+from .record_page import key
 
 SHARDS = 256
 _DASHES = re.compile(r"[\u2010-\u2015\u2212]")
@@ -32,5 +34,5 @@ def lookup_shards(records: list[dict], with_page: set[tuple[str, str]]) -> dict[
     shards: dict[str, dict] = {f"{n:02x}": {} for n in range(SHARDS)}
     for r in records:
         registry = shards[shard(r["id"])].setdefault(r["registry"], {"page": [], "no_flag": []})
-        registry["page" if (r["registry"], r["id"]) in with_page else "no_flag"].append(r["id"])
+        registry["page" if key(r) in with_page else "no_flag"].append(r["id"])
     return shards

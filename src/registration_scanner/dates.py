@@ -101,6 +101,10 @@ class UnparsedDate:
     published: str  # the text exactly as the registry published it
     type: DateType | None = None
 
+    def to_json(self) -> dict:
+        """The date as the dataset publishes it: field name, text as published, and type."""
+        return {"field": self.field, "published": self.published, "type": type_value(self.type)}
+
 
 _DAY_MONTH = re.compile(r"^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$")
 

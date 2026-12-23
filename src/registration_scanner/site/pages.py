@@ -29,8 +29,8 @@ NAV = [
 ]
 
 
-def write(env: Environment, out: Path, content: dict) -> None:
-    """Write every page; `content` is what the templates can use beside the globals."""
+def write(env: Environment, out: Path, variables: dict) -> None:
+    """Write every page; `variables` is what the templates can use beside the globals."""
     for page in PAGES:
-        html = env.get_template(page.path).render(root="", **content)
+        html = env.get_template(page.path).render(root="", **variables)
         (out / page.path).write_text(html, encoding="utf-8")

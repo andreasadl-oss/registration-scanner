@@ -3,6 +3,7 @@
 (() => {
   const PAGE_SIZE = 50;
   const INTERVENTIONAL = "interventional";
+  const ORDER_UNDETERMINED = "order_undetermined";
   const NOT_STATED = "not_stated"; // study type null, in the URL and the form
   const byId = (id) => document.getElementById(id);
   const form = byId("list-filters");
@@ -17,14 +18,18 @@
   function lagText(row) {
     const lag = row[field.lag];
     if (lag === null) return "not known";
+    if (data.registration_orders[row[field.registration_order]] === ORDER_UNDETERMINED) {
+      return "Order Undetermined";
+    }
     const unit = data.precisions[row[field.lag_precision]];
-    if (lag === 0 && unit !== "day") return "Order Undetermined";
     return `${lag} ${unit}${Math.abs(lag) === 1 ? "" : "s"}`;
   }
 
+  // A date is ISO text, null if not stated, or an object if published but unreadable.
+  const dateText = (date) => date?.unreadable ?? date ?? "not stated";
+
   function startText(row) {
-    const start = row[field.start_date];
-    if (start === null) return "not stated";
+    const start = dateText(row[field.start_date]);
     return row[field.start_date_inferred] ? `${start} (inferred)` : start;
   }
 
@@ -49,7 +54,7 @@
       element("td", registry.name),
       element("td", data.study_types[row[field.study_type]] ?? "not stated"),
       flagCell(row),
-      element("td", row[field.registration_date] ?? "not stated"),
+      element("td", dateText(row[field.registration_date])),
       element("td", startText(row)),
       element("td", lagText(row)),
     );
@@ -108,7 +113,8 @@
     };
   }
 
-  const year = (date) => Number(date.slice(0, 4));
+  // NaN, which is in no range, for a date that is not stated or not readable.
+  const year = (date) => (typeof date === "string" ? Number(date.slice(0, 4)) : NaN);
 
   // The tests a row must pass, one per filter in use. The study type checkbox is separate.
   function activeFilters() {
@@ -139,9 +145,8 @@
     ]) {
       const from = controls[`${name}_from`].value;
       const to = controls[`${name}_to`].value;
-      // A record without the date is in no year.
-      if (from) tests.push((row) => row[position] !== null && year(row[position]) >= Number(from));
-      if (to) tests.push((row) => row[position] !== null && year(row[position]) <= Number(to));
+      if (from) tests.push((row) => year(row[position]) >= Number(from));
+      if (to) tests.push((row) => year(row[position]) <= Number(to));
     }
     return tests;
   }
