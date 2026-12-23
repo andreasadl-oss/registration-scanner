@@ -101,7 +101,7 @@ def test_registry_text_is_escaped_and_only_http_links_are_made(site):
 
 def test_every_page_shows_the_dates_attribution_notice_and_nav(site):
     pages = sorted(site.rglob("*.html"))
-    assert len(pages) == 6  # the list, and five records with a Flag or Order Undetermined
+    assert len(pages) == 9  # four top-level pages, and five records with a Flag or Order Undetermined
 
     for path in pages:
         page = Page(path)
@@ -112,7 +112,7 @@ def test_every_page_shows_the_dates_attribution_notice_and_nav(site):
         assert "© European Medicines Agency" in page.text
         for href in page.links:
             if not href.startswith(("http://", "https://")):
-                target = (path.parent / href.split("#")[0]).resolve()
+                target = (path.parent / (href.split("#")[0] or path.name)).resolve()
                 assert target.is_file(), f"{href} on {path.name}"
 
 
@@ -176,8 +176,7 @@ def test_record_ids_cannot_escape_the_records_directory(tmp_path):
     main(["site", "build", str(source), str(tmp_path / "out")])
 
     pages = {p.relative_to(tmp_path / "out").as_posix() for p in tmp_path.rglob("*.html")}
-    assert pages == {
-        "index.html",
+    assert {page for page in pages if "/" in page} == {
         "records/clinicaltrials_gov/~2e~~2e~~2f~~2e~~2e~~2f~CTRI~2f~2018~2f~01.html",
     }
 

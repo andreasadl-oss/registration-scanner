@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 from jinja2 import Environment, PackageLoader, StrictUndefined
 
-from . import download, listing, lookup, pages, record_page, wording
+from . import content, coverage, download, listing, lookup, pages, record_page, report, wording
 from .paths import record_path
 
 _STATIC = Path(__file__).parent / "static"
@@ -25,6 +25,7 @@ def _sources(data: dict) -> list[dict]:
     registries = sorted({*data["sources"], *(r["registry"] for r in data["records"])})
     return [
         {
+            "registry": registry,
             "text": wording.registry_text(registry),
             "fetched": (data["sources"].get(registry, {}).get("fetched_at") or "")[:10] or None,
         }
@@ -48,13 +49,16 @@ def _environment(data: dict, sources: list[dict]) -> Environment:
     )
     env.globals.update(
         amount=wording.amount,
+        document_url=report.document_url,
         nav=pages.NAV,
         notice=wording.NOTICE,
         is_inferred=wording.is_inferred,
         modifications=wording.MODIFICATIONS,
         record_path=record_path,
         registry_text=wording.registry_text,
+        report_url=report.report_url,
         rule_text=wording.rule_text,
+        rule_texts=wording.RULES,
         snapshot_date=data["snapshot_date"],
         sources=sources,
     )
@@ -67,8 +71,16 @@ def _write_json(path: Path, content: dict) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def build_site(data: dict, out: Path | str) -> int:
-    """Write the site for a Flag dataset into `out`; returns the number of record pages."""
+def build_site(
+    data: dict,
+    out: Path | str,
+    hand_checks: Path | str = content.HAND_CHECKS_FILE,
+    corrections: Path | str = content.CORRECTIONS_FILE,
+) -> int:
+    """Write the site for a Flag dataset into `out`; returns the number of record pages.
+
+    `hand_checks` and `corrections` are files in the formats `content` describes.
+    """
     out = Path(out)
     if out.exists() and any(out.iterdir()):
         raise FileExistsError(f"{out} is not empty; pages of an older build would stay in the site")
@@ -76,16 +88,23 @@ def build_site(data: dict, out: Path | str) -> int:
     env = _environment(data, sources)
     flags = record_page.flags_by_record(data["flags"])
     shown = [r for r in data["records"] if record_page.has_page(r, flags)]
+    shown_keys = {record_page.key(r) for r in shown}
+    page_content = {
+        "hand_checks": content.load_hand_checks(hand_checks),
+        "corrections": content.load_corrections(corrections),
+        "coverage": coverage.coverage(data, sources),
+        "shown": shown_keys,
+    }
 
     shutil.copytree(_STATIC, out / "static", dirs_exist_ok=True)
-    pages.write(env, out)
+    pages.write(env, out, page_content)
     record_page.write(env, out, shown, flags)
     _write_json(out / "data" / "list.json", listing.list_data(shown, flags))
     _write_json(out / "data" / "flags.json", download.download_data(data, shown, sources))
-    for name, shard in lookup.lookup_shards(data["records"], {record_page.key(r) for r in shown}).items():
+    for name, shard in lookup.lookup_shards(data["records"], shown_keys).items():
         _write_json(out / "lookup" / f"{name}.json", shard)
     return len(shown)
 
 
-def run(dataset_path: Path | str, out: Path | str) -> int:
-    return build_site(json.loads(Path(dataset_path).read_text(encoding="utf-8")), out)
+def run(dataset_path: Path | str, out: Path | str, **content_files: Path | str) -> int:
+    return build_site(json.loads(Path(dataset_path).read_text(encoding="utf-8")), out, **content_files)

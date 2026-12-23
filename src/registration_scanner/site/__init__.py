@@ -8,6 +8,9 @@ what the dataset says.
     listing.py      data/list.json, rendered by static/list.js
     lookup.py       lookup/NNN.json, read by static/lookup.js
     download.py     data/flags.json, the published Flag dataset
+    coverage.py     the registries on the coverage page
+    report.py       the "report an error" link
+    content/        hand-check results and corrections: JSON files people edit
     wording.py      names and texts for rules, fields and registries
     paths.py        where record pages live
 """

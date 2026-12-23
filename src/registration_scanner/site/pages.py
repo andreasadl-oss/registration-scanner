@@ -16,6 +16,9 @@ class SitePage:
 
 PAGES = [
     SitePage("index.html", "Flagged records"),
+    SitePage("methods.html", "Methods"),
+    SitePage("coverage.html", "Coverage"),
+    SitePage("corrections.html", "Corrections"),
 ]
 
 # Further nav links that are not pages of their own.
@@ -26,6 +29,8 @@ NAV = [
 ]
 
 
-def write(env: Environment, out: Path) -> None:
+def write(env: Environment, out: Path, content: dict) -> None:
+    """Write every page; `content` is what the templates can use beside the globals."""
     for page in PAGES:
-        (out / page.path).write_text(env.get_template(page.path).render(root=""), encoding="utf-8")
+        html = env.get_template(page.path).render(root="", **content)
+        (out / page.path).write_text(html, encoding="utf-8")

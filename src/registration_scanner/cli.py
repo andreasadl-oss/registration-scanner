@@ -12,6 +12,7 @@ import argparse
 import datetime as dt
 
 from . import pipeline, site
+from .site import content
 from .sources import SOURCES, store
 
 
@@ -37,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     build = site_sub.add_parser("build", help="build the static site from a Flag dataset")
     build.add_argument("dataset")
     build.add_argument("output", help="a new or empty directory")
+    build.add_argument("--hand-checks", default=content.HAND_CHECKS_FILE, help="JSON file (see site/content)")
+    build.add_argument("--corrections", default=content.CORRECTIONS_FILE, help="JSON file (see site/content)")
 
     args = parser.parse_args(argv)
     if args.command == "fetch":
@@ -57,7 +60,9 @@ def main(argv: list[str] | None = None) -> int:
         if absent:
             print(f"not in the registry: {' '.join(absent)}")
     elif args.command == "site":
-        n = site.run(args.dataset, args.output)
+        n = site.run(
+            args.dataset, args.output, hand_checks=args.hand_checks, corrections=args.corrections
+        )
         print(f"{n} record pages -> {args.output}")
     else:
         data = pipeline.run(args.snapshot, args.output)
