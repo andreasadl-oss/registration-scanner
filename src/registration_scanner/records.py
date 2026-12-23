@@ -15,6 +15,23 @@ class StartDateBasis(Enum):
     START_DATE = "start date"
     # EudraCT results: "Actual start date of recruitment" (ADR 0002).
     RECRUITMENT_START = "actual start date of recruitment (results)"
+    # DRKS "Actual study start date" and "Planned study start date".
+    DRKS_ACTUAL_START = "actual study start date"
+    DRKS_PLANNED_START = "planned study start date"
+    # ISRCTN `recruitmentStart`, published without saying whether it is planned or actual (ADR 0002).
+    ISRCTN_RECRUITMENT_START = "recruitment start date (planned or actual not stated)"
+    # CTIS `startDateEU`, by whether CTIS states that the trial runs in the EU/EEA only (ADR 0002).
+    CTIS_START_EU_ONLY = "overall start date of the trial in the EU/EEA"
+    CTIS_START_NOT_EU_ONLY = (
+        "overall start date of the trial in the EU/EEA (trial not limited to the EU/EEA, or not stated)"
+    )
+    # CTIS `startDateEU` that looks reset in the transition from EudraCT (ADR 0002).
+    CTIS_START_RESET = (
+        "overall start date of the trial in the EU/EEA (on or after the CTIS decision, although the estimated "
+        "start is earlier; possibly reset in the transition from EudraCT)"
+    )
+    # CTIS `estimatedRecruitmentStartDate`.
+    CTIS_ESTIMATED_START = "estimated recruitment start date in the EU/EEA"
     # EudraCT authorisation stand-in: inferred, not published as a start (ADR 0002).
     AUTHORISATION_STAND_IN = (
         "competent authority decision or ethics committee opinion (later of the two), earliest country"
@@ -24,6 +41,17 @@ class StartDateBasis(Enum):
     def is_inferred(self) -> bool:
         """Whether the date is inferred by the pipeline rather than published as a start date."""
         return self is StartDateBasis.AUTHORISATION_STAND_IN
+
+    @property
+    def may_be_planned(self) -> bool:
+        """Whether the registry publishes the date as planned or actual without saying which."""
+        return self is StartDateBasis.ISRCTN_RECRUITMENT_START
+
+    @property
+    def may_miss_earlier_start(self) -> bool:
+        """Whether the Study may have started earlier, at sites this date does not cover or before
+        its transition from EudraCT (ADR 0002)."""
+        return self in (StartDateBasis.CTIS_START_NOT_EU_ONLY, StartDateBasis.CTIS_START_RESET)
 
 
 @dataclass(frozen=True)

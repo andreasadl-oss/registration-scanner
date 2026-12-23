@@ -106,6 +106,16 @@ class UnparsedDate:
         return {"field": self.field, "published": self.published, "type": type_value(self.type)}
 
 
+def read_date(
+    field: str, text: str | None, type: DateType | None, unparsed: list[UnparsedDate]
+) -> RegistryDate | None:
+    """`parse_iso` for a Registry Record's field; text that is not a readable date is added to `unparsed`."""
+    parsed = parse_iso(text, type)
+    if parsed is None and text and text.strip():
+        unparsed.append(UnparsedDate(field, text, type))
+    return parsed
+
+
 _DAY_MONTH = re.compile(r"^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$")
 
 

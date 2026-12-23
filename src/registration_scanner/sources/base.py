@@ -14,7 +14,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Iterable, Iterator, Protocol
+from typing import Callable, Iterable, Iterator, Protocol
 
 from ..personal_data import strip
 from ..snapshot import write_payloads
@@ -30,6 +30,8 @@ RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 #: (record id, raw payload), or (record id, None) when the registry holds no such record.
 Fetched = tuple[str, "dict | None"]
+#: `http_get` or a stand-in for it: (url, headers=..., data=None for GET, bytes for POST).
+HttpRequest = Callable[..., "bytes | None"]
 
 
 def http_get(
@@ -37,17 +39,19 @@ def http_get(
     headers: dict[str, str] | None = None,
     opener: urllib.request.OpenerDirector | None = None,
     timeout: float = 120,
+    data: bytes | None = None,
 ) -> bytes | None:
-    """The one polite GET every registry request goes through.
+    """The one polite request every registry request goes through.
 
     Sends the generic User-Agent, waits REQUEST_DELAY before the request and
     twice as long before each retry, and retries up to ATTEMPTS times on
     network errors (also while reading the body), timeouts and RETRY_STATUSES. Returns None on HTTP 404 (the
     registry holds no such thing); any other HTTP error is raised at once.
     `opener` keeps state such as cookies between requests (EudraCT needs it).
+    `data` makes it a form POST (the DRKS search needs it).
     """
     open_ = (opener or urllib.request.build_opener()).open
-    req = urllib.request.Request(url, headers={**(headers or {}), "User-Agent": USER_AGENT})
+    req = urllib.request.Request(url, data=data, headers={**(headers or {}), "User-Agent": USER_AGENT})
     for retry in range(ATTEMPTS - 1):
         try:
             return _get_once(open_, req, timeout, REQUEST_DELAY * 2**retry)
@@ -90,6 +94,30 @@ class RegistrySource(Protocol):
     def source_info(self) -> dict:
         """Provenance stored in the snapshot manifest (API base URL, etc.)."""
         ...
+
+
+class SearchThenFetchSource:
+    """`fetch_by_ids` and `fetch_by_query` for a registry whose search lists IDs and whose records
+    are requested one by one: a subclass gives `_payload` and `_search`."""
+
+    def _payload(self, record_id: str) -> dict | None:
+        """The record's raw payload, or None when the registry holds no such record."""
+        raise NotImplementedError
+
+    def _search(self, query: str, limit: int | None) -> list[str]:
+        """IDs of the records matching the registry's own search text, e.g. 'leukemia'."""
+        raise NotImplementedError
+
+    def fetch_by_ids(self, ids: Iterable[str]) -> Iterator[Fetched]:
+        for record_id in ids:
+            yield record_id, self._payload(record_id)
+
+    def fetch_by_query(self, query: str, limit: int | None = None) -> Iterator[tuple[str, dict]]:
+        # The whole search first: a search may keep its pages in a session that record requests also use.
+        for record_id in self._search(query, limit):
+            payload = self._payload(record_id)
+            if payload is not None:
+                yield record_id, payload
 
 
 def store(

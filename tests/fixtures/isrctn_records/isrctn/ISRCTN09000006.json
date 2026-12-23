@@ -1,0 +1,4 @@
+{
+  "isrctn_id": "ISRCTN09000006",
+  "xml": "<trial lastUpdated=\"2026-12-10T10:00:00.123456789Z\" version=\"7\" isPublished=\"true\" publicIdentifierType=\"isrctn\" publicIdentifierCanonical=\"ISRCTN09000006\" publicIdentifierDateAssigned=\"2026-12-10T08:00:00.12Z\">\n<isrctn dateAssigned=\"2026-12-10T08:00:00.12Z\">09000006</isrctn>\n<externalRefs>\n      <doi>10.1186/ISRCTN09000006</doi>\n      <eudraCTNumber/>\n      <irasNumber/>\n      <clinicalTrialsGovNumber/>\n      <protocolSerialNumber/>\n      <secondaryNumbers/>\n    </externalRefs>\n<primaryStudyDesign>Interventional</primaryStudyDesign>\n<recruitmentStart>2027-03-01T00:00:00.000Z</recruitmentStart>\n</trial>\n"
+}

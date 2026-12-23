@@ -74,8 +74,9 @@ def _start_flag(
 
 def _future_start(record: RegistryRecord, snapshot: RegistryDate) -> Iterator[Flag]:
     start = record.start_date.date if record.start_date else None
-    # An anticipated start in the future is a plan, not an error.
-    if start is None or start.type is DateType.ANTICIPATED:
+    # An anticipated start in the future is a plan, not an error. So is a future start the
+    # registry publishes as "anticipated or actual": it has not happened yet (ADR 0002).
+    if start is None or start.type is DateType.ANTICIPATED or record.start_date.basis.may_be_planned:
         return
     # Compared at the start date's own precision: "2026-12" in a December
     # snapshot may already have happened, so a tie is not future.

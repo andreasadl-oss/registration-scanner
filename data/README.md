@@ -63,6 +63,24 @@ The data are not as published. Here is a complete list of the changes.
      lines are verbatim, line ends included.
    - EU Clinical Trials Register results excerpts: the `<publicContact>` and `<scientificContact>`
      elements of each `<sponsor>`, with contact name, organisation, e-mail, telephone and fax.
+   - German Clinical Trials Register (DRKS) record pages (no DRKS data are in this repository; this
+     is what a new fetch stores): only the sections "Organizational Data", "Study Design",
+     "Recruitment period and number of participants" and "Further identification numbers" are kept,
+     verbatim from their heading to their last field, and e-mail addresses inside them are removed.
+     Everything else on the page is removed, including title, summaries, addresses and contacts,
+     funders, ethics committee, documents and publications.
+   - ISRCTN registry records (no ISRCTN data are in this repository; this is what a new fetch
+     stores): only the `<trial>` tag and the elements `isrctn`, `externalRefs`, `primaryStudyDesign`
+     and `recruitmentStart` are kept, verbatim, and e-mail addresses inside them are removed.
+     Everything else is removed, including title, summaries, ethics committees, trial centres,
+     contacts, sponsors, funders, results and publications.
+   - EU Clinical Trials Information System (CTIS) records (no CTIS data are in this repository; this
+     is what a new fetch stores): only the trial number, EU start date, trial region, countries
+     outside the EEA, transition status and EudraCT number, secondary identifying numbers, estimated
+     recruitment start date, and each application's type, submission date and decision date are kept
+     (`CTIS_KEPT`), and e-mail addresses inside them are removed. Everything else is removed,
+     including titles, objectives, products, sponsors and their contacts, trial sites and
+     investigators, events, results and documents.
 
    E-mail addresses were removed entirely. Before the removal they occurred in the snapshot 748
    times. None remain. (The source terms forbid using registry e-mail addresses for marketing or

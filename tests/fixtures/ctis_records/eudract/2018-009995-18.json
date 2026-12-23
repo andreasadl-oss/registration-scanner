@@ -1,0 +1,10 @@
+{
+  "eudract_number": "2018-009995-18",
+  "protocols": {
+    "DE": "EudraCT Number: 2018-009995-18\r\nDate on which this record was first entered in the EudraCT database: 2018-12-10\r\nA.2 EudraCT number: 2018-009995-18\r\nN. Date of Competent Authority Decision: 2019-02-01\r\nN. Date of Ethics Committee Opinion: 2019-02-02\r\n"
+  },
+  "results": {
+    "file": "EU-CTR 2018-009995-18 v1 - Results.xml",
+    "trialInformation": "<trialInformation>\n  <recruitmentStartDate>2019-04-01T00:00:00+02:00</recruitmentStartDate>\n</trialInformation>"
+  }
+}

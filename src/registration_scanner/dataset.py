@@ -10,6 +10,7 @@ Shape (JSON):
                    registration_lag_min_days, registration_order, unparsed_dates,
                    pre_mandate_study, secondary_ids,
                    primary_outcome_count, results_posted, results_primary_outcome_count}],
+      "links":   [{source: {registry, id}, target: {registry, id}, via}],
       "flags":   [{rule, records: [{registry, id}], values, description, ...measures}]
     }
 
@@ -30,7 +31,8 @@ without inventing one. It is a lower bound, not the lag. Null without both dates
 could not be read as a date, verbatim, whether or not it raised a Flag. `field` is
 "registration_date" or "start_date" or, for EudraCT, "registration_date" or a date the start
 date is taken from ("recruitment_start_date", "competent_authority_decision_date",
-"ethics_committee_opinion_date").
+"ethics_committee_opinion_date"). DRKS and CTIS publish an actual and a planned start: both are
+"start_date", told apart by `type`, so a record can have one here beside a `start_date` that was read.
 
 An Implausible Value Flag gives the value as `values.published`, or as `values.inferred` when
 it is a start date the pipeline infers. A Flag resting on a start date that was read says
@@ -41,12 +43,16 @@ A start-date Conflict Flag gives `start_date_difference` in units of `values.com
 [{listed_in: {registry, id}, reference}]: each ID reference the Link rests on, as published,
 and the record that lists it.
 
+`links` are the explicit ID references between records: `source` lists the reference
+`via`, which names `target`.
+
 Records carry the fields the Flags rest on, not a bulk copy of the registry entry.
 """
 
 from __future__ import annotations
 
 from .flags import Flag
+from .linker import Link
 from .measures import is_pre_mandate_study, registration_timing
 from .records import RegistryRecord
 from .snapshot import Snapshot
@@ -77,10 +83,11 @@ def _record(r: RegistryRecord) -> dict:
     }
 
 
-def build(snapshot: Snapshot, records: list[RegistryRecord], flags: list[Flag]) -> dict:
+def build(snapshot: Snapshot, records: list[RegistryRecord], links: list[Link], flags: list[Flag]) -> dict:
     return {
         "snapshot_date": snapshot.snapshot_date.isoformat(),
         "sources": snapshot.sources,
         "records": [_record(r) for r in sorted(records, key=lambda r: (r.registry, r.id))],
+        "links": [{"source": l.source.ref, "target": l.target.ref, "via": l.via} for l in links],
         "flags": [f.to_json() for f in flags],
     }

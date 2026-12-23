@@ -63,3 +63,14 @@ def flags_for(dataset: dict, registry: str, record_id: str, rule: str | None = N
         for f in dataset["flags"]
         if ref in f["records"] and (rule is None or f["rule"] == rule)
     ]
+
+
+def links_of(dataset: dict, record_id: str) -> set[tuple[str, str, str]]:
+    """(source ID, target ID, reference) of every Link to or from the record, each listed once."""
+    links = [
+        (l["source"]["id"], l["target"]["id"], l["via"])
+        for l in dataset["links"]
+        if record_id in (l["source"]["id"], l["target"]["id"])
+    ]
+    assert len(links) == len(set(links))
+    return set(links)

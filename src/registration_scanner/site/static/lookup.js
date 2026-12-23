@@ -6,7 +6,7 @@
 
   // Same normalisation and hash as lookup.py.
   const normalise = (id) =>
-    id.replace(/\s+/g, "").replace(/[\u2010-\u2015\u2212]/g, "-").toUpperCase();
+    withoutCtisVersion(id.replace(/\s+/g, "").replace(/[\u2010-\u2015\u2212]/g, "-").toUpperCase());
 
   function shard(normalised) {
     let h = 0x811c9dc5;
@@ -48,7 +48,7 @@
 
   async function lookUp(typed) {
     if (!typed.trim()) return;
-    // IDs typed with stray spaces inside, and IDs of other registries, are compared whole.
+    // IDs typed with stray spaces inside, and IDs in a form not read here, are compared whole.
     let ids = referencedIds(typed);
     if (!ids.length) ids = referencedIds(normalise(typed));
     const recognised = ids.length > 0;

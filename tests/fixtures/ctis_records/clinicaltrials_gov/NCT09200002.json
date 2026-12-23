@@ -1,0 +1,31 @@
+{
+  "hasResults": false,
+  "protocolSection": {
+    "designModule": {
+      "studyType": "INTERVENTIONAL"
+    },
+    "identificationModule": {
+      "nctId": "NCT09200002",
+      "orgStudyIdInfo": {
+        "id": "EX-1"
+      },
+      "secondaryIdInfos": [
+        {
+          "id": "2024\u2013599902\u201312",
+          "type": "OTHER"
+        }
+      ]
+    },
+    "statusModule": {
+      "startDateStruct": {
+        "date": "2024-06-01",
+        "type": "ACTUAL"
+      },
+      "studyFirstPostDateStruct": {
+        "date": "2024-05-10",
+        "type": "ACTUAL"
+      },
+      "studyFirstSubmitDate": "2024-05-10"
+    }
+  }
+}

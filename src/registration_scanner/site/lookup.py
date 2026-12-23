@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 
+from ..linker import without_ctis_version
 from .record_page import key
 
 SHARDS = 256
@@ -18,8 +19,8 @@ _DASHES = re.compile(r"[\u2010-\u2015\u2212]")
 
 
 def normalise(record_id: str) -> str:
-    """The form in which IDs are compared: no spaces, plain dashes, upper case."""
-    return _DASHES.sub("-", re.sub(r"\s+", "", record_id)).upper()
+    """The form in which IDs are compared: no spaces, plain dashes, upper case, no CTIS version suffix."""
+    return without_ctis_version(_DASHES.sub("-", re.sub(r"\s+", "", record_id)).upper())
 
 
 def shard(record_id: str) -> str:

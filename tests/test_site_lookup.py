@@ -19,13 +19,22 @@ CASES = {
     "eudract: 2010\u2013000003\u201311": ["2010-000003-11"],
     "nct01234567": ["NCT01234567"],
     "NCT01234567 and 2010-000003-11": ["2010-000003-11", "NCT01234567"],
-    # Not EudraCT numbers: a CTIS number, a hyphen in front, digits joined on.
-    "2022-500001-11-00": [],
+    # A CTIS number, with or without its version suffix, which is left out.
+    "2022-500001-11-00": ["2022-500001-11"],
+    "2022\u2013500001\u201311": ["2022-500001-11"],
+    "EU CT 2022-500001-11-01": ["2022-500001-11"],
+    "DRKS00000001": ["DRKS00000001"],
+    "drks-ID: 00000001": ["DRKS00000001"],
+    "ISRCTN12345678": ["ISRCTN12345678"],
+    "isrctn 12345678": ["ISRCTN12345678"],
+    # Neither: a hyphen in front, digits joined on, a number without its prefix.
     "2022-500001-1100": [],
     "EudraCT-2018-000412-31": [],
     "12010-000003-11": [],
     "NCT012345678": [],
-    "ISRCTN12345678": [],
+    "ISRCTN123456789": [],
+    "DRKS000000012": [],
+    "12345678": [],
 }
 
 
