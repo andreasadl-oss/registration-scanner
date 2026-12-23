@@ -257,10 +257,17 @@
         ],
         "compared_at": "day",
         "linked_via": [
-          "EudraCT 2016-000001-11"
+          {
+            "listed_in": {
+              "registry": "clinicaltrials_gov",
+              "id": "NCT09000001"
+            },
+            "reference": "EudraCT 2016-000001-11"
+          }
         ]
       },
-      "description": "Linked Registry Records give different actual start dates: 2018-03-20 (clinicaltrials_gov NCT09000001) and 2018-03-01 (eudract 2016-000001-11)",
+      "description": "Linked Registry Records give different actual start dates: 2018-03-20 (ClinicalTrials.gov NCT09000001) and 2018-03-01 (EU Clinical Trials Register 2016-000001-11)",
+      "start_date_difference": 19,
       "start_date_difference_days": 19
     },
     {

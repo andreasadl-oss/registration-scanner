@@ -19,6 +19,11 @@ Shape (JSON):
 start date the pipeline infers, not one the registry publishes ({date, precision,
 type, basis}), e.g. EudraCT's authorisation stand-in. Bases are `StartDateBasis` values.
 
+A start-date Conflict Flag gives `start_date_difference` in units of `values.compared_at`;
+`start_date_difference_days` is null unless that is "day". Its `values.linked_via` is
+[{listed_in: {registry, id}, reference}]: each ID reference the Link rests on, as published,
+and the record that lists it.
+
 Records carry the fields the Flags rest on, not a bulk copy of the registry entry.
 """
 
