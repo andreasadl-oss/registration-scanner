@@ -49,7 +49,7 @@ def scale(data: dict, records: int, listed: int) -> dict:
         url = f"https://clinicaltrials.gov/study/{ref['id']}"
         out.append({**record, **ref, "study_type": study_type, "url": url})
     out.sort(key=lambda r: (r["registry"], r["id"]))
-    return {**data, "records": out, "flags": flags}
+    return {**data, "records": out, "links": [], "flags": flags}  # links name the real records
 
 
 if __name__ == "__main__":

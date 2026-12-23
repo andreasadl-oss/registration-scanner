@@ -41,11 +41,11 @@ RECORD_URL = "https://euclinicaltrials.eu/ctis-public/view/{}"
 
 _EEA_ONLY = "EEA"
 _INITIAL = "INITIAL"
-_EUDRACT_CODE = "eudraCtCode"
+EUDRACT_CODE = "eudraCtCode"  # also the type of the secondary ID made from it
 
 
 def _secondary_ids(eudract: dict, numbers: dict) -> tuple[SecondaryId, ...]:
-    ids = [SecondaryId(eudract[_EUDRACT_CODE], _EUDRACT_CODE)] if eudract.get(_EUDRACT_CODE) else []
+    ids = [SecondaryId(eudract[EUDRACT_CODE], EUDRACT_CODE)] if eudract.get(EUDRACT_CODE) else []
     for key, value in sorted(numbers.items()):
         # `additionalRegistries` is a list of named registries; every other key is one number.
         for entry in value if isinstance(value, list) else [value]:

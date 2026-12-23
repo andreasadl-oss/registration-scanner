@@ -9,8 +9,8 @@ opens each source and fills in `outcome`: "real anomaly", "data error" or "can't
 (GLOSSARY.md, Hand-check). The files are public: no names and no personal data in `note`.
 
 Retrospective Registration is drawn from the Flags the list shows by default (interventional, not
-Pre-mandate Studies), and each registry gets its own file, because the start dates of the two
-registries mean different things.
+Pre-mandate Studies), and each registry gets its own file, because the start dates of the
+registries mean different things (docs/registries.md).
 
 The sample is reproducible: Flags are ordered by a hash of the seed, the rule and the record IDs,
 and the first ones are taken. The same dataset and seed always give the same sample.

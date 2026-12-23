@@ -6,7 +6,8 @@
 A row holds the values of `fields` in order. `registry`, `rules`, `study_type`,
 `lag_precision`, `registration_order` and `section` are indexes into the lists above, so 100k+
 rows stay small. A date is its ISO text, null if the registry states none, or
-{"unreadable": text to show} if it publishes only text that is not a readable date.
+{"unreadable": text to show} if it publishes only text that is not a readable date, or a
+registration date that is not used (wording.unused_registration_date).
 
 A record is in exactly one section, and a record with a Flag is always in one of
 the first two, whatever the Flag, so no Flag drops out of view:
@@ -53,6 +54,8 @@ def _date(record: dict, name: str) -> str | dict | None:
     if record[name]:
         return record[name]["date"]
     unreadable = wording.unreadable_dates(record, name)
+    if name == "registration_date":
+        unreadable = unreadable or wording.unused_registration_date(record)
     return {"unreadable": unreadable} if unreadable else None
 
 

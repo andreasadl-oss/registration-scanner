@@ -15,6 +15,7 @@ from ..flags import (
 )
 from ..flags.implausible_value import EARLIEST_PLAUSIBLE_START_YEAR
 from ..measures import MANDATE_YEAR
+from ..normaliser import ctis
 from ..records import StartDateBasis
 from ..registries import registry_name
 
@@ -78,14 +79,19 @@ RULES: dict[str, RuleText] = {
     ),
     start_date_conflict.RULE: RuleText(
         "Start-date Conflict Flag",
-        "Raised when two Linked Registry Records each publish an actual start date and the two "
-        "dates differ at the precision they share.",
+        "Raised when two Linked Registry Records each publish an actual start date that can be "
+        "compared, and the two dates differ at the precision they share.",
         (
             "Take every pair of Registry Records joined by a Link, in either direction. A pair "
             "Linked from both sides counts once.",
             "Keep the pair only if both start dates are typed actual. An anticipated start, a "
             "start with no published type, and a EudraCT authorisation date standing in for a "
-            "start date never raise this Flag.",
+            "start date never raise this Flag. So an ISRCTN record never raises it: ISRCTN does not say "
+            "whether its start date is planned or actual.",
+            "A CTIS start covers the EU and EEA only, and other registries give the worldwide start. "
+            "Keep a CTIS record only if CTIS states that the trial runs in the EU and EEA only, and "
+            "its start does not look reset in the transition from EudraCT (see Start date). "
+            "start_date_basis says which case applies.",
             "Compare the two start dates at the precision both share. The Flag is raised when "
             "they differ by any amount: 2019-02 and 2019-02-11 agree, 2019-02-11 and 2019-02-12 "
             "do not.",
@@ -101,7 +107,7 @@ RULES: dict[str, RuleText] = {
         "in its results than it registered.",
         (
             "Applies only to ClinicalTrials.gov records with posted results (hasResults) and an "
-            "outcomes section. This project does not read outcome counts from EudraCT.",
+            "outcomes section. This project does not read outcome counts from other registries.",
             "Registered count: the number of entries in primaryOutcomes in the record's protocol "
             "section, as it stands in the snapshot.",
             "Results count: the number of outcome measures of type PRIMARY in the posted results.",
@@ -116,7 +122,9 @@ RULES: dict[str, RuleText] = {
         (
             "future_start_date: the start date is after the snapshot date, compared at the start "
             "date's own precision, so a start in the snapshot's own month is not in the future. "
-            "Start dates typed anticipated are left out; those with no type are included.",
+            "Start dates typed anticipated are left out. So are those from ISRCTN, which publishes "
+            "the anticipated or actual date without saying which: one that has not come yet can only "
+            "be a plan. Other start dates with no type are included.",
             "start_date_before_1990: the start date's year is before "
             f"{EARLIEST_PLAUSIBLE_START_YEAR}, whatever its type or precision.",
             "If the start date in either check is a EudraCT authorisation date standing in for a "
@@ -129,8 +137,8 @@ RULES: dict[str, RuleText] = {
             "03/04/2018. 25/04/2018 and 05/05/2018 are not ambiguous.",
             "impossible_date: a date field could not be read, and its text has the form of a date "
             "but is not one in any reading, such as 2018-02-30 or 31/02/2018.",
-            "ambiguous_day_month and impossible_date apply to every date this project reads: the registration and start "
-            "dates and, for EudraCT, each country's entry and authorisation dates. Numeric dates may use "
+            "ambiguous_day_month and impossible_date apply to every registration and start date this project reads, "
+            "planned starts included, and, for EudraCT, to each country's entry and authorisation dates. Numeric dates may use "
             "slashes, dots or hyphens; a two-digit year is read as 20yy. Other unreadable text "
             "raises no Flag, but is shown on the record as published and unreadable.",
             "One Flag is raised per finding, so a record can have several.",
@@ -210,6 +218,19 @@ def unreadable_dates(record: dict, name: str) -> str | None:
         if (d["field"] == "registration_date") == (name == "registration_date")
     ]
     return "; ".join(shown) or None
+
+
+def unused_registration_date(record: dict) -> str | None:
+    """Why a record has no registration date although its registry shows one, or None.
+
+    A CTIS record that names the EudraCT number it was transitioned from has none in the dataset
+    (ADR 0002), so "not stated" would be wrong.
+    """
+    if record["registry"] != ctis.REGISTRY or record["registration_date"]:
+        return None
+    if not any(s["type"] == ctis.EUDRACT_CODE for s in record["secondary_ids"]):
+        return None
+    return "not used: CTIS gives the day of the transition from EudraCT"
 
 
 def is_inferred(start_date_basis: str | None) -> bool:

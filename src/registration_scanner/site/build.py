@@ -65,6 +65,7 @@ def _environment(data: dict, sources: list[dict]) -> Environment:
         rule_texts=wording.RULES,
         snapshot_date=data["snapshot_date"],
         sources=sources,
+        unused_registration_date=wording.unused_registration_date,
         unreadable_dates=wording.unreadable_dates,
     )
     return env

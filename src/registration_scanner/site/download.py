@@ -1,6 +1,6 @@
 """data/flags.json.gz: the published Flag dataset.
 
-The pipeline's dataset (see ../dataset.py) limited to the records with a page,
+The pipeline's dataset (see ../dataset.py) without its `links` and limited to the records with a page,
 plus the notice, the terms and the attribution, because the file is reused without the site.
 It is gzipped because it is by far the largest file at full registry size (docs/site-scale.md).
 """

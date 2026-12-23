@@ -16,7 +16,7 @@
 <dl>
 <dt>Study type</dt><dd>{{ record.study_type | value }}</dd>
 {% with d = record.registration_date %}
-<dt>Registration date</dt><dd>{{ dated(d.date if d, unreadable_dates(record, "registration_date")) }}</dd>
+<dt>Registration date</dt><dd>{{ dated(d.date if d, unreadable_dates(record, "registration_date") or unused_registration_date(record)) }}</dd>
 {% endwith %}
 {% with d = record.start_date %}
 {% set start %}{% if d %}{{ d.date }} ({{ d.type or "type not stated" }}; {{ "inferred, not published as a start date; " if is_inferred(record.start_date_basis) }}from: {{ record.start_date_basis }}){% endif %}{% endset %}
