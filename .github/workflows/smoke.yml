@@ -1,0 +1,30 @@
+# Checks that each live registry still gives the dates the Flags rest on. One record per registry.
+# A failure here means: fix that source before trusting new data from it.
+name: Registry smoke check
+
+on:
+  schedule:
+    - cron: "23 4 * * 1" # Mondays, the day before the site is published
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: ${{ matrix.registry }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # one broken registry must not hide another
+      matrix:
+        registry: [clinicaltrials_gov, eudract, isrctn, drks, ctis]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: python scripts/smoke_check.py ${{ matrix.registry }}

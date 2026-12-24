@@ -34,7 +34,7 @@
       line.append("Found: ");
       for (const page of pages) line.append(recordLink(...page), " ");
     } else if (noFlag) {
-      line.append(`${id} is in this snapshot. No Flag was raised on it. `);
+      line.append(`${id} is in this snapshot. This site shows no Flag on it. `);
     } else if (recognised) {
       line.append(`${id} is not in this snapshot, so it was not checked. `);
     } else {

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,11 +7,12 @@ name = "registration-scanner"
 version = "0.1.0"
 description = "Deterministic Flags on clinical trial Registry Records"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
 dependencies = ["jinja2>=3.1"]
 
 [project.optional-dependencies]
 test = ["pytest"]
+lint = ["ruff==0.16.9"]
 
 [project.scripts]
 registration-scanner = "registration_scanner.cli:main"
@@ -24,4 +25,9 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "scripts"]
+
+[tool.ruff.lint]
+# Errors only: unused or undefined names, syntax, misused comparisons. Not style.
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E741"]

@@ -43,6 +43,11 @@ def main(argv: list[str] | None = None) -> int:
     build.add_argument("--hand-checks", default=content.HAND_CHECKS_FILE, help="JSON file (see site/content)")
     build.add_argument("--corrections", default=content.CORRECTIONS_FILE, help="JSON file (see site/content)")
 
+    build.add_argument(
+        "--only-hand-checked", action="store_true",
+        help="leave out Flags without a published hand-check, as the public site must",
+    )
+
     args = parser.parse_args(argv)
     if args.command == "fetch":
         source = SOURCES[args.registry]()
@@ -68,7 +73,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"not in the registry: {' '.join(absent)}")
     elif args.command == "site":
         n = site.run(
-            args.dataset, args.output, hand_checks=args.hand_checks, corrections=args.corrections
+            args.dataset, args.output, hand_checks=args.hand_checks, corrections=args.corrections,
+            only_hand_checked=args.only_hand_checked,
         )
         print(f"{n} record pages -> {args.output}")
     else:

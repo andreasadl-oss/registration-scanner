@@ -5,3 +5,4 @@ __pycache__/
 /dist/
 # Extracted snapshots; the committed form is the .tar.gz next to them
 /data/snapshots/*/
+.ruff_cache/

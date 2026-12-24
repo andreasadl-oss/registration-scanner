@@ -39,7 +39,7 @@
 <p class="rule">Rule: {{ rule_text(flag.rule).summary }} <a href="{{ root }}methods.html#{{ flag.rule }}">Method</a></p>
 </section>
 {% else %}
-<p>No Flag was raised on this record.</p>
+<p>This site shows no Flag on this record.</p>
 {% endfor %}
 <p><a href="{{ report_url(record) }}">Report an error or add context</a> (opens a public GitHub issue)</p>
 {% endblock %}

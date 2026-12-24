@@ -63,7 +63,7 @@ def test_order_undetermined_record_has_a_page_that_says_it_is_not_a_flag(site):
 
     assert "Order Undetermined" in page.text
     assert "same month" in page.text
-    assert "No Flag was raised" in page.text
+    assert "This site shows no Flag" in page.text
 
 
 def test_records_with_nothing_to_show_get_no_page(site):

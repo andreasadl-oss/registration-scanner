@@ -86,7 +86,7 @@
 <p class="hand-check">Hand-checked {{ check.date }}: {{ check.sample_size }} records with this Flag compared with their source. {{ check.real_anomaly }} real anomaly, {{ check.data_error }} data error, {{ check.cannot_tell }} can't tell. Sample: {% if check.sample | http_url %}<a href="{{ check.sample }}">{{ check.sample }}</a>{% else %}{{ check.sample }}{% endif %}</p>
 {% endwith %}
 {% else %}
-<p class="hand-check">Not hand-checked yet.</p>
+<p class="hand-check">Not hand-checked yet{% if rule in withheld %}, so this site does not show this Flag{% endif %}.</p>
 {% endif %}
 </section>
 {% endfor %}

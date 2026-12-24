@@ -1,5 +1,6 @@
 """Methods, coverage and corrections pages, and the report link on record pages."""
 
+import gzip
 import json
 import re
 import sys
@@ -88,12 +89,41 @@ HAND_CHECK = {
 }
 
 
-def test_no_hand_check_results_ship_yet_and_each_flag_says_so(build):
-    methods = Page(build() / "methods.html")
+def test_a_flag_without_a_hand_check_says_so(build):
+    methods = Page(build(hand_checks={"hand_checks": []}) / "methods.html")
 
     for rule in engine_rules():
         assert "Not hand-checked yet" in methods.parts[rule].text
-    assert published_rules() == []
+
+
+def test_the_public_build_leaves_out_every_flag_without_a_hand_check(tmp_path):
+    checks = tmp_path / "checks.json"
+    checks.write_text(json.dumps({"hand_checks": [HAND_CHECK]}))
+    site = tmp_path / "site"
+    main(["site", "build", str(DATASET), str(site), "--hand-checks", str(checks), "--only-hand-checked"])
+
+    kept, left_out = "retrospective_registration", sorted(set(engine_rules()) - {HAND_CHECK["rule"]})
+    download = json.loads(gzip.decompress((site / "data" / "flags.json.gz").read_bytes()))
+    assert {flag["rule"] for flag in download["flags"]} == {kept}
+    assert sorted(download["rules_left_out"]) == left_out
+    assert [r["rule"] for r in json.loads((site / "data" / "list.json").read_text())["rules"]] == [kept]
+    for page in site.rglob("*.html"):
+        assert "Not shown on this site, because not hand-checked yet: " in page.read_text(), page
+    for page in site.glob("records/**/*.html"):
+        assert not set(re.findall(r"methods\.html#(\w+)", page.read_text())) - {kept}, page
+    methods = Page(site / "methods.html")
+    for rule in left_out:
+        assert "so this site does not show this Flag" in methods.parts[rule].text
+    assert "so this site does not show" not in methods.parts[kept].text
+
+
+def test_the_public_build_without_any_hand_check_has_no_flag(tmp_path):
+    checks = tmp_path / "checks.json"
+    checks.write_text('{"hand_checks": []}')
+    site = tmp_path / "site"
+    main(["site", "build", str(DATASET), str(site), "--hand-checks", str(checks), "--only-hand-checked"])
+
+    assert json.loads(gzip.decompress((site / "data" / "flags.json.gz").read_bytes()))["flags"] == []
 
 
 def test_hand_check_results_are_shown_on_their_flag_only(build):
